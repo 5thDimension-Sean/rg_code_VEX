@@ -16,6 +16,19 @@
 #include "liblvgl/misc/lv_style.h"
 #include "liblvgl/widgets/lv_img.h"
 #include "liblvgl/widgets/lv_label.h"
+#if defined(__has_include)
+#  if __has_include("liblvgl/widgets/lv_list.h")
+#    include "liblvgl/widgets/lv_list.h"
+#  elif __has_include("lvgl/widgets/lv_list.h")
+#    include "lvgl/widgets/lv_list.h"
+#  elif __has_include("lvgl.h")
+#    include "lvgl.h"
+#  else
+#    error "Cannot find lv_list.h; update your includePath or install LVGL"
+#  endif
+#else
+#  include "liblvgl/widgets/lv_list.h"
+#endif
 #include "main.h"  // IWYU pragma: keep
 #include "subsystems.hpp"
 #include "screen.hpp"
@@ -60,10 +73,10 @@ lv_style_t pushback;
 LV_IMG_DECLARE(red_alliance);
 LV_IMG_DECLARE(blue_alliance);
 LV_IMG_DECLARE(colorindOverlay);
-LV_IMG_DECLARE(pfp2145);
+LV_IMG_DECLARE(img_23382A);
 LV_IMG_DECLARE(matchField);
 LV_IMG_DECLARE(skillsField);
-LV_IMG_DECLARE(logo);
+LV_IMG_DECLARE(img_5dLogo);
 
 // // // // // // Tasks & Non-UI // // // // // //
 
@@ -416,7 +429,7 @@ void autoSelectorInit() {
     lv_obj_set_size(logoImg, 51, 51);
     lv_obj_set_pos(logoImg, 183, 5);
     lv_obj_add_flag(logoImg, LV_OBJ_FLAG_CLICKABLE);
-    lv_img_set_src(logoImg, &logo);
+    lv_img_set_src(logoImg, &img_5dLogo);
     lv_img_set_angle(logoImg, 0);
     lv_obj_add_event_cb(logoImg, toggleConsoleEvent, LV_EVENT_CLICKED, NULL);
 
@@ -470,7 +483,7 @@ void autoSelectorInit() {
     lv_obj_add_event_cb(autonField, PauseEvent, LV_EVENT_PRESSING, NULL);
     // autonRobot setup
     lv_obj_add_style(autonRobot, &pushback, LV_PART_MAIN);
-    lv_img_set_src(autonRobot, &pfp2145);
+    lv_img_set_src(autonRobot, &img_23382A);
     lv_obj_set_style_bg_opa(autonRobot, 0, LV_PART_MAIN);
     lv_obj_set_style_outline_width(autonRobot, 0, LV_PART_MAIN);
     lv_obj_add_flag(autonRobot, LV_OBJ_FLAG_HIDDEN);

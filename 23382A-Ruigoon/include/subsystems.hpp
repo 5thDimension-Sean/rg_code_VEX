@@ -36,11 +36,11 @@
 #define PORT_OPTICAL_2      23
 
 // Defining three wire ports
-#define PORT_LOADER         'H'
-#define PORT_PISTON_SCORER  'E'
-#define PORT_WING           'F'
+#define PORT_LOADER         'A'
+#define PORT_PISTON_SCORER  'C'
+#define PORT_WING           'D'
 #define PORT_PISTON_PARK    'B'
-#define PORT_DESCORE        'D'
+#define PORT_WING2          'E'
 
 // Defining robot constants
 #define DRIVE_DIAMETER      3.25
@@ -58,11 +58,11 @@
 #define BUTTON_SCORE        pros::E_CONTROLLER_DIGITAL_L1
 #define BUTTON_SCORE_MID    pros::E_CONTROLLER_DIGITAL_L2
 
-#define BUTTON_LOADER        pros::E_CONTROLLER_DIGITAL_UP
-#define BUTTON_WING          pros::E_CONTROLLER_DIGITAL_X
+#define BUTTON_LOADER        pros::E_CONTROLLER_DIGITAL_Y
+#define BUTTON_WING          pros::E_CONTROLLER_DIGITAL_DOWN
 #define BUTTON_SCORER        pros::E_CONTROLLER_DIGITAL_A
-#define BUTTON_PARK          pros::E_CONTROLLER_DIGITAL_Y
-#define BUTTON_DESCORE       pros::E_CONTROLLER_DIGITAL_RIGHT
+#define BUTTON_PARK          pros::E_CONTROLLER_DIGITAL_RIGHT
+#define BUTTON_WING2       pros::E_CONTROLLER_DIGITAL_B
 
 #pragma endregion
 
@@ -99,8 +99,8 @@ inline pros::Optical  optical_2         (PORT_OPTICAL_2);
 inline ez::Piston piston_scorer(PORT_PISTON_SCORER);
 inline ez::Piston piston_loader(PORT_LOADER);
 inline ez::Piston piston_wing(PORT_WING);
+inline ez::Piston piston_wing2(PORT_WING2);
 inline ez::Piston piston_park(PORT_PISTON_PARK);
-inline ez::Piston piston_descore(PORT_DESCORE);
 
 // Chassis constructor
 inline ez::Drive chassis(

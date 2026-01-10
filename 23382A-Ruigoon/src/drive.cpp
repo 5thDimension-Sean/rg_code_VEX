@@ -8,12 +8,6 @@
 #include "okapi/api/units/QAngle.hpp"
 #include "subsystems.hpp"
 
-/**
- * @file drive.cpp
- * @brief This file contains the drive functions for the robot.
- * @details This includes the internal math functions, function wrappers, and path injection.
- * @author Ansh Rao - 2145Z, with a BIG inspiration from Jordan - 21S
- */
 
 Coordinate currentPoint = {0, 0, 0};
 vector<Coordinate> autonPath = {};

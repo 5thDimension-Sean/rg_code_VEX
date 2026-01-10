@@ -192,7 +192,7 @@ void ez_template_extras() {
       chassis.pid_tuner_toggle();
 
     // Trigger the selected autonomous routine
-    if (master.get_digital(DIGITAL_B)) {
+    if (master.get_digital(DIGITAL_B) && master.get_digital(DIGITAL_A)) {
       pros::motor_brake_mode_e_t preference = chassis.drive_brake_get();
       autonomous();
       chassis.drive_brake_set(preference);
@@ -251,10 +251,10 @@ void opcontrol() {
 
     control_rollers();
     control_piston_toggle(piston_loader, BUTTON_LOADER);
-    control_piston_hold(piston_wing, BUTTON_WING);
+    control_piston_toggle(piston_wing, BUTTON_WING);
     control_piston_toggle(piston_park, BUTTON_PARK);
     control_piston_toggle(piston_scorer, BUTTON_SCORER);
-    control_piston_toggle(piston_descore, BUTTON_DESCORE);
+    control_piston_toggle(piston_wing2, BUTTON_WING2);
     print(1, "X: " + std::to_string(chassis.odom_x_get()));
     print(2, "Y: " + std::to_string(chassis.odom_y_get()));
     print(3, "A: " + std::to_string(chassis.odom_theta_get()));
