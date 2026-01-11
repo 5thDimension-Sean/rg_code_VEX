@@ -92,12 +92,13 @@ void measure_offsets() {
 // Signature Event Solo Autonomous Win Point
 void SAWP() {
 
-  int loadSpeed = 70; // change this to less if it goes into the loader too quickly
+  int loadSpeed = 45; // change this to less if it goes into the loader too quickly
   int unjamTime = 100;
 
   set_position(-45, -12.5, 180);  // sets position on the field, dont worry about it.
+  set_rollers(INTAKE);
 
-  set_drive(26, 127); // goes forward 26" at max speed
+  set_drive(-22, 127); // goes forward 26" at max speed
   wait(CHAIN);  // waits for the drive movement to finish with motion chaining
   set_piston(piston_loader, true);   // puts down the loader piston
   set_turn(270);  // turns to 270 degrees
@@ -124,7 +125,7 @@ void SAWP() {
 
   set_turn(357, DRIVE_SPEED); //.. into this turn...
   wait(CHAIN); //...motion chaining...
-  set_drive(40.0, 127); //...into this drive, which goes for the other 3 stack
+  set_drive(45.0, 127); //...into this drive, which goes for the other 3 stack
   set_piston(piston_loader, false); //put matchloader up
   wait(750); // wait for time
   set_piston(piston_loader, true); //put matchloader back down to secure the second 3 stack.
@@ -141,10 +142,10 @@ void SAWP() {
   wait(200);
   set_rollers(SCORE_MID);
   wait(CHAIN);
-  wait(800);
+  wait(400);
 
   // going back to other matchloader
-  set_drive(37.0, 127);
+  set_drive(46.0, 127);
   set_rollers(INTAKE);
   set_piston(piston_loader, false);
   wait(CHAIN);
@@ -180,13 +181,14 @@ void sixThreeLeft() {
 
   set_mtp({-13, 23.5}, 75, fwd, true); // goes forward to 3 stack and then some at 75/127 speed. dw about slew its lowk not changing much imo.
   set_rollers(INTAKE);
-  wait(650);
+  wait(250);
   set_piston(piston_loader, true);
+  wait(300, false);
+  set_piston(piston_loader, false);
   wait();
 
   set_mtp({-6, 43}, DRIVE_SPEED); // goes to go score under goal
   wait(125);
-  set_piston(piston_loader, false);
   wait();
   // you could makethe loader go down again by uncommenting ts, but I wouldn't risk crossing or interference
   //set_piston(piston_loader, false);
@@ -237,12 +239,12 @@ void sixThreeLeft() {
   wait(CHAIN);
   set_turn(270); //turns so snacky is in goal
   // *You MIGHT have to put the snacky down again, uncomment this line*
-  set_piston(piston_wing, false);
+  set_piston(piston_wing, true);
   wait(CHAIN);
   set_drive(-16.0);
   wait();
 
-  set_piston(piston_wing, false);
+  set_piston(piston_wing, true);
   set_piston(piston_scorer, false);
 }
 
@@ -253,15 +255,16 @@ void sixThreeRight() {
   set_drive(4.0, 125);
   wait(CHAIN);
 
-  set_mtp({-13, -23.5}, 75, fwd, true);
+  set_mtp({-13, -24.5}, 75, fwd, true);
   set_rollers(INTAKE);
-  wait(650);
+  wait(250);
   set_piston(piston_loader, true);
+  wait(300, false);
+  set_piston(piston_loader, false);
   wait();
 
   set_mtp({-6, -43}, DRIVE_SPEED);
   wait(125);
-  set_piston(piston_loader, false);
   wait();
 
 
@@ -305,12 +308,12 @@ void sixThreeRight() {
   wait(100);
   set_rollers(INTAKE);
   wait(100);
-  set_rollers(-9750);
+  set_rollers(OUTTAKE);
   wait(1750);
   set_drive(1.0);
   wait();
  
-  set_piston(piston_wing, false);
+  set_piston(piston_wing, true);
   set_drive(-22.0);
   wait(CHAIN);
   set_turn(90);

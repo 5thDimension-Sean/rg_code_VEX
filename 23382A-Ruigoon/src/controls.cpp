@@ -48,7 +48,7 @@ void set_rollers(RollerStates state) {
             set_piston(piston_scorer, false);
             break;
         case OUTTAKE:
-            set_rollers(-75, -50);
+            set_rollers(-75, -60);
             break;
         case SCORE:
             set_rollers(127);
