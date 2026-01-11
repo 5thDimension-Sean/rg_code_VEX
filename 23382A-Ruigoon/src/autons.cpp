@@ -88,7 +88,6 @@ void measure_offsets() {
   print("vert: " + std::to_string(f_offset) + " , hori: " + std::to_string(r_offset));
 }
 
-
 // Signature Event Solo Autonomous Win Point
 void SAWP() {
 
@@ -290,7 +289,7 @@ void sixThreeRight() {
   set_boom({-60, -48, 270}, 125);
   set_rollers(INTAKE);
   set_piston(piston_loader, true);
-  wait(CHAIN);
+  wait(500);
   // set_drive(-0.25);
   // wait(CHAIN);
   set_drive(-4.0); //may need to tune this valud
@@ -318,7 +317,7 @@ void sixThreeRight() {
   wait(CHAIN);
   set_turn(90);
   wait(CHAIN);
-  set_drive(17.0); //this last value might be too big or too small.
+  set_drive(22.0); //this last value might be too big or too small.
   wait();
   set_turn(45);
   wait();
