@@ -652,151 +652,24 @@ void right7() {
 
 void skills() {
 
+ chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+  
   int loadSpeed = 50;
   int unjamTime = 125;
 
-  set_position(-48, -12.5, 180);
+  set_position( -62.5, 14.5,180);
 
-  set_drive(80.0, DRIVE_SPEED, true);
   set_piston(piston_wing, true);
-  wait(CHAIN);
-  set_rollers(INTAKE);
-  wait();
-  set_rollers(OUTTAKE);
-  wait(unjamTime);
-  set_rollers(SCORE);
-  wait(2750);
-  set_drive(80.0, DRIVE_SPEED, true);
-  wait();
-  set_drive(-5.0, DRIVE_SPEED, true);
-  wait();
-  set_drive(10.0, DRIVE_SPEED, true);
-  wait();
-  /*set_piston(piston_loader, true);
-  set_turn(270);
-  wait();
-  set_drive(17.25, loadSpeed);
-  set_rollers(INTAKE);
-  wait();
-  set_drive(-1.0);
-  wait();
-  set_drive(1.5,127);
-  wait();
-  wait(1500);
-
-  set_drive(-12.0);
-  wait(QUICK);
-  set_turn(45);
+  set_piston(piston_wing2, true);
   wait();
 
-  set_drive(20.0);
+  chassis.drive_set(DRIVE_SPEED,DRIVE_SPEED);
+  wait(500);
+  chassis.drive_set(30,30);
+  wait(2000);
+  chassis.drive_set(0,0);
   wait();
-  set_turn(90);
-  wait();
-  set_drive(70.0, DRIVE_SPEED, true);
-  wait();
-  set_turn(180);
-  wait();
-  set_drive(13.0);
-  wait();
-  set_turn(90);
-  wait();
-  set_drive(-14.0);
-  wait();
-
-  set_rollers(OUTTAKE);
-  wait(unjamTime);
-  set_rollers(SCORE);
-  wait(2750);
-
-  set_rollers(INTAKE);
-  set_drive(31.0, loadSpeed);
-  wait();  
-  set_drive(-1.0);
-  wait();
-  set_drive(1.5, 127);
-  wait();
-  wait(1500);
-  set_drive(-31.0);
-  wait();
-  set_rollers(OUTTAKE);
-  wait(unjamTime);
-  set_rollers(SCORE);
-  wait(2750);
-
-  set_drive(12.0);
-  wait();
-  set_turn(0);
-  wait();
-  set_drive(96.0, DRIVE_SPEED, true);
-  wait();
-  set_piston(piston_loader, true);
-  set_turn(90);
-  set_rollers(INTAKE);
-  wait();
-
-  set_drive(20.0, loadSpeed);
-  wait();  
-  set_drive(-1.0);
-  wait();
-  set_drive(1.5, 127);
-  wait();
-  wait(1500);
-  set_drive(-12.0);
-  wait();
-
-  set_turn(225);
-  wait();
-  set_drive(18.0, DRIVE_SPEED, true);
-  set_piston(piston_loader, false);
-  wait();
-  set_turn(270);
-  wait();
-  set_drive(70.0, DRIVE_SPEED, true);
-  wait();
-  set_turn(0);
-  wait();
-  set_drive(13.0);
-  wait();
-  set_turn(270);
-  wait();
-  set_drive(-12.0);
-  wait();
-
-  set_rollers(OUTTAKE);
-  wait(unjamTime);
-  set_rollers(SCORE);
-  set_piston(piston_loader, true);
-  wait(2750);
-
-  set_rollers(INTAKE);
-  set_drive(31.0, loadSpeed);
-  wait();
-  set_drive(-1.0);
-  wait(QUICK);
-  set_drive(1.5, 127);
-  wait(QUICK);
-  wait(1500);
-  set_drive(-31.0);
-  wait();
-  set_rollers(OUTTAKE);
-  wait(unjamTime);
-  set_rollers(SCORE);
-  wait(2750);
-
-  set_swing(ez::RIGHT_SWING, 179, DRIVE_SPEED, 60);
-  set_piston(piston_loader, false);
-  wait();
-  set_drive(24.0, 127);
-  wait();
-  set_piston(piston_loader, true);
-  wait(200);
-  set_piston(piston_loader, false);
-  set_rollers(OUTTAKE);
-  set_drive(12.0, 127);
-  wait();
-  // set_drive(-6.0);
-  // wait();*/
+  
 }
 
 void skillsEnd() {
