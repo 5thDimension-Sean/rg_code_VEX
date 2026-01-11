@@ -34,6 +34,10 @@
 #define PORT_IMU            14
 #define PORT_OPTICAL        22
 #define PORT_OPTICAL_2      23
+#define PORT_FRONTDISTANCE  3
+#define PORT_REARDISTANCE   15
+#define PORT_LEFTDISTANCE   16
+#define PORT_RIGHTDISTANCE  17
 
 // Defining three wire ports
 #define PORT_LOADER         'A'
@@ -93,6 +97,10 @@ inline pros::Motor motor_intake3  (PORT_INTAKE3, pros::v5::MotorGears::blue);
 inline pros::Imu      imu               (PORT_IMU);
 inline pros::Optical  optical           (PORT_OPTICAL);
 inline pros::Optical  optical_2         (PORT_OPTICAL_2);
+inline pros::Distance front_distance    (PORT_FRONTDISTANCE);
+inline pros::Distance rear_distance     (PORT_REARDISTANCE);
+inline pros::Distance left_distance     (PORT_LEFTDISTANCE);
+inline pros::Distance right_distance    (PORT_RIGHTDISTANCE);
 
 //three wire port constructors
 
