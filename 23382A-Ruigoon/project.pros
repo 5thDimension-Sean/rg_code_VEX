@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "23382A",
+    "project_name": "evan",
     "target": "v5",
     "templates": {
       "EZ-Template": {
@@ -424,9 +424,9 @@
       }
     },
     "upload_options": {
-      "description": "Fuh ts",
-      "icon": "X",
-      "slot": 3
+      "description": "evan stuff",
+      "icon": "planet",
+      "slot": 4
     },
     "use_early_access": false
   }

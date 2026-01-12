@@ -659,15 +659,27 @@ void skills() {
 
   set_position( -62.5, 14.5,180);
 
-  set_piston(piston_wing, true);
-  set_piston(piston_wing2, true);
   wait();
 
+  set_piston(piston_wing, true);
+  set_piston(piston_wing2, true);
+  set_piston(piston_loader,true);
+
+
+  set_rollers(INTAKE);
+  chassis.drive_set(DRIVE_SPEED,DRIVE_SPEED);
+  wait(750);
+  chassis.drive_set(60,60);
+  wait(1500);
+  chassis.drive_set(0,0);
+  set_turn(270, DRIVE_SPEED,shortest,true);
   chassis.drive_set(DRIVE_SPEED,DRIVE_SPEED);
   wait(500);
-  chassis.drive_set(30,30);
-  wait(2000);
   chassis.drive_set(0,0);
+
+  
+
+
   wait();
   
 }
@@ -680,14 +692,13 @@ void evanright() {
 
   set_position( -48, -12.5,180);
 
+
+  set_drive(28.0, DRIVE_SPEED, true);
   set_piston(piston_wing, true);
   set_piston(piston_wing2, true);
   wait();
 
-  set_drive(28.0, DRIVE_SPEED, true);
-  wait();
-
-
+  
   
   const int target_mm = 410;
 
@@ -746,8 +757,7 @@ void evanright() {
   if (remaining2_in < 0) remaining2_in = 0;
   if (remaining2_in > 10) remaining2_in = 10;
 
-  // use your odom correction
-  set_drive(remaining2_in, loadSpeed, true, false);
+  set_drive(remaining2_in, loadSpeed, false, false);
   wait();
 
   // optional: keep a gentle push to stay seated in the loader
@@ -755,6 +765,46 @@ void evanright() {
   wait(2000);
   chassis.drive_set(0, 0);
   
+
+
+
+  // --- Back up until front distance is greater than 780mm ---
+  chassis.drive_set(-loadSpeed, -loadSpeed);
+
+  int stable = 0;
+  uint32_t t1 = pros::millis();
+
+  while (true) {
+    int d = front_distance.get_distance(); // mm
+
+    // require multiple consecutive reads over the goal
+    if (d >= 780) stable++;
+    else stable = 0;
+
+    // exit when stable OR safety timeout
+    if (stable >= 3) break;
+    if (pros::millis() - t1 > 2000) break;
+
+    pros::delay(20); // distance sensor-friendly
+  }
+
+  // stop + settle
+  chassis.drive_set(0, 0);
+  pros::delay(60);
+
+  // --- Gentle push (forward) ---
+  chassis.drive_set(-13, -13);
+  set_rollers(OUTTAKE);
+  wait(150);
+  set_rollers(SCORE);
+  wait(2000);
+  set_rollers(INTAKE);
+  chassis.drive_set(0, 0);
+
+
+
+
+
 }
 
 void skillsEnd() {
@@ -778,3 +828,6 @@ void skillsEnd() {
   set_drive(28.0, 127);
   wait();
 }
+
+
+

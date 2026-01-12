@@ -31,15 +31,15 @@ void initialize() {
 
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", blue},
-      {skills, "Skills", cyan},
-      {evanright, "Evan Right", cyan},
-      {SAWP, "13 SAWP", gray},
-      {sixThreeLeft, "6 + 3 Left", gray},
-      {sixThreeRight, "6 + 3 Right", gray},  
-      {fourFive, "4 + 5 middle", gray},
-      {left7, "Left 7", gray},
-      {right7, "Right 7", gray},
-      {measure_offsets, "measure offsets", gray},
+      {skills, "Skills", blue},
+      {evanright, "Evan Right", blue},
+      {SAWP, "13 SAWP", black},
+      {sixThreeLeft, "6 + 3 Left", black},
+      {sixThreeRight, "6 + 3 Right", black},  
+      {fourFive, "4 + 5 middle", black},
+      {left7, "Left 7", black},
+      {right7, "Right 7", black},
+      {measure_offsets, "measure offsets", black},
   }
     );
 
@@ -49,7 +49,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = evanright; // *TEMP*
+  auton_sel.selector_callback = skills; // *TEMP*
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
