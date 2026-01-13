@@ -44,7 +44,7 @@ void set_rollers(int vltg) {
 void set_rollers(RollerStates state) {
     switch (state) {
         case INTAKE:
-            set_rollers(127, 100, -45);
+            set_rollers(127, 100, -30);
             set_piston(piston_scorer, false);
             break;
         case OUTTAKE:
@@ -53,11 +53,12 @@ void set_rollers(RollerStates state) {
         case SCORE:
             set_rollers(127);
             set_piston(piston_scorer, false);
-            set_piston(piston_wing, false);
+            set_piston(piston_wing, true);
+            set_piston(piston_wing2, true);
             break;
         case SCORE_MID:
             set_piston(piston_scorer, true);
-            set_rollers(127, -95);
+            set_rollers(60, -65);
             break;
         case STOP:
             set_rollers(0);
