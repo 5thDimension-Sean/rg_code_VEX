@@ -13,3 +13,4 @@ void right7();
 void skills();
 void fourFive();
 void measure_offsets();
+void auto123456();
