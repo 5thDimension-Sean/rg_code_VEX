@@ -7,6 +7,7 @@
 #include "main.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
+#include "pros/screen.h"
 #include "screen.hpp"
 #include "subsystems.hpp"
 
@@ -654,24 +655,103 @@ void skills() {
 
   int loadSpeed = 50;
   int unjamTime = 125;
+  /*
+  set_position(-54, 0, 270);
 
-  set_position(-48, -12.5, 180);
-
-  set_drive(80.0, DRIVE_SPEED, true);
-  set_piston(piston_wing, true);
-  wait(CHAIN);
+  set_drive(5, DRIVE_SPEED, true);
   set_rollers(INTAKE);
+  wait(500);
   wait();
+  set_drive(-3, DRIVE_SPEED, true);
+  wait();
+  set_rollers(STOP);
+  wait(200);
+  set_rollers(INTAKE);
+  set_drive(10, 127, true);
+  wait(500);
+  wait();
+  set_drive(-4, DRIVE_SPEED, true);
+  set_rollers(STOP);
+  wait();
+  set_rollers(INTAKE);
+  set_drive(5, DRIVE_SPEED, true);
+  wait();
+  //bug fix
+  if (matchState == AUTO) {
+    while(f_dist.get_distance() > 150){
+      chassis.drive_set(40, 40);
+      pros::delay(20);
+    }
+  }
+  wait(500);
+  chassis.drive_set(0, 0);
+  wait();
+  //Gets blocks from the parking zone(6)
+  set_drive(-15, DRIVE_SPEED, true);
+  wait();
+  set_turn(270);
+  wait();
+  //resets heading/position
+  // Get the distance from the appropriate sensor
+  float sensorDistance;
+  if (matchState == AUTO) {
+    if (l_dist.get_distance() > 2000) {
+      sensorDistance = r_dist.get_distance();
+    } else {
+      sensorDistance = l_dist.get_distance();
+    }
+    
+    // Convert distance from mm to inches and calculate x position
+    float x = 70.25 - (sensorDistance / 25.4);
+    float y = -70.25 + f_dist.get_distance()/25.4;
+    float t = imu.get_heading();
+    set_position(x, y, t);
+    std::string xyt_text = "XYT: " + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(t);
+    pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
+  }
+    */
+   //code above absolute shit show
+
+   //2nd part to score 7 on middle
+
+  set_position(-47, 0, 270);
+  //mtp so that it becomes accurate
+  set_mtp({-23, 0}, DRIVE_SPEED, ez::rev);
+  wait();
+  set_turn(14.5);
+  wait();
+  set_rollers(STOP);
+  set_rollers(INTAKE);
+  set_drive(12, DRIVE_SPEED);
+  wait(CHAIN);
+  set_drive(6, 50);
+  wait();
+  set_turn(315);
+  wait();
+  set_drive(-13, 60);
+  if(matchState == AUTO){
+    set_piston(piston_loader, true);
+  }
+  wait();
+  set_drive(0.25, 30);
   set_rollers(OUTTAKE);
-  wait(unjamTime);
-  set_rollers(SCORE);
-  wait(2750);
-  set_drive(80.0, DRIVE_SPEED, true);
-  wait();
-  set_drive(-5.0, DRIVE_SPEED, true);
-  wait();
-  set_drive(10.0, DRIVE_SPEED, true);
-  wait();
+  wait(CHAIN);
+  wait(200);
+  set_rollers(-50, -127);
+  wait(500);
+  if(matchState == AUTO){
+    set_rollers(SCORE_MID);
+  }
+  //Scores middle goal
+  wait(3000);
+  set_drive(5, DRIVE_SPEED);
+  wait(CHAIN);
+  set_drive(-3, DRIVE_SPEED);
+  wait(CHAIN);
+  if(matchState == AUTO){
+    set_rollers(80, -67);
+  }
+  wait(1000);
 }
 
 void skillsEnd() {
