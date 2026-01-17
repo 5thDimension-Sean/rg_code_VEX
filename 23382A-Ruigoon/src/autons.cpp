@@ -696,16 +696,23 @@ void skills() {
   float sensorDistance;
   if (matchState == AUTO) {
     if (l_dist.get_distance() > 2000) {
+      // If left is out of range, use the right sensor distance
       sensorDistance = r_dist.get_distance();
+      // Formula for right sensor: y = TopWall - distance - 5 (front sensor offset)
+      float y = 70.0 - ((sensorDistance / 25.4) + 5);
+      float x = -70.25 + (f_dist.get_distance() / 25.4) - 5.25;
+      float t = imu.get_heading();
+      set_position(x, y, t);
     } else {
+      // Use the left sensor distance
       sensorDistance = l_dist.get_distance();
+      // Formula for left sensor: y = BottomWall + distance
+      float y = -70.0 + (sensorDistance / 25.4);
+      float x = -70.25 + (f_dist.get_distance() / 25.4) - 5.25;
+      float t = imu.get_heading();
+      set_position(x, y, t);
     }
-    
-    // Convert distance from mm to inches and calculate x position
-    float x = 70.25 - (sensorDistance / 25.4);
-    float y = -70.25 + f_dist.get_distance()/25.4;
-    float t = imu.get_heading();
-    set_position(x, y, t);
+
     std::string xyt_text = "XYT: " + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(t);
     pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
   }
@@ -713,7 +720,7 @@ void skills() {
    //code above absolute shit show
 
    //2nd part to score 7 on middle
-
+  
   set_position(-47, 0, 270);
   //mtp so that it becomes accurate
   set_mtp({-23, 0}, DRIVE_SPEED, ez::rev);
@@ -733,9 +740,9 @@ void skills() {
     set_piston(piston_loader, true);
   }
   wait();
-  set_drive(0.25, 30);
-  set_rollers(OUTTAKE);
+  set_drive(0.25, 50);
   wait(CHAIN);
+  set_rollers(OUTTAKE);
   wait(200);
   set_rollers(-50, -127);
   wait(500);
@@ -743,16 +750,101 @@ void skills() {
     set_rollers(SCORE_MID);
   }
   //Scores middle goal
-  wait(3000);
+  wait(1250);
+  set_rollers(OUTTAKE);
+  wait(200);
+  if(matchState == AUTO){
+    set_rollers(SCORE_MID);
+  }
+  wait(1500);
   set_drive(5, DRIVE_SPEED);
   wait(CHAIN);
-  set_drive(-3, DRIVE_SPEED);
+  set_drive(-4, DRIVE_SPEED);
   wait(CHAIN);
   if(matchState == AUTO){
     set_rollers(80, -67);
   }
-  wait(1000);
+  wait(1500);
+  set_turn(315);
+  wait();
+  set_drive(42, DRIVE_SPEED);
+  wait(CHAIN);
+  set_rollers(INTAKE);
+  set_turn(270);
+  wait();
+  set_drive(5, DRIVE_SPEED);
+  wait(CHAIN);
+  set_drive(7, loadSpeed, true);
+  wait();
+  wait(2500);
+  //got balls now moving to other side of field
+  set_drive(-5, DRIVE_SPEED, true);
+  wait(CHAIN);
+  set_turn(230);
+  wait(CHAIN);
+  if(matchState == AUTO){
+    set_piston(piston_wing, true);
+  }
+  set_drive(-30, DRIVE_SPEED);
+  wait(CHAIN);
+  set_turn(270);
+  wait();
+  set_drive(-50, DRIVE_SPEED);
+  wait();
+  wait(500);
+  if(matchState == AUTO){
+    // Conversion from mm to inches: dist / 25.4
+    float x = 70.0 - ((b_dist.get_distance() / 25.4)+5.25);
+    float y = 70.0 - ((r_dist.get_distance() / 25.4)+5);
+    float t = imu.get_heading();
+    set_position(x, y, t);
+    std::string xyt_text = "XYT: " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0) + ", " + std::to_string(static_cast<int>(t * 100) / 100.0);
+    pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
+  }
+  //resets position again and is now at the topleft of the field getting ready to score
+  /*
+  set_mtp({48, 47.5}, 70, rev, true);
+  wait();
+  set_turn(90);
+  wait();
+  set_drive(-20, -70);
+  set_rollers(OUTTAKE);
+  wait();
+  wait(100);
+  //scores first 6 from bottom left loader
+  if(matchState == AUTO){
+    set_rollers(SCORE);
+  }
+  wait(3500);
+  set_rollers(INTAKE);
+  set_drive(15, DRIVE_SPEED);
+  wait(CHAIN);
+  set_drive(7, loadSpeed, true);
+  wait();
+  wait(2500);
+  //got balls now scoring the next 6 on the top left scoring position
+  set_drive(-5, DRIVE_SPEED, true);
+  wait(CHAIN);
+  set_turn(90);
+  set_drive(-24, 70);
+  wait();
+  set_rollers(OUTTAKE);
+  wait(200);
+  if(matchState == AUTO){
+    set_rollers(SCORE);
+  }
+  wait(3500);
+  */
+
 }
+
+
+
+
+
+
+
+
 
 void skillsEnd() {
   set_position(0,0, 270);
