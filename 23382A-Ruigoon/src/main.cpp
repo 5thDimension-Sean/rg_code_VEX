@@ -33,13 +33,13 @@ void initialize() {
       {doNothing, "23382A", blue},
       {skills, "Skills", blue},
       {evanright, "Evan Right", blue},
-      {SAWP, "13 SAWP", black},
-      {sixThreeLeft, "6 + 3 Left", black},
-      {sixThreeRight, "6 + 3 Right", black},  
-      {fourFive, "4 + 5 middle", black},
-      {left7, "Left 7", black},
-      {right7, "Right 7", black},
-      {measure_offsets, "measure offsets", black},
+      // {SAWP, "13 SAWP", black},
+      // {sixThreeLeft, "6 + 3 Left", black},
+      // {sixThreeRight, "6 + 3 Right", black},  
+      // {fourFive, "4 + 5 middle", black},
+      // {left7, "Left 7", black},
+      // {right7, "Right 7", black},
+      // {measure_offsets, "measure offsets", black},
   }
     );
 

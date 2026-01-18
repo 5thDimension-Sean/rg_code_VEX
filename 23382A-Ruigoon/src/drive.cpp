@@ -441,3 +441,90 @@ void getPathInjected() {
 	}
 	cout << "===========================================" << endl;
 }
+
+
+
+
+
+//distance sensor op function
+void drive_until_distance(
+  int target_mm,
+  DriveDir direction,
+  DistSensor sensorChoice,
+  int speed,
+  int gentlePushSpeed,
+  int gentlePushMs
+) {
+  // Pick sensor
+  pros::Distance& sensor =
+    (sensorChoice == SENSOR_FRONT) ? front_distance : rear_distance;
+
+  // Determine drive direction
+  int dir = (direction == DRIVE_FWD) ? 1 : -1;
+
+  // Start driving
+  chassis.drive_set(dir * speed, dir * speed);
+
+  int stable = 0;
+  uint32_t t0 = pros::millis();
+
+  while (true) {
+    int d = sensor.get_distance(); // mm
+
+    bool conditionMet =
+      (direction == DRIVE_FWD) ? (d <= target_mm) : (d >= target_mm);
+
+    if (conditionMet) stable++;
+    else stable = 0;
+
+    // Stop after multiple stable reads or timeout
+    if (stable >= 3) break;
+    if (pros::millis() - t0 > 2500) break;
+
+    pros::delay(20); // distance sensor update friendly
+  }
+
+  // Stop + settle
+  chassis.drive_set(0, 0);
+  pros::delay(60);
+
+  // Gentle push (same direction by default)
+  chassis.drive_set(dir * gentlePushSpeed, dir * gentlePushSpeed);
+  pros::delay(gentlePushMs);
+  chassis.drive_set(0, 0);
+}
+
+
+//drive into match loader
+void loaderdrive(int loadSpeed, int loadtime) {
+	// --- Drive into match loader (sensor gate + encoder finish) ---
+  const int loader_target_mm = 160;   // adjust to the distance you want when "in" the loader
+  const int loader_gate_mm   = 320;   // when to start the slow finish
+  const double loader_lead_in = 0.6;  // small lead for roll-in (tune 0.3–1.2)
+
+  // Phase 1: push in using loadSpeed until we're near the loader
+  chassis.drive_set(loadSpeed, loadSpeed);
+  uint32_t t0 = pros::millis();
+  while (front_distance.get_distance() > loader_gate_mm && (pros::millis() - t0) < 1500) {
+    pros::delay(20);
+  }
+  chassis.drive_set(0, 0);
+  pros::delay(60);
+
+  // Phase 2: finish slowly using encoders (more accurate than sensor timing)
+  int d2 = front_distance.get_distance();
+  double remaining2_in = (d2 - loader_target_mm) / 25.4;
+  remaining2_in -= loader_lead_in;
+
+  // clamp for safety
+  if (remaining2_in < 0) remaining2_in = 0;
+  if (remaining2_in > 10) remaining2_in = 10;
+
+  set_drive(remaining2_in, loadSpeed, false, false);
+  wait();
+
+  // optional: keep a gentle push to stay seated in the loader
+  chassis.drive_set(8, 8);
+  wait(loadtime);
+  chassis.drive_set(0, 0);
+}

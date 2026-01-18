@@ -41,6 +41,17 @@ enum Wait {
     CHAIN = 2
 };
 
+enum DriveDir {
+  DRIVE_FWD,
+  DRIVE_REV
+};
+
+enum DistSensor {
+  SENSOR_FRONT,
+  SENSOR_BACK
+};
+
+
 // Wait wrappers
 void wait(Wait type = WAIT);
 void wait(int millis, bool ignore = false);
@@ -70,3 +81,16 @@ void set_swing(ez::e_swing side, double theta, double main);
 // Print path
 void get_path();
 void get_path_injected();
+
+// Distance sensor drive function
+void drive_until_distance(
+  int target_mm,
+  DriveDir direction,
+  DistSensor sensorChoice,
+  int speed = 40,
+  int gentlePushSpeed = 8,
+  int gentlePushMs = 150
+);
+
+// Drive into match loader
+void loaderdrive(int loadSpeed, int loadtime);

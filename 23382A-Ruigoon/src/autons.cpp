@@ -652,7 +652,7 @@ void right7() {
 
 void skills() {
 
- chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   
   int loadSpeed = 50;
   int unjamTime = 125;
@@ -661,26 +661,196 @@ void skills() {
 
   wait();
 
-  set_piston(piston_wing, true);
-  set_piston(piston_wing2, true);
-  set_piston(piston_loader,true);
-
-
+  if (matchState == AUTO) {
+    set_piston(piston_wing, true);
+    set_piston(piston_wing2, true);
+  }
+  
   set_rollers(INTAKE);
-  chassis.drive_set(DRIVE_SPEED,DRIVE_SPEED);
+  
+  //clear park zone
+  set_drive(DRIVE_SPEED);
   wait(750);
-  chassis.drive_set(60,60);
-  wait(1500);
-  chassis.drive_set(0,0);
+
+  set_drive(60);
+  while (front_distance.get_distance() > 1140) {
+    pros::delay(20);
+  }
+  set_drive(0);
+
+  //wall reset
   set_turn(270, DRIVE_SPEED,shortest,true);
-  chassis.drive_set(DRIVE_SPEED,DRIVE_SPEED);
+  set_drive(-127);
+  wait(500);
+  set_drive(0);
+
+  //drive away from wall a bit
+  set_drive(-10, DRIVE_SPEED, true);
+
+  //go to mid goal from the side
+  set_turn(240, DRIVE_SPEED,shortest,true);
+  set_drive(80, DRIVE_SPEED, true);
+
+  //curve to help align to mid goal
+  chassis.drive_set(-30,-90);
   wait(500);
   chassis.drive_set(0,0);
+  
+  //unjam rollers
+  set_rollers(-12000);
+  wait(100);
+  set_rollers(INTAKE);
+
+  //go forward a bit to intake one ball
+  set_drive(5, DRIVE_SPEED, true);
+  wait();
+
+  //go back to goal
+  set_drive(-4, DRIVE_SPEED, true);
+  wait();
+  set_drive(-8); //small gentle push while scoring
+
+  if(matchState == AUTO) {
+    set_piston(piston_scorer, true);
+  }
+  wait();
+  
+  //get to top ball down first
+  set_rollers(0,-300,-10000);
+  wait(500);
+  set_rollers(SCORE_MID);
+  wait(1000);
+  wait();
+
+
+  //intake the rest of the blocks and go towards the match loader
+  set_rollers(INTAKE);
+  set_drive(50, DRIVE_SPEED, true);
+  wait();
+  drive_until_distance(410, DRIVE_FWD, SENSOR_FRONT, DRIVE_SPEED);
+  wait();
+
+  //turn towards match loader
+  set_turn(270, DRIVE_SPEED,shortest,true);
+  wait();
+
+  //SCORE
+  drive_until_distance(780, DRIVE_REV, SENSOR_FRONT, loadSpeed);
+
+  set_drive(-8); //gentle back push while scoring
+  set_rollers(OUTTAKE); //unjam
+  wait(150);
+  set_rollers(SCORE); //score
+  wait(2000);
+  set_drive(0);
+  wait();
 
   
-
-
+  //MATCH LOAD
+  set_rollers(INTAKE);
+  set_drive(10, DRIVE_SPEED, true);
+  if(matchState == AUTO) {
+    set_piston(piston_loader , true); 
+  }  
+  loaderdrive(loadSpeed, 1500);
   wait();
+
+  //back away from match loader
+  set_drive(-20, DRIVE_SPEED, true);
+  wait();
+
+
+  // //score again
+
+  // //drive into goal
+  // drive_until_distance(780, DRIVE_REV, SENSOR_FRONT, loadSpeed);
+
+  // set_drive(-8); //gentle back push while scoring
+  // set_rollers(OUTTAKE); //unjam
+  // wait(150);
+  // set_rollers(SCORE); //score
+  // wait(2000);
+  // set_drive(0);
+  // wait();
+
+  // set_drive(10, DRIVE_SPEED, true); //drive away from goal
+  // wait();
+
+
+
+  //DRIVE TO OTHER SIDE OF FIELD
+
+  set_turn(230, DRIVE_SPEED,shortest,true); //turn towards wall
+  wait();
+  set_drive(-10, DRIVE_SPEED, true); //drive towards wall
+  wait();
+  set_turn(250, DRIVE_SPEED,shortest,true); //turn a bit to wall ride
+  wait();
+  set_drive(-50, DRIVE_SPEED, true); //long drive to other side of field
+  wait();
+  drive_until_distance(410, DRIVE_REV, SENSOR_BACK,DRIVE_SPEED); //drive until back distance is correct distance too wall
+
+  //wall reset, back against wall
+  set_turn(180, DRIVE_SPEED,shortest,true);
+  set_drive(-127);
+  wait(700);
+  set_drive(0);
+
+  //drive in front of match loader
+  drive_until_distance(400, DRIVE_FWD, SENSOR_BACK, DRIVE_SPEED);
+  wait();
+
+  //SCORE GOAL
+  //turn to goal
+  set_turn(90, DRIVE_SPEED,shortest,true);
+  //drive to goal
+  drive_until_distance(780, DRIVE_REV, SENSOR_FRONT, loadSpeed);
+  wait();
+
+  set_drive(-2,127,false);
+
+  //score
+  set_drive(-8); //gentle back push while scoring
+  set_rollers(OUTTAKE); //unjam
+  wait(150);
+  set_rollers(SCORE); //score
+  wait(2000);
+  set_drive(0);
+  wait();
+
+  
+  //MATCH LOAD
+  set_rollers(INTAKE);
+  set_drive(10, DRIVE_SPEED, true);
+  loaderdrive(loadSpeed, 1500);
+  wait();
+
+  //SCORE AGAIN
+  //back away from match loader
+  set_drive(-20, DRIVE_SPEED, true);
+  wait();
+  //drive into goal
+  drive_until_distance(780, DRIVE_REV, SENSOR_FRONT, loadSpeed);
+  wait();
+
+  set_drive(-3,127,false);
+
+  //score
+  set_drive(-8); //gentle back push while scoring
+  set_rollers(OUTTAKE); //unjam
+  wait(150);
+  set_rollers(SCORE); //score
+  wait(2000);
+  set_drive(0);
+  wait();
+  
+  set_position(25,46, 90);
+
+  //CLEAR PARK ZONE
+  set_boom({63,16,170}, DRIVE_SPEED,fwd,false);
+
+
+
   
 }
 
@@ -694,12 +864,14 @@ void evanright() {
 
 
   set_drive(28.0, DRIVE_SPEED, true);
-  set_piston(piston_wing, true);
-  set_piston(piston_wing2, true);
+
+  if (matchState == AUTO) {
+    set_piston(piston_wing, true);
+    set_piston(piston_wing2, true);
+  }
+
   wait();
 
-  
-  
   const int target_mm = 410;
 
   // Phase 1: approach fast
@@ -806,28 +978,3 @@ void evanright() {
 
 
 }
-
-void skillsEnd() {
-  set_position(0,0, 270);
-  set_drive(18.0, 80);
-  set_piston(piston_loader, false);
-  wait();
-  set_turn(210);
-  wait();
-  set_drive(32.0, 90);
-  wait();
-  set_turn(190, 90);
-  wait();
-  set_drive(8.0,127);
-  wait();
-
-  set_piston(piston_loader, true);
-  wait(200);
-  set_piston(piston_loader, false);
-  set_rollers(OUTTAKE);
-  set_drive(28.0, 127);
-  wait();
-}
-
-
-
