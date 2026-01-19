@@ -30,7 +30,6 @@ void initialize() {
   //ez::as::auton_selector.autons_add({});
 
   auton_sel.selector_populate(std::vector<AutonObj>{
-      {doNothing, "23382A", pink},
       {skills, "Skills", gray},
       {measure_offsets, "measure offsets", purple},
   }
@@ -110,7 +109,8 @@ void autonomous() {
   */
   matchState = AUTO;
   chassis.drive_set(0, 0);
-  auton_sel.selector_callback();
+  skills();
+  //auton_sel.selector_callback();
   //ez::as::auton_selector.selected_auton_call();  
 }
 

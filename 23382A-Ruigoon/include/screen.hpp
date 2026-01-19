@@ -40,7 +40,7 @@ class AutonObj {
 class AutonSel {
     public:
         vector<AutonObj> autons = {};
-        function<void()> selector_callback = doNothing; // make this doNothing
+        function<void()> selector_callback = skills; // make this doNothing
         string selector_name = "no name";
         void selector_populate(vector<AutonObj> auton_list);
 };
