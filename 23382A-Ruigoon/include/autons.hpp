@@ -13,4 +13,3 @@ void right7();
 void skills();
 void fourFive();
 void measure_offsets();
-void auton_test();
