@@ -64,6 +64,17 @@
 #define BUTTON_PARK          pros::E_CONTROLLER_DIGITAL_RIGHT
 #define BUTTON_WING2       pros::E_CONTROLLER_DIGITAL_B
 
+//define dist sensors
+#define PORT_B_DISTANCE    15
+#define PORT_F_DISTANCE    3
+#define PORT_R_DISTANCE    17
+#define PORT_L_DISTANCE    16
+
+inline pros::Distance b_dist            (PORT_B_DISTANCE);
+inline pros::Distance f_dist            (PORT_F_DISTANCE);
+inline pros::Distance r_dist            (PORT_R_DISTANCE);
+inline pros::Distance l_dist            (PORT_L_DISTANCE);
+
 #pragma endregion
 
 #pragma region constructors 
@@ -93,6 +104,10 @@ inline pros::Motor motor_intake3  (PORT_INTAKE3, pros::v5::MotorGears::blue);
 inline pros::Imu      imu               (PORT_IMU);
 inline pros::Optical  optical           (PORT_OPTICAL);
 inline pros::Optical  optical_2         (PORT_OPTICAL_2);
+inline pros::Distance front_distance    (PORT_F_DISTANCE);
+inline pros::Distance rear_distance     (PORT_B_DISTANCE);
+inline pros::Distance left_distance     (PORT_L_DISTANCE);
+inline pros::Distance right_distance    (PORT_R_DISTANCE);
 
 //three wire port constructors
 

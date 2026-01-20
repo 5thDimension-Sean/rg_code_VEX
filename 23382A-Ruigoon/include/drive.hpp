@@ -1,6 +1,7 @@
 #pragma once
 
 #include "EZ-Template/api.hpp"
+#include "EZ-Template/drive/drive.hpp"
 #include "EZ-Template/util.hpp"
 #include "drive.hpp"
 #include "pros/colors.h"
@@ -41,6 +42,16 @@ enum Wait {
     CHAIN = 2
 };
 
+enum DriveDir {
+    DRIVE_FWD,
+    DRIVE_REV
+};
+
+enum DistSensor {
+    SENSOR_FRONT,
+    SENSOR_BACK
+};
+
 // Wait wrappers
 void wait(Wait type = WAIT);
 void wait(int millis, bool ignore = false);
@@ -70,3 +81,14 @@ void set_swing(ez::e_swing side, double theta, double main);
 // Print path
 void get_path();
 void get_path_injected();
+
+//Distance sensor function
+void drive_until_distance(
+    int target_mm,
+    DriveDir direction,
+    DistSensor sensorChoice,
+    int speed = DRIVE_SPEED
+);
+
+//drive into loader
+void loaderdrive(int loadspeed, int loadtime);

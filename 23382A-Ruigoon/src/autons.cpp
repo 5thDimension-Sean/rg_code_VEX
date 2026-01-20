@@ -258,10 +258,15 @@ void sixThreeRight() {
   set_mtp({-13, -24.5}, 75, fwd, true);
   set_rollers(INTAKE);
   wait(250);
-  set_piston(piston_loader, true);
+  // use to fix chicken issue when go up wo input
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
   wait(300, false);
-  set_piston(piston_loader, false);
-  wait();
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+    wait();
 
   set_mtp({-6, -43}, DRIVE_SPEED);
   wait(125);
@@ -272,55 +277,90 @@ void sixThreeRight() {
   //set_piston(piston_loader, false);
 
   set_mtp({-44, -47.25}, DRIVE_SPEED, fwd, true);
-  set_piston(piston_loader, true);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }  
   wait(CHAIN);
   
   set_turn({-25, -48}, rev, TURN_SPEED);
   wait(CHAIN);
-
   set_boom({-25, -48, 90}, 80, rev);
   wait();
-  set_rollers(OUTTAKE);
-  wait(100);
+  // set_rollers(OUTTAKE);
+  // //wait(100);
   set_rollers(SCORE);
-  wait(1700);
+  wait(900);
   set_rollers(INTAKE);
 
   //-58, -57, -60 all tried, seems that -57 works better bc goes in further (not coord plane ig), maybe try -56
-  set_boom({-57, -48, 270}, 125);
+  
+  //INTAKE FROM MATCHLOADER
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
   set_rollers(INTAKE);
-  set_piston(piston_loader, true);
-  wait(CHAIN);
+  //drive to matchloader
+  //ONLY USE IF SET BOOM IS BAD - loaderdrive(50, 100);
+  set_boom({-56, -48, 270}, 125);
+  wait(QUICK);
+  // wait(CHAIN);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
-  chassis.drive_set(8, 8);
+  // chassis.drive_set(8, 8);
   // only use if u want to wait longer -- wait(250);
   // stop gentle push with this
-  chassis.drive_set(0, 0);
+  
+  // chassis.drive_set(0, 0);
   // set_drive(-0.25);
   // wait(CHAIN);
+
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+
   set_drive(-4.0); //may need to tune this value
   wait(CHAIN);
-  set_piston(piston_loader, false);
-
+  
+  //spit some out since it takes too many
+  set_rollers(OUTTAKE);
+  wait(350);
+  set_rollers(INTAKE);
+  wait();
+  
   // This turns to the goal, should change it to an angle instead
   //set_turn({0,14}, fwd, TURN_SPEED);
-  //I think replace ine and tune the angle
+  //I think replace line and tune the angle
   // FUTURE: outtake slower, if tg
-  set_turn(41.5, TURN_SPEED);
-  wait();
-  set_drive(50.0, 127); //might be going too far or not far enough who knows, can tune
+  set_turn(45, TURN_SPEED);
   wait(QUICK);
-  set_rollers(-11000);
-  wait(100);
   set_rollers(INTAKE);
-  wait(100);
+  wait(200);
   set_rollers(OUTTAKE);
-  wait(1750);
-  set_drive(1.0);
+  wait(200);
+  set_rollers(INTAKE);
+  set_drive(52.0, 127); //might be going too far or not far enough who knows, can tune
   wait();
+  
+  set_drive(6, DRIVE_SPEED,false);
 
-  set_piston(piston_wing, false);
-  set_drive(-22.0);
+  //spin bottom roller faster than the top ones
+  set_rollers(-100, -50,-50);
+  //wiggle a bit
+  
+  //set_turn(45, TURN_SPEED);
+  // wait(QUICK);
+  // set_turn(38, TURN_SPEED);
+  // wait(QUICK);
+  // set_turn(45, TURN_SPEED);
+  // wait(QUICK);
+  // set_turn(38, TURN_SPEED);
+  // wait(QUICK);
+  
+  wait(1500);
+
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }  
+  set_drive(-21.0);
   wait(CHAIN);
   set_turn(90);
   wait(CHAIN);
@@ -393,6 +433,61 @@ void fourFive() {
   wait();
   set_rollers(12000, 12000, -9000);
 }
+
+/*
+void fourFive() {
+  set_position(-47, -16, 90);
+
+  set_drive(4.0, 125);
+  wait(CHAIN);
+
+  set_mtp({-13, -23.5}, 75, fwd, true);
+  set_rollers(INTAKE);
+  wait(650);
+  set_piston(piston_loader, true);
+  wait();
+
+  set_mtp({-6, -43}, DRIVE_SPEED);
+  wait(125);
+  set_piston(piston_loader, false);
+  wait();
+
+
+  set_drive(-24.0, DRIVE_SPEED);
+  wait(QUICK);
+  set_turn(45);
+  wait(QUICK);
+  set_drive(6.0);
+  set_rollers(OUTTAKE);
+  wait();
+  wait(500);
+
+  set_drive(-47.0);
+  set_piston(piston_loader, true);
+  set_rollers(INTAKE);
+  wait();
+  set_turn(270);
+  wait();
+  set_drive(12.0);
+  wait();
+  wait(250);
+  set_drive(-6.0);
+  wait();
+
+  set_turn(22);
+  wait();
+
+  set_drive(76.0);
+  set_piston(piston_loader, false);
+  wait();
+
+  set_turn(315);
+  wait();
+  set_drive(-15.25);
+  wait();
+  set_rollers(12000, 12000, -9000);
+}
+*/
 
 void fourFiveLeft() {
   // sets on brain sreen. Lowk needed
