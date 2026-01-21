@@ -7,6 +7,7 @@
 #include "main.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
+#include "pros/screen.h"
 #include "screen.hpp"
 #include "subsystems.hpp"
 
@@ -175,78 +176,180 @@ void doNothing() {
 
 void sixThreeLeft() {
   set_position(-47, 16, 90);
-  wait();
 
   set_drive(4.0, 125);
   wait(CHAIN);
 
-  set_mtp({-13, 23.5}, 75, fwd, true); // goes forward to 3 stack and then some at 75/127 speed. dw about slew its lowk not changing much imo.
+  set_mtp({-13, 24.5}, 75, fwd, true);
   set_rollers(INTAKE);
   wait(250);
-  set_piston(piston_loader, true);
+  // use to fix chicken issue when go up wo input, doesnt work LMAO
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
   wait(300, false);
-  set_piston(piston_loader, false);
-  wait();
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+    wait();
 
-  set_mtp({-6, 43}, DRIVE_SPEED); // goes to go score under goal
+  set_mtp({-6, 43}, DRIVE_SPEED);
   wait(125);
   wait();
-  // you could makethe loader go down again by uncommenting ts, but I wouldn't risk crossing or interference
+
+  set_drive(-15.0, DRIVE_SPEED);
+  wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_drive(-15.0, DRIVE_SPEED); //drives back up
-  wait(QUICK);
-  //set_piston(piston_loader, false); 
-
-  set_mtp({-44, 47.25}, DRIVE_SPEED, fwd, true); // goes to line up with goal
-  set_piston(piston_loader, true);
+  set_mtp({-44, 47.25}, DRIVE_SPEED, fwd, true);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }  
   wait(CHAIN);
   
-  set_turn({-25, 48}, rev, TURN_SPEED); // turns to goal, the reverse is facing the point
+  set_turn({-25, 48}, rev, TURN_SPEED);
   wait(CHAIN);
-
-  set_boom({-25, 48, 90}, DRIVE_SPEED, rev); //drives into goal at 90 degrees, the back of the bot is facing it.
+  set_boom({-25, 48, 90}, 80, rev);
   wait();
-  //scoring
-  set_rollers(OUTTAKE);
-  wait(150);
+  // set_rollers(OUTTAKE);
+  // //wait(100);
   set_rollers(SCORE);
-  wait(1750);
+  wait(900);
   set_rollers(INTAKE);
+  
+  //INTAKE FROM MATCHLOADER
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  set_rollers(INTAKE);
+  //drive to matchloader
+  set_boom({-60, 48, 270}, 125);
+  wait(CHAIN);
+  // wait(CHAIN);
+  // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
+  // chassis.drive_set(8, 8);
+  // only use if u want to wait longer -- wait(250);
+  // stop gentle push with this
+  
+  // chassis.drive_set(0, 0);
+  // set_drive(-0.25);
+  // wait(CHAIN);
 
-  //btw for set_boom and set_mtp, is automatically goes forward
-  set_boom({-60, 48, 270}, 125); // goes into matchloader with the front at 270 degrees and almost max speed
-  set_piston(piston_loader, true);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+
+  set_drive(-4.0); // back up from matchloader
   wait(CHAIN);
   
-  set_drive(-6.0); // backs up from loader, might need to tune this
-  wait(CHAIN);
-  set_piston(piston_loader, false);
-
-  //set_turn({0,-8}, rev, TURN_SPEED); // this needs tuning
-  // I think replacing above with...
+  // spit some out since it takes too many (may not need for this side)
+  set_rollers(OUTTAKE);
+  wait(350);
+  set_rollers(INTAKE);
+  wait();
+  
   set_turn(315, TURN_SPEED);
-  //... would be much better, and then just tune the angle value from 315 degrees
   wait(QUICK);
-  set_drive(-50.0, 127); // backing up into the goal, might be too big or too small
+  // intake, outtake, intake to unjam and line block path
+  set_rollers(INTAKE);
+  wait(200);
+  set_rollers(OUTTAKE);
+  wait(50);
+  set_rollers(INTAKE);
+  wait(150);
+  set_drive(-54.0, 127); // backing up into mid goal
   wait(QUICK);
   set_piston(piston_scorer, true);
-  set_rollers(12000, -12000, -12000);
+  set_rollers(12000, -12000, -12000); // outtake ig
   wait(150);
   set_rollers(SCORE_MID);
   wait(1750);
-  set_drive(22.0); // if u change the -50.0 degrees, change this in the opposite direction accordingly
+  set_drive(37.0);
   wait(CHAIN);
-  set_turn(270); //turns so snacky is in goal
-  // *You MIGHT have to put the snacky down again, uncomment this line*
-  set_piston(piston_wing, true);
+  set_piston(piston_wing2, false); 
   wait(CHAIN);
-  set_drive(-16.0);
+  set_turn(270); // turns toward long goal
+  wait(CHAIN);
+  set_drive(-24.0); // drives wing in goal
   wait();
 
-  set_piston(piston_wing, true);
-  set_piston(piston_scorer, false);
+  set_piston(piston_wing, false);
 }
+
+// void sixThreeLeft() {
+//   set_position(-47, 16, 90);
+//   wait();
+
+//   set_drive(4.0, 125);
+//   wait(CHAIN);
+
+//   set_mtp({-13, 23.5}, 75, fwd, true); // goes forward to 3 stack and then some at 75/127 speed. dw about slew its lowk not changing much imo.
+//   set_rollers(INTAKE);
+//   wait(250);
+//   set_piston(piston_loader, true);
+//   wait(300, false);
+//   set_piston(piston_loader, false);
+//   wait();
+
+//   set_mtp({-6, 43}, DRIVE_SPEED); // goes to go score under goal
+//   wait(125);
+//   wait();
+//   // you could makethe loader go down again by uncommenting ts, but I wouldn't risk crossing or interference
+//   //set_piston(piston_loader, false);
+
+//   set_drive(-15.0, DRIVE_SPEED); //drives back up
+//   wait(QUICK);
+//   //set_piston(piston_loader, false); 
+
+//   set_mtp({-44, 47.25}, DRIVE_SPEED, fwd, true); // goes to line up with goal
+//   set_piston(piston_loader, true);
+//   wait(CHAIN);
+  
+//   set_turn({-25, 48}, rev, TURN_SPEED); // turns to goal, the reverse is facing the point
+//   wait(CHAIN);
+
+//   set_boom({-25, 48, 90}, DRIVE_SPEED, rev); //drives into goal at 90 degrees, the back of the bot is facing it.
+//   wait();
+//   //scoring
+//   set_rollers(OUTTAKE);
+//   wait(150);
+//   set_rollers(SCORE);
+//   wait(1750);
+//   set_rollers(INTAKE);
+
+//   //btw for set_boom and set_mtp, is automatically goes forward
+//   set_boom({-60, 48, 270}, 125); // goes into matchloader with the front at 270 degrees and almost max speed
+//   set_piston(piston_loader, true);
+//   wait(CHAIN);
+  
+//   set_drive(-6.0); // backs up from loader, might need to tune this
+//   wait(CHAIN);
+//   set_piston(piston_loader, false);
+
+//   //set_turn({0,-8}, rev, TURN_SPEED); // this needs tuning
+//   // I think replacing above with...
+//   set_turn(315, TURN_SPEED);
+//   //... would be much better, and then just tune the angle value from 315 degrees
+//   wait(QUICK);
+//   set_drive(-50.0, 127); // backing up into the goal, might be too big or too small
+//   wait(QUICK);
+//   set_piston(piston_scorer, true);
+//   set_rollers(12000, -12000, -12000);
+//   wait(150);
+//   set_rollers(SCORE_MID);
+//   wait(1750);
+//   set_drive(22.0); // if u change the -50.0 degrees, change this in the opposite direction accordingly
+//   wait(CHAIN);
+//   set_turn(270); //turns so snacky is in goal
+//   // *You MIGHT have to put the snacky down again, uncomment this line*
+//   set_piston(piston_wing, true);
+//   wait(CHAIN);
+//   set_drive(-16.0);
+//   wait();
+
+//   set_piston(piston_wing, true);
+//   set_piston(piston_scorer, false);
+// }
 
 // this is literally the same as the top but mirrored, except for the end.
 void sixThreeRight() {
@@ -331,6 +434,7 @@ void sixThreeRight() {
   //I think replace line and tune the angle
   // FUTURE: outtake slower, if tg
   set_turn(45, TURN_SPEED);
+  ez::screen_print(std::to_string(front_distance.get_distance()));
   wait(QUICK);
   set_rollers(INTAKE);
   wait(200);

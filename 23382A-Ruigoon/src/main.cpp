@@ -30,15 +30,15 @@ void initialize() {
   //ez::as::auton_selector.autons_add({});
 
   auton_sel.selector_populate(std::vector<AutonObj>{
-      {doNothing, "23382A", pink},
+      {doNothing, "23382A", theme_color},
       {SAWP, "13 SAWP", green},
-      {sixThreeLeft, "6 + 3 Left", blue},
-      {sixThreeRight, "6 + 3 Right", blue},  
+      {sixThreeLeft, "5 + 3 Left", purple},
+      {sixThreeRight, "5 + 3 Right", purple},  
       {fourFive, "4 + 5 middle", red},
-      {left7, "Left 7", orange},
-      {right7, "Right 7", orange},
+      {left7, "Left 7", pink},
+      {right7, "Right 7", pink},
       {skills, "Skills", gray},
-      {measure_offsets, "measure offsets", purple},
+      {measure_offsets, "measure offsets", blue},
   }
     );
 
