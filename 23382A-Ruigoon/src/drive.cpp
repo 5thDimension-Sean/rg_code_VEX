@@ -451,9 +451,7 @@ void drive_until_distance(
   int target_mm,
   DriveDir direction,
   DistSensor sensorChoice,
-  int speed,
-  int gentlePushSpeed,
-  int gentlePushMs
+  int speed
 ) {
   // Pick sensor
   pros::Distance& sensor =
@@ -485,12 +483,6 @@ void drive_until_distance(
   }
 
   // Stop + settle
-  chassis.drive_set(0, 0);
-  pros::delay(60);
-
-  // Gentle push (same direction by default)
-  chassis.drive_set(dir * gentlePushSpeed, dir * gentlePushSpeed);
-  pros::delay(gentlePushMs);
   chassis.drive_set(0, 0);
 }
 

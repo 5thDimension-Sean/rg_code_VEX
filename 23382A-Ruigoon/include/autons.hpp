@@ -14,3 +14,4 @@ void left7();
 void right7();
 void fourFive();
 void measure_offsets();
+void sevenmid();

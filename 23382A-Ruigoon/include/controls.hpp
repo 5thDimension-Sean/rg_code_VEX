@@ -16,9 +16,9 @@ void intake_t();
 
 void set_motor(pros::Motor& motor, int vltg);
 
-void set_rollers(int vltg1, int vltg2, int vltg3);
-void set_rollers(int vltg1, int vltg2);
-void set_rollers(int vltg);
+void set_rollers(int speed1, int speed2, int speed3);
+void set_rollers(int speed1, int speed2);
+void set_rollers(int speed);
 void set_rollers(RollerStates state);
 
 void control_rollers();

@@ -231,7 +231,7 @@ void sixThreeLeft() {
   set_drive(-50.0, 127); // backing up into the goal, might be too big or too small
   wait(QUICK);
   set_piston(piston_scorer, true);
-  set_rollers(12000, -12000, -12000);
+  set_rollers(600, -600, -600);
   wait(150);
   set_rollers(SCORE_MID);
   wait(1750);
@@ -304,7 +304,7 @@ void sixThreeRight() {
   wait();
   set_drive(48.0, 127); //might be going too far or not far enough who knows, can tune
   wait(QUICK);
-  set_rollers(-12000);
+  set_rollers(-600);
   wait(100);
   set_rollers(INTAKE);
   wait(100);
@@ -387,7 +387,7 @@ void fourFive() {
   wait();
   set_drive(-15.25);
   wait();
-  set_rollers(12000, 12000, -9000);
+  set_rollers(600, 600, -450);
 }
 
 void fourFiveLeft() {
@@ -436,7 +436,7 @@ void fourFiveLeft() {
   wait();
   set_drive(16.0, 60);
   wait(CHAIN);
-  set_rollers(6000, -12000);
+  set_rollers(300, -600);
   set_turn(270);
   set_drive(-30.0);
   wait(CHAIN);
@@ -651,9 +651,6 @@ void right7() {
 }
 
 void skills() {
-
-  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
-  
   int loadSpeed = 50;
   int unjamTime = 125;
 
@@ -662,17 +659,23 @@ void skills() {
   wait();
 
   if (matchState == AUTO) {
+    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
     set_piston(piston_wing, true);
     set_piston(piston_wing2, true);
   }
   
   set_rollers(INTAKE);
   
-  //clear park zone
-  set_drive(DRIVE_SPEED);
-  wait(750);
+  set_drive(-5, DRIVE_SPEED, false);
+  wait(CHAIN);
+  set_turn(190, DRIVE_SPEED,shortest,false);
 
-  set_drive(60);
+
+  //clear park zone
+  set_drive(7, DRIVE_SPEED, false);
+  wait();
+
+  set_drive(70);
   while (front_distance.get_distance() > 1140) {
     pros::delay(20);
   }
@@ -685,19 +688,23 @@ void skills() {
   set_drive(0);
 
   //drive away from wall a bit
-  set_drive(-10, DRIVE_SPEED, true);
+  set_drive(-10, DRIVE_SPEED, false);
 
   //go to mid goal from the side
   set_turn(240, DRIVE_SPEED,shortest,true);
   set_drive(80, DRIVE_SPEED, true);
 
   //curve to help align to mid goal
-  chassis.drive_set(-30,-90);
+  chassis.drive_set(-30,-100);
   wait(500);
   chassis.drive_set(0,0);
   
   //unjam rollers
-  set_rollers(-12000);
+  set_rollers(-600);
+  wait(100);
+  set_rollers(INTAKE);
+  wait(100);
+  set_rollers(-600);
   wait(100);
   set_rollers(INTAKE);
 
@@ -708,26 +715,21 @@ void skills() {
   //go back to goal
   set_drive(-4, DRIVE_SPEED, true);
   wait();
-  set_drive(-8); //small gentle push while scoring
 
-  if(matchState == AUTO) {
-    set_piston(piston_scorer, true);
-  }
-  wait();
-  
-  //get to top ball down first
-  set_rollers(0,-300,-10000);
-  wait(500);
-  set_rollers(SCORE_MID);
-  wait(1000);
-  wait();
+  //go out a tiny bit
+  set_drive(1, DRIVE_SPEED, false);
+  wait(CHAIN);
+
+  //score the mid goal
+  sevenmid();
+
 
 
   //intake the rest of the blocks and go towards the match loader
   set_rollers(INTAKE);
   set_drive(50, DRIVE_SPEED, true);
   wait();
-  drive_until_distance(410, DRIVE_FWD, SENSOR_FRONT, DRIVE_SPEED);
+  drive_until_distance(300, DRIVE_FWD, SENSOR_FRONT, DRIVE_SPEED);
   wait();
 
   //turn towards match loader
@@ -735,7 +737,7 @@ void skills() {
   wait();
 
   //SCORE
-  drive_until_distance(780, DRIVE_REV, SENSOR_FRONT, loadSpeed);
+  drive_until_distance(740, DRIVE_REV, SENSOR_FRONT, loadSpeed);
 
   set_drive(-8); //gentle back push while scoring
   set_rollers(OUTTAKE); //unjam
@@ -779,16 +781,11 @@ void skills() {
 
 
   //DRIVE TO OTHER SIDE OF FIELD
-
-  set_turn(230, DRIVE_SPEED,shortest,true); //turn towards wall
+  set_turn(250, DRIVE_SPEED,shortest,true); //turn towards wall
   wait();
-  set_drive(-10, DRIVE_SPEED, true); //drive towards wall
+  set_drive(-60, DRIVE_SPEED, true); //long drive to other side of field
   wait();
-  set_turn(250, DRIVE_SPEED,shortest,true); //turn a bit to wall ride
-  wait();
-  set_drive(-50, DRIVE_SPEED, true); //long drive to other side of field
-  wait();
-  drive_until_distance(410, DRIVE_REV, SENSOR_BACK,DRIVE_SPEED); //drive until back distance is correct distance too wall
+  drive_until_distance(620, DRIVE_REV, SENSOR_BACK,DRIVE_SPEED); //drive until back distance is correct distance too wall
 
   //wall reset, back against wall
   set_turn(180, DRIVE_SPEED,shortest,true);
@@ -797,17 +794,17 @@ void skills() {
   set_drive(0);
 
   //drive in front of match loader
-  drive_until_distance(400, DRIVE_FWD, SENSOR_BACK, DRIVE_SPEED);
+  drive_until_distance(460, DRIVE_FWD, SENSOR_BACK, DRIVE_SPEED);
   wait();
 
   //SCORE GOAL
   //turn to goal
   set_turn(90, DRIVE_SPEED,shortest,true);
   //drive to goal
-  drive_until_distance(780, DRIVE_REV, SENSOR_FRONT, loadSpeed);
+  drive_until_distance(740, DRIVE_REV, SENSOR_FRONT, DRIVE_SPEED);
   wait();
 
-  set_drive(-2,127,false);
+  // set_drive(-3);
 
   //score
   set_drive(-8); //gentle back push while scoring
@@ -830,10 +827,10 @@ void skills() {
   set_drive(-20, DRIVE_SPEED, true);
   wait();
   //drive into goal
-  drive_until_distance(780, DRIVE_REV, SENSOR_FRONT, loadSpeed);
+  drive_until_distance(740, DRIVE_REV, SENSOR_FRONT, DRIVE_SPEED);
   wait();
 
-  set_drive(-3,127,false);
+  // set_drive(-3);
 
   //score
   set_drive(-8); //gentle back push while scoring
@@ -847,8 +844,11 @@ void skills() {
   set_position(25,46, 90);
 
   //CLEAR PARK ZONE
+
+  //go to park zone
   set_boom({63,16,170}, DRIVE_SPEED,fwd,false);
 
+  //drive through it
 
 
   
@@ -972,9 +972,50 @@ void evanright() {
   wait(2000);
   set_rollers(INTAKE);
   chassis.drive_set(0, 0);
+}
 
+void sevenmid(){ //score seven in the iddle goal, includes opening and closing the trapdoor
+  //open door
+  if(matchState == AUTO) {
+    set_piston(piston_scorer, true);
+    set_piston(piston_loader, true);
+  }
 
+  set_drive(1, 50, false, false);
+  
+  //get first ball down
+  motor_intake1.move_velocity(-600);
+  motor_intake2.move_velocity(-600);
+  motor_intake3.move_velocity(-600);
+  wait(100);
 
+  //fast scoring for the first few balls
+  motor_intake1.move_velocity(600);
+  motor_intake2.move_velocity(250);
+  motor_intake3.move_velocity(-400);
+  wait(500);
 
+  set_drive(3, 50, false, false); //small nudge forward to help balls fall
+  wait();
+  set_drive(-3, 50, true, false); //push back
+  wait();
 
+  //slow down for last few balls
+  motor_intake1.move_velocity(600);
+  motor_intake2.move_velocity(200);
+  motor_intake3.move_velocity(-100);
+  wait(3000);
+
+  set_drive(4, 50, false, false); //small nudge forward to help balls fall
+  wait(CHAIN);
+  set_drive(-3, 50, true, false); //push back
+  wait();
+  set_drive(4, 30, false, false);
+  wait();
+
+  //close door
+  if(matchState == AUTO) {
+    set_piston(piston_scorer, false);
+    set_piston(piston_loader, false);
+  }
 }

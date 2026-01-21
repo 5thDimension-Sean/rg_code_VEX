@@ -23,41 +23,42 @@ bool jammed = false;
 
 #pragma region motors
 
-void set_rollers(int vltg1, int vltg2, int vltg3) {
-    motor_intake1.move(vltg1);
-    motor_intake2.move(vltg2);
-    motor_intake3.move(vltg3);
+void set_rollers(int speed1, int speed2, int speed3) {
+    motor_intake1.move_velocity(speed1);
+    motor_intake2.move_velocity(speed2);
+    motor_intake3.move_velocity(speed3);
 }
 
-void set_rollers(int vltg1, int vltg2) {
-    motor_intake1.move(vltg1);
-    motor_intake2.move(vltg1);
-    motor_intake3.move(vltg2);
+void set_rollers(int speed1, int speed2) {
+    motor_intake1.move_velocity(speed1);
+    motor_intake2.move_velocity(speed1);
+    motor_intake3.move_velocity(speed2);
 } 
 
-void set_rollers(int vltg) {
-    motor_intake1.move(vltg);
-    motor_intake2.move(vltg);
-    motor_intake3.move(vltg);
+void set_rollers(int speed) {
+    motor_intake1.move_velocity(speed);
+    motor_intake2.move_velocity(speed);
+    motor_intake3.move_velocity(speed);
 }
+
+
 
 void set_rollers(RollerStates state) {
     switch (state) {
         case INTAKE:
-            set_rollers(127, 100, -45);
+            set_rollers(600, 472, -213);
             set_piston(piston_scorer, false);
             break;
         case OUTTAKE:
-            set_rollers(-75, -60);
+            set_rollers(-354, -283);
             break;
         case SCORE:
-            set_rollers(127);
+            set_rollers(600);
             set_piston(piston_scorer, false);
-            set_piston(piston_wing, false);
             break;
         case SCORE_MID:
             set_piston(piston_scorer, true);
-            set_rollers(127, -95);
+            set_rollers(425, -600);
             break;
         case STOP:
             set_rollers(0);
