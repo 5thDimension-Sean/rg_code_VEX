@@ -653,7 +653,7 @@ void right7() {
 
 void skills() {
 
-  int loadSpeed = 25; // change this to less if it goes into the loader too quickly
+  int loadSpeed = 45; // change this to less if it goes into the loader too quickly
   int unjamTime = 125;
   /*
   set_position(-54, 0, 270);
@@ -760,10 +760,6 @@ void skills() {
     set_rollers(SCORE_MID);
   }
   wait(1500);
-  set_drive(2, DRIVE_SPEED);
-  wait(CHAIN);
-  set_drive(-1, 40);
-  wait(CHAIN);
   if(matchState == AUTO){
     set_rollers(80, -67);
   }
@@ -800,7 +796,6 @@ void skills() {
   wait(500);
   set_turn(270, 40);
   wait();
-  set_position(0, 0, 270);
   float x = 70.0 - ((b_dist.get_distance() / 25.4)+4.25);
   float y = 70.0 - ((r_dist.get_distance() / 25.4)+4);
   float t = imu.get_heading();
@@ -810,44 +805,47 @@ void skills() {
     int targetx = 47;
     int targety = 47;
     //trig to solve for angle
+    float dx = targetx - x;
+    float dy = targety - y;
     float num = (targety - y) / (targetx - x);
-    float thetaturn = abs((atan(num))) * (180.0 / M_PI);
+    float thetaturn = atan2(dx, dy) * (180.0 / M_PI);
+    if (thetaturn < 0) thetaturn += 360;
 
     //std::string xyt_text = "XYT: " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
-    std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
+    //std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
     //pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
-    pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
-    wait(200);
+    //pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
+    wait(200); 
     //turn towards target
-    set_turn(thetaturn, 110);
+    set_turn(thetaturn-90, 70);
     wait();
     //pythagorean theorem to get distance
-    float distBack = -sqrt(pow((targetx - x), 2) + pow((targety - y), 2)); 
+    float distBack = -sqrt(dx * dx + dy * dy);
     //offsets to account for robot dimensions
     set_drive(distBack+1, DRIVE_SPEED);
     wait();
   }
   set_turn(180, 50);
   wait();
-  set_drive(-20, -70);
+  chassis.drive_set(-70, -70);
+  wait(1500);
+  chassis.drive_set(0, 0);
   if(matchState == AUTO){
     set_piston(piston_loader, true);
   }
   wait();
   set_rollers(OUTTAKE);
   wait(100);
-  set_drive(0.5, 50);
-  wait(CHAIN);
   //scores first 6 from bottom left loader
   if(matchState == AUTO){
     set_rollers(SCORE);
   }
   set_turn(180);
-  wait(3500);
+  wait(2500);
   wait(CHAIN);
   //get's more balls from the loader
   set_rollers(INTAKE);
-  set_drive(24, DRIVE_SPEED);
+  set_drive(20, DRIVE_SPEED);
   wait();
   set_drive(8, loadSpeed, true);
   wait();
@@ -858,10 +856,6 @@ void skills() {
   set_turn(180);
   set_drive(-27, 70);
   wait();
-  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_BRAKE);
-  set_drive(0.1, 50);
-  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
-  wait(CHAIN);
   set_rollers(OUTTAKE);
   wait(200);
   if(matchState == AUTO){
@@ -878,8 +872,8 @@ void skills() {
   set_turn(180, TURN_SPEED);
   wait();
   set_rollers(INTAKE);
-  set_drive(11.5, DRIVE_SPEED);
-  wait(CHAIN);
+  set_drive(16, DRIVE_SPEED);
+  wait();
   set_drive(8, loadSpeed, true);
   wait();
   wait(2500);
@@ -892,14 +886,14 @@ void skills() {
   wait(CHAIN);
   set_turn(180, TURN_SPEED);
   wait();
-  set_drive(-42, DRIVE_SPEED);
+  set_drive(-50, DRIVE_SPEED);
   if (matchState == AUTO){
     set_piston(piston_loader, false);
   }
   wait();
-  set_position(0, 0, 180);
   wait(500);
   //3rd quad is negative
+
   float x3 = -70.0 + ((b_dist.get_distance() / 25.4) + 4.25);
   float y3 = -70.0 + ((r_dist.get_distance() / 25.4) + 4);
   float t3 = imu.get_heading();
@@ -912,13 +906,13 @@ void skills() {
     int targetx = -47;
     int targety = -47;
 
-    // Trig to solve for angle (using your specific num/atan logic)
-    // Note: (target - current) correctly handles the signs
-    float num = (targety - y3) / (targetx - x3);
+    // Trig to solve for angle (using atan)
+    float dx = targetx - x3;
+    float dy = targety - y3;
     
     // In Q3, to face "out" toward the target while reversing, 
-    // we use your Q1 angle logic:
-    float thetaturn = abs((atan(num))) * (180.0 / M_PI);
+    float thetaturn = atan2(dx, dy) * (180.0 / M_PI) ;
+    if (thetaturn < 0) thetaturn += 360;
 
     // Display angle on screen
     std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
@@ -926,34 +920,36 @@ void skills() {
     wait(200);
 
     // Turn towards target angle
-    set_turn(thetaturn, 110);
+    set_turn(thetaturn-90, 60);
     wait();
 
     // Pythagorean theorem to get distance
-    // (target - current) works perfectly here because squaring removes the negative sign
-    float distBack = -sqrt(pow((targetx - x3), 2) + pow((targety - y3), 2)); 
+    float distBack = -sqrt(dx * dx + dy * dy);
     
     // Drive backwards to the goal
-    set_drive(distBack + 1, DRIVE_SPEED);
+    set_drive(distBack, DRIVE_SPEED);
     wait();
+  }
     set_turn(0, 50);
     wait();
-    set_drive(-20, -70);
+    chassis.drive_set(-70, -70);
+    wait(1500);
+    chassis.drive_set(0, 0);
+    chassis.drive_set(-100, 35);
+    wait(200);
+    chassis.drive_set(0, 0);
     if(matchState == AUTO){
       set_piston(piston_loader, true);
     }
-    wait();
     set_rollers(OUTTAKE);
     wait(100);
-    set_drive(0.25, 50);
-    wait(CHAIN);
     //scores first 6 from 3rd loader
     if(matchState == AUTO){
       set_rollers(SCORE);
     }
-    set_turn(0);
+    wait(300);
+    chassis.drive_set(0, 0);
     wait(3500);
-    wait(CHAIN);
     //get's more balls from the loader
     set_rollers(INTAKE);
     set_drive(24, DRIVE_SPEED);
@@ -964,13 +960,8 @@ void skills() {
     //got balls now scoring the next 6 on the top left scoring position
     set_drive(-5, DRIVE_SPEED, true);
     wait(CHAIN);
-    set_turn(0);
     set_drive(-27, 70);
     wait();
-    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_BRAKE);
-    set_drive(0.1, 50);
-    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
-    wait(CHAIN);
     set_rollers(OUTTAKE);
     wait(200);
     if(matchState == AUTO){
@@ -980,11 +971,23 @@ void skills() {
     //finished scoring 12 now going to the other side of the field to get more balls
     set_drive(5, DRIVE_SPEED);
     wait(CHAIN);
-  
-  
+    set_turn(90);
+    wait(CHAIN);
+    set_drive(46.5, DRIVE_SPEED);
+    wait();
+    set_turn(180);
+    wait(CHAIN);
+    if(matchState == AUTO){
+      set_piston(piston_loader, false);
+    }
+    set_drive(-10, DRIVE_SPEED);
+    wait(CHAIN);
+    chassis.drive_set(-70, -70);
+    wait(5000);
+    chassis.drive_set(0, 0);
   }
 
-  }
+
 
 
 
