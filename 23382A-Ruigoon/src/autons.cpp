@@ -214,7 +214,7 @@ void sixThreeLeft() {
   // set_rollers(OUTTAKE);
   // //wait(100);
   set_rollers(SCORE);
-  wait(900);
+  wait(1100);
   set_rollers(INTAKE);
   
   //INTAKE FROM MATCHLOADER
@@ -223,8 +223,9 @@ void sixThreeLeft() {
   }
   set_rollers(INTAKE);
   //drive to matchloader
-  set_boom({-60, 48, 270}, 125);
+  set_boom({-56, 48, 270}, 125);
   wait(CHAIN);
+  wait(100);
   // wait(CHAIN);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
   // chassis.drive_set(8, 8);
@@ -257,7 +258,8 @@ void sixThreeLeft() {
   wait(50);
   set_rollers(INTAKE);
   wait(150);
-  set_drive(-54.0, 127); // backing up into mid goal
+  
+  set_drive(-52.0, 127); // backing up into mid goal
   wait(QUICK);
   set_piston(piston_scorer, true);
   set_rollers(12000, -12000, -12000); // outtake ig
@@ -266,6 +268,7 @@ void sixThreeLeft() {
   wait(1750);
   set_drive(37.0);
   wait(CHAIN);
+
   set_piston(piston_wing2, false); 
   wait(CHAIN);
   set_turn(270); // turns toward long goal
@@ -352,6 +355,8 @@ void sixThreeLeft() {
 // }
 
 // this is literally the same as the top but mirrored, except for the end.
+// this is literally the same as the top but mirrored, except for the end.
+
 void sixThreeRight() {
   set_position(-47, -16, 90);
 
@@ -392,18 +397,15 @@ void sixThreeRight() {
   // set_rollers(OUTTAKE);
   // //wait(100);
   set_rollers(SCORE);
-  wait(900);
+  wait(1100);
   set_rollers(INTAKE);
 
-  //-58, -57, -60 all tried, seems that -57 works better bc goes in further (not coord plane ig), maybe try -56
-  
   //INTAKE FROM MATCHLOADER
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }
   set_rollers(INTAKE);
   //drive to matchloader
-  //ONLY USE IF SET BOOM IS BAD - loaderdrive(50, 100);
   set_boom({-56, -48, 270}, 125);
   wait(QUICK);
   // wait(CHAIN);
@@ -443,8 +445,6 @@ void sixThreeRight() {
   set_rollers(INTAKE);
   set_drive(52.0, 127); //might be going too far or not far enough who knows, can tune
   wait();
-  
-  set_drive(6, DRIVE_SPEED,false);
 
   //spin bottom roller faster than the top ones
   set_rollers(-100, -50,-50);
@@ -464,7 +464,7 @@ void sixThreeRight() {
   if (matchState == AUTO) {
     set_piston(piston_loader, false);
   }  
-  set_drive(-21.0);
+  set_drive(-26.0);
   wait(CHAIN);
   set_turn(90);
   wait(CHAIN);
@@ -494,7 +494,7 @@ void fourFive() {
   set_mtp({-13, -23.5}, 75, fwd, true);
   set_rollers(INTAKE);
   wait(650);
-  set_piston(piston_loader, true);
+  set_piston(piston_loader, false);
   wait();
 
   set_mtp({-6, -43}, DRIVE_SPEED);
@@ -513,7 +513,7 @@ void fourFive() {
   wait(500);
 
   set_drive(-47.0);
-  set_piston(piston_loader, true);
+  set_piston(piston_loader, false);
   set_rollers(INTAKE);
   wait();
   set_turn(270);
