@@ -1127,7 +1127,7 @@ void skills() {
     pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
     wait(200);
 
-    // Turn towards target angle
+    // Turn towards target angle 
     set_turn(thetaturn, 110);
     wait();
 
