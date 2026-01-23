@@ -793,7 +793,7 @@ void right7() {
 
   set_mtp({-13, -23.5}, 75, fwd, true);
   set_rollers(INTAKE);
-  wait(500);
+  wait(500); 
   set_piston(piston_loader, true);
   wait(QUICK);
 
