@@ -10,6 +10,7 @@ void fourFiveLeft();
 void fourFiveRight();
 void left7();
 void right7();
+void right8();
 void skills();
 void fourFive();
 void measure_offsets();

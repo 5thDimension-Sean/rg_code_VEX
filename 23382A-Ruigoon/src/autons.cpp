@@ -179,7 +179,7 @@ void sixThreeLeft() {
 
   set_drive(4.0, 125);
   wait(CHAIN);
-
+  set_piston(piston_wing2, true);
   set_mtp({-13, 24.5}, 75, fwd, true);
   set_rollers(INTAKE);
   wait(250);
@@ -192,8 +192,8 @@ void sixThreeLeft() {
     set_piston(piston_loader, false);
   }
     wait();
-
-  set_mtp({-6, 43}, DRIVE_SPEED);
+  set_piston(piston_wing2, false);
+  set_mtp({-7, 43}, DRIVE_SPEED);
   wait(125);
   wait();
 
@@ -266,7 +266,7 @@ void sixThreeLeft() {
   wait(150);
   set_rollers(SCORE_MID);
   wait(1750);
-  set_drive(37.0);
+  set_drive(35.0);
   wait(CHAIN);
 
   set_piston(piston_wing2, false); 
@@ -362,6 +362,7 @@ void sixThreeRight() {
 
   set_drive(4.0, 125);
   wait(CHAIN);
+  set_piston(piston_wing2, true);
 
   set_mtp({-13, -24.5}, 75, fwd, true);
   set_rollers(INTAKE);
@@ -376,7 +377,7 @@ void sixThreeRight() {
   }
     wait();
 
-  set_mtp({-6, -43}, DRIVE_SPEED);
+  set_mtp({-8.5, -43}, DRIVE_SPEED);
   wait(125);
   wait();
 
@@ -384,15 +385,15 @@ void sixThreeRight() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, -47.25}, DRIVE_SPEED, fwd, true);
+  set_mtp({-44, -47}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
   wait(CHAIN);
-  
-  set_turn({-25, -48}, rev, TURN_SPEED);
+  set_piston(piston_wing2, false);
+  set_turn({-25, -47}, rev, TURN_SPEED);
   wait(CHAIN);
-  set_boom({-25, -48, 90}, 80, rev);
+  set_boom({-25, -47, 90}, 80, rev);
   wait();
   // set_rollers(OUTTAKE);
   // //wait(100);
@@ -406,7 +407,7 @@ void sixThreeRight() {
   }
   set_rollers(INTAKE);
   //drive to matchloader
-  set_boom({-56, -48, 270}, 125);
+  set_boom({-56.75, -48.75, 270}, 125);
   wait(QUICK);
   // wait(CHAIN);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
@@ -422,7 +423,7 @@ void sixThreeRight() {
     set_piston(piston_loader, false);
   }
 
-  set_drive(-4.0); //may need to tune this value
+  set_drive(-2.5); //may need to tune this value
   wait(CHAIN);
   
   //spit some out since it takes too many
@@ -483,6 +484,104 @@ void sixThreeRight() {
   set_drive(-30.0); //this last value might be too big or too small.
   wait();
   */
+}
+
+void right8(){
+  set_position(-47, -16, 90);
+
+  set_drive(4.0, 125);
+  wait(CHAIN);
+  set_piston(piston_wing2, true);
+
+  set_mtp({-13, -24.5}, 75, fwd, true);
+  set_rollers(INTAKE);
+  wait(250);
+  // use to fix chicken issue when go up wo input
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  wait(300, false);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+    wait();
+
+  set_mtp({-6.5, -43}, DRIVE_SPEED);
+  wait(125);
+  wait();
+
+  set_drive(-15.0, DRIVE_SPEED);
+  wait(QUICK);
+  //set_piston(piston_loader, false);
+
+  set_mtp({-44, -47.25}, DRIVE_SPEED, fwd, true);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }  
+  wait(CHAIN);
+  set_piston(piston_wing2, false);
+  set_turn({-25, -45.5}, rev, TURN_SPEED);
+  wait(CHAIN);
+  set_boom({-25, -46, 90}, 80, rev);
+  wait();
+  // set_rollers(OUTTAKE);
+  // //wait(100);
+  set_rollers(SCORE);
+  wait(1100);
+  set_rollers(INTAKE);
+
+  //INTAKE FROM MATCHLOADER
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  set_rollers(INTAKE);
+  //drive to matchloader
+  set_boom({-56, -48.5, 270}, 125);
+  wait(QUICK);
+  wait(225);
+  // wait(CHAIN);
+  // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
+  // chassis.drive_set(8, 8);
+  // only use if u want to wait longer -- wait(250);
+  // stop gentle push with this
+  
+  // chassis.drive_set(0, 0);
+  // set_drive(-0.25);
+  // wait(CHAIN);
+
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+
+  set_drive(-4.0); //may need to tune this value
+  wait(CHAIN);
+   
+  //spit some out since it takes too many
+  set_rollers(OUTTAKE);
+  wait(350);
+  set_rollers(INTAKE);
+  wait();
+  set_turn({-25, -47}, rev, TURN_SPEED);
+  wait();
+  set_boom({-25, -47, 90}, 80, rev);
+  wait();
+  set_rollers(SCORE);
+  wait(1000);
+  set_drive(2, 127);
+  wait(QUICK);
+  set_turn(180);
+  wait();
+  set_drive(5.0, 127);
+  wait();
+  set_turn(256);
+  set_piston(piston_wing, false);
+  set_piston(piston_wing2, false);
+  wait();
+  set_drive(-18.0, 127);
+  wait();
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+  set_piston(piston_scorer, false);
+  set_piston(piston_loader, false);
 }
 
 void fourFive() {
@@ -732,20 +831,20 @@ void left7() {
   set_position(-47, 16, 90);
   set_piston(piston_loader, false);
   set_drive(4.0, 125);
+  set_piston(piston_wing2, true);
   wait(CHAIN);
 
-  set_mtp({-13, 23.5}, 75, fwd, true);
+  set_mtp({-13, 23.5}, 90, fwd, true);
   set_rollers(INTAKE);
-  wait(650);
-  set_piston(piston_loader, true);
   wait();
 
   set_drive(-15.0, DRIVE_SPEED);
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, 47}, 75, fwd, true);
+  set_mtp({-44, 44}, 75, fwd, true);
   wait(CHAIN);
+  set_piston(piston_wing2, false);
   
   set_turn(270);
   wait(CHAIN);
@@ -791,21 +890,21 @@ void right7() {
   set_drive(4.0, 127);
   wait(CHAIN);
 
-  set_mtp({-13, -23.5}, 75, fwd, true);
+  set_mtp({-13, -23.5}, 90, fwd, true);
   set_rollers(INTAKE);
-  wait(500); 
-  set_piston(piston_loader, true);
+  set_piston(piston_wing2, true);
   wait(QUICK);
 
   set_drive(-15.0, 127);
   wait(CHAIN);
   //set_piston(piston_loader, false);
-
-  set_mtp({-44, -47}, DRIVE_SPEED, fwd, true);
-  wait();
-  
-  // set_turn({-25, -47}, rev, TURN_SPEED);
+  set_turn({-25, -47}, rev, TURN_SPEED);
   // wait(CHAIN);
+  set_mtp({-44, -49}, 120, fwd, true);
+  wait();
+  set_piston(piston_wing2, false);
+  
+  
 
   // //set_drive(-16, DRIVE_SPEED, false, false);
   // set_boom({-26, -47, 90}, 125, rev);
@@ -817,32 +916,24 @@ void right7() {
   wait(CHAIN);
 
   // set_boom({-60.5, -47, 270}, 125);
-  set_drive(12.0, 80);
-  set_piston(piston_loader, true);
+  set_drive(-14.5, 80);
   wait();
   // set_drive(1.0, 127);
   // wait(QUICK);
   // set_mtp({-26, -47}, 127, rev);
-  set_drive(-2.0, 127);
-  wait(750);
-  set_turn(268);
-  wait();
-  set_rollers(OUTTAKE, 90);
-  set_drive(-27.0, 127);
-  wait(800);
+  set_rollers(OUTTAKE);
   /*set_rollers(INTAKE);
   set_rollers(OUTTAKE);*/
   wait(100);
   set_rollers(SCORE);
   wait(CHAIN);
-  wait(1700);
-  set_piston(piston_loader, false);
-
+  wait(350);
+  set_drive(1, 110);
   set_turn(180);
   wait();
-  set_drive(5.0, 127);
+  set_drive(7.0, 127);
   wait();
-  set_turn(260);
+  set_turn(256);
   wait();
   set_drive(-18.0, 127);
   wait();

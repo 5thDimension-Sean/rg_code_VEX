@@ -34,10 +34,11 @@ void initialize() {
       {SAWP, "13 SAWP", green},
       {sixThreeLeft, "5 + 3 Left", purple},
       {sixThreeRight, "5 + 3 Right", purple},  
-      {fourFive, "4 + 5 middle", red},
-      {left7, "Left 7", pink},
-      {right7, "Right 7", pink},
-      {skills, "Skills", gray},
+      //{fourFive, "4 + 5 middle", red},
+      {right8, "right 8", gray}, 
+      {left7, "Left 6", pink},
+      {right7, "Right 6", pink},
+      //{skills, "Skills", gray},
       {measure_offsets, "measure offsets", blue},
   }
     );
@@ -228,9 +229,11 @@ void ez_template_extras() {
  */
 void opcontrol() {
   // This is preference to what you like to drive on
-  chassis.drive_brake_set(MOTOR_BRAKE_COAST);
 
   while (true) {
+    if(matchState != AUTO){
+      chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+    }
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
     //chassis.drive_set(controlla.get_analog(ANALOG_LEFT_Y), controlla.get_analog(ANALOG_RIGHT_X)*0.75);

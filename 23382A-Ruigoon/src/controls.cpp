@@ -72,6 +72,8 @@ void control_rollers() {
         set_rollers(OUTTAKE);
     } else if (master.get_digital(BUTTON_SCORE)) {
         set_rollers(SCORE);
+        set_piston(piston_wing, true);
+        set_piston(piston_wing2, true);
     } else if (master.get_digital(BUTTON_SCORE_MID)) {
         set_rollers(SCORE_MID);
     } else {
