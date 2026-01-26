@@ -659,45 +659,82 @@ void skills() {
   wait();
 
   if (matchState == AUTO) {
-    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_COAST);
     set_piston(piston_wing, true);
     set_piston(piston_wing2, true);
+    set_piston(piston_scorer, false);
+    set_piston(piston_loader, false);
   }
   
   set_rollers(INTAKE);
   
-  set_drive(-5, DRIVE_SPEED, false);
+  set_drive(-7, 110, false);
   wait(CHAIN);
-  set_turn(190, DRIVE_SPEED,shortest,false);
-
+  set_turn(185, 110,shortest,false);
+  wait(CHAIN);
 
   //clear park zone
-  set_drive(7, DRIVE_SPEED, false);
+  set_drive(7, 100, false);
   wait();
 
-  set_drive(70);
-  while (front_distance.get_distance() > 1140) {
-    pros::delay(20);
-  }
-  set_drive(0);
+  drive_until_distance(938, DRIVE_FWD, SENSOR_FRONT, 70);
+
+  set_turn(180, DRIVE_SPEED,shortest,true);
+  wait();
+  wait(500);
+  
+  pros::lcd::print(3, "Distance: %d", front_distance.get_distance());
+
+  int walldistance = 843;
+  drive_until_distance(walldistance, DRIVE_REV, SENSOR_FRONT, DRIVE_SPEED);
+
+  wait();
 
   //wall reset
   set_turn(270, DRIVE_SPEED,shortest,true);
-  set_drive(-127);
+  wait();
+  set_drive(127);
   wait(500);
   set_drive(0);
 
   //drive away from wall a bit
-  set_drive(-10, DRIVE_SPEED, false);
+  set_drive(-15, DRIVE_SPEED, false);
+  wait();
 
   //go to mid goal from the side
-  set_turn(240, DRIVE_SPEED,shortest,true);
-  set_drive(80, DRIVE_SPEED, true);
+  set_turn(230, DRIVE_SPEED,shortest,true);
+  wait();
+  set_rollers(STOP);
+  set_drive(-40, DRIVE_SPEED, true);
+  wait();
+
 
   //curve to help align to mid goal
-  chassis.drive_set(-30,-100);
-  wait(500);
+  const double target = 138.0;
+  const double tole = 4.0;
+  int stable = 0;
+
+  while (true) {
+    double h = imu.get_heading();
+    double error = fmod((h - target + 540.0), 360.0) - 180.0;
+
+    if (fabs(error) <= tole) stable++;
+    else stable = 0;
+
+    if (stable >= 3) break;
+
+    pros::delay(10);
+
+    chassis.drive_set(30,-90);
+    wait(300);
+    chassis.drive_set(10,10);
+    wait(300);
+  }
+
   chassis.drive_set(0,0);
+
+  set_turn(315, DRIVE_SPEED,shortest,true);
+  wait();
   
   //unjam rollers
   set_rollers(-600);
@@ -715,10 +752,6 @@ void skills() {
   //go back to goal
   set_drive(-4, DRIVE_SPEED, true);
   wait();
-
-  //go out a tiny bit
-  set_drive(1, DRIVE_SPEED, false);
-  wait(CHAIN);
 
   //score the mid goal
   sevenmid();
@@ -751,6 +784,7 @@ void skills() {
   //MATCH LOAD
   set_rollers(INTAKE);
   set_drive(10, DRIVE_SPEED, true);
+  wait();
   if(matchState == AUTO) {
     set_piston(piston_loader , true); 
   }  
@@ -974,7 +1008,7 @@ void evanright() {
   chassis.drive_set(0, 0);
 }
 
-void sevenmid(){ //score seven in the iddle goal, includes opening and closing the trapdoor
+void sevenmid(){ //score seven in the middle goal, includes opening and closing the trapdoor
   //open door
   if(matchState == AUTO) {
     set_piston(piston_scorer, true);
