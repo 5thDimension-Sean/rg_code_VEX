@@ -655,35 +655,28 @@ void skills() {
 
   int loadSpeed = 45; // change this to less if it goes into the loader too quickly
   int unjamTime = 125;
+  
+  set_position(-45.75, 0, 270);
   /*
-  set_position(-54, 0, 270);
-
   set_drive(5, DRIVE_SPEED, true);
   set_rollers(INTAKE);
-  wait(500);
-  wait();
-  set_drive(-3, DRIVE_SPEED, true);
-  wait();
-  set_rollers(STOP);
   wait(200);
+  wait(CHAIN);
+  set_drive(-3, DRIVE_SPEED, true);
+  wait(CHAIN);
+  set_rollers(STOP);
   set_rollers(INTAKE);
   set_drive(10, 127, true);
-  wait(500);
-  wait();
+  wait(300);
+  wait(CHAIN);
   set_drive(-4, DRIVE_SPEED, true);
   set_rollers(STOP);
-  wait();
+  wait(CHAIN);
   set_rollers(INTAKE);
-  set_drive(5, DRIVE_SPEED, true);
-  wait();
-  //bug fix
-  if (matchState == AUTO) {
-    while(f_dist.get_distance() > 150){
-      chassis.drive_set(40, 40);
-      pros::delay(20);
-    }
-  }
+  chassis.drive_set(127, 30);
   wait(500);
+  set_turn(270);
+  wait();
   chassis.drive_set(0, 0);
   wait();
   //Gets blocks from the parking zone(6)
@@ -693,50 +686,52 @@ void skills() {
   wait();
   //resets heading/position
   // Get the distance from the appropriate sensor
+  set_position(0, 0, 270);
   float sensorDistance;
   if (matchState == AUTO) {
-    if (l_dist.get_distance() > 2000) {
+    if (l_dist.get_distance() < 2000) {
       // If left is out of range, use the right sensor distance
       sensorDistance = r_dist.get_distance();
       // Formula for right sensor: y = TopWall - distance - 5 (front sensor offset)
-      float y = 70.0 - ((sensorDistance / 25.4) + 5);
-      float x = -70.25 + (f_dist.get_distance() / 25.4) - 5.25;
+      float y = 70.0 - ((sensorDistance / 25.4) + 3.5);
+      float x = -70.25 + (f_dist.get_distance() / 25.4) + 8.25;
       float t = imu.get_heading();
-      set_position(x, y, t);
+      set_position(x, y, 270);
+      std::string xyt_text = "XYT(l): " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
+      pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
     } else {
       // Use the left sensor distance
       sensorDistance = l_dist.get_distance();
       // Formula for left sensor: y = BottomWall + distance
-      float y = -70.0 + (sensorDistance / 25.4);
-      float x = -70.25 + (f_dist.get_distance() / 25.4) - 5.25;
+      float y = -70.0 + ((sensorDistance / 25.4)+1);
+      float x = -70.25 + (f_dist.get_distance() / 25.4) + 8.25;
       float t = imu.get_heading();
-      set_position(x, y, t);
+      set_position(x, y, 270);
+      std::string xyt_text = "XYT(r): " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
+      pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
     }
-
-    std::string xyt_text = "XYT: " + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(t);
-    pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
   }
-    */
-   //code above absolute shit show
+  */
 
    //2nd part to score 7 on middle
-
-  set_position(-47, 0, 270);
   
   //mtp so that it becomes accurate
+
   set_mtp({-23, 0}, DRIVE_SPEED, ez::rev);
   wait();
-  set_turn(14.5);
-  wait();
+  set_rollers(OUTTAKE);
+  wait(150);
   set_rollers(STOP);
+  set_turn(10);
+  wait(CHAIN);
   set_rollers(INTAKE);
-  set_drive(12, DRIVE_SPEED);
+  set_drive(16, DRIVE_SPEED);
   wait(CHAIN);
   set_drive(6, 50);
   wait();
   set_turn(315);
   wait();
-  set_drive(-13, 60);
+  set_drive(-16, 60);
   if(matchState == AUTO){
     set_piston(piston_loader, true);
   }
@@ -765,8 +760,12 @@ void skills() {
   }
   wait(1500);
   set_turn(315);
-  wait();
-  set_drive(41, DRIVE_SPEED);
+  wait(CHAIN);
+  set_piston(piston_scorer, false);
+  wait(200);
+  set_drive(-1, 60);
+  wait(CHAIN);
+  set_drive(40, DRIVE_SPEED);
   wait(CHAIN);
   set_rollers(INTAKE);
   set_turn(270);
@@ -775,7 +774,7 @@ void skills() {
   wait(CHAIN);
   set_drive(7, loadSpeed, true);
   wait();
-  wait(2500);
+  wait(1000);
   //got balls now moving to other side of field
   set_drive(-5, DRIVE_SPEED, true);
   wait(CHAIN);
@@ -784,16 +783,16 @@ void skills() {
   if(matchState == AUTO){
     set_piston(piston_wing, true);
   }
-  set_drive(-30, DRIVE_SPEED);
+  set_drive(-30, 127);
   wait(CHAIN);
   set_turn(270);
-  wait();
-  set_drive(-50, DRIVE_SPEED);
-  wait();
+  set_rollers(STOP);
+  wait(CHAIN);
+  set_drive(-35, 127);
+  wait(CHAIN);
   if(matchState == AUTO){
     set_piston(piston_loader, false);
   }
-  wait(500);
   set_turn(270, 40);
   wait();
   float x = 70.0 - ((b_dist.get_distance() / 25.4)+4.25);
@@ -822,14 +821,13 @@ void skills() {
     //pythagorean theorem to get distance
     float distBack = -sqrt(dx * dx + dy * dy);
     //offsets to account for robot dimensions
-    set_drive(distBack+1, DRIVE_SPEED);
+    set_drive(distBack+3.5, DRIVE_SPEED);
     wait();
   }
-  set_turn(180, 50);
+  set_turn(175, 90);
   wait();
-  chassis.drive_set(-70, -70);
-  wait(1500);
-  chassis.drive_set(0, 0);
+  chassis.drive_set(-80, -80);
+  wait(500);
   if(matchState == AUTO){
     set_piston(piston_loader, true);
   }
@@ -841,7 +839,7 @@ void skills() {
     set_rollers(SCORE);
   }
   set_turn(180);
-  wait(2500);
+  wait(1000);
   wait(CHAIN);
   //get's more balls from the loader
   set_rollers(INTAKE);
@@ -849,49 +847,50 @@ void skills() {
   wait();
   set_drive(8, loadSpeed, true);
   wait();
-  wait(2500);
+  wait(1500);
   //got balls now scoring the next 6 on the top left scoring position
   set_drive(-5, DRIVE_SPEED, true);
   wait(CHAIN);
   set_turn(180);
-  set_drive(-27, 70);
+  set_drive(-27, 90);
   wait();
   set_rollers(OUTTAKE);
   wait(200);
   if(matchState == AUTO){
     set_rollers(SCORE);
   }
-  wait(3500);
+  wait(2000);
   //finished scoring 12 now going to the other side of the field to get more balls
   set_drive(7.5, DRIVE_SPEED);
   wait(CHAIN);
   set_turn(270);
   wait(CHAIN);
-  set_drive(95, DRIVE_SPEED);
+  set_drive(94, 127);
   wait();
   set_turn(180, TURN_SPEED);
-  wait();
+  wait(CHAIN);
   set_rollers(INTAKE);
-  set_drive(16, DRIVE_SPEED);
+  set_drive(14, DRIVE_SPEED);
   wait();
   set_drive(8, loadSpeed, true);
   wait();
-  wait(2500);
+  wait(1500);
   //get's balls from third loader
-  set_drive(-5, DRIVE_SPEED, true);
+  set_drive(-5, 127, true);
   wait(CHAIN);
   set_turn(140);
   wait(CHAIN);
-  set_drive(-30, DRIVE_SPEED);
+  set_drive(-30, 127);
   wait(CHAIN);
   set_turn(180, TURN_SPEED);
-  wait();
-  set_drive(-50, DRIVE_SPEED);
+  set_rollers(STOP);
+  wait(CHAIN);
+  set_drive(-50, 127);
   if (matchState == AUTO){
     set_piston(piston_loader, false);
   }
   wait();
-  wait(500);
+  wait(200);
   //3rd quad is negative
 
   float x3 = -70.0 + ((b_dist.get_distance() / 25.4) + 4.25);
@@ -927,13 +926,13 @@ void skills() {
     float distBack = -sqrt(dx * dx + dy * dy);
     
     // Drive backwards to the goal
-    set_drive(distBack, DRIVE_SPEED);
+    set_drive(distBack-2.5, DRIVE_SPEED);
     wait();
   }
-    set_turn(0, 50);
+    set_turn(0, 90);
     wait();
-    chassis.drive_set(-70, -70);
-    wait(1500);
+    chassis.drive_set(-80, -80);
+    wait(750);
     chassis.drive_set(0, 0);
     chassis.drive_set(-100, 35);
     wait(200);
@@ -949,14 +948,14 @@ void skills() {
     }
     wait(300);
     chassis.drive_set(0, 0);
-    wait(3500);
+    wait(1500);
     //get's more balls from the loader
     set_rollers(INTAKE);
     set_drive(24, DRIVE_SPEED);
     wait();
     set_drive(8, loadSpeed, true);
     wait();
-    wait(2500);
+    wait(1500);
     //got balls now scoring the next 6 on the top left scoring position
     set_drive(-5, DRIVE_SPEED, true);
     wait(CHAIN);
@@ -967,7 +966,7 @@ void skills() {
     if(matchState == AUTO){
       set_rollers(SCORE);
     }
-    wait(3500);
+    wait(2000);
     //finished scoring 12 now going to the other side of the field to get more balls
     set_drive(5, DRIVE_SPEED);
     wait(CHAIN);
@@ -983,7 +982,7 @@ void skills() {
     set_drive(-10, DRIVE_SPEED);
     wait(CHAIN);
     chassis.drive_set(-70, -70);
-    wait(5000);
+    wait(2000);
     chassis.drive_set(0, 0);
   }
 
