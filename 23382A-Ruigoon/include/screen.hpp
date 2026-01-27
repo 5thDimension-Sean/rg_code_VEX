@@ -7,11 +7,11 @@
 
 const lv_color32_t theme_color = lv_color_hex(0x00b4d8);
 const lv_color32_t theme_accent = lv_color_hex(0xffffff);
-const lv_color32_t red = lv_color_hex(0xbc544b);
+const lv_color32_t red = lv_color_hex(0xff746c);
 const lv_color32_t orange = lv_color_hex(0xfda172);
 const lv_color32_t yellow = lv_color_hex(0xffd700);
 const lv_color32_t blue = lv_color_hex(0x73c2fb);
-const lv_color32_t green = lv_color_hex(0x5dbb63);
+const lv_color32_t green = lv_color_hex(0xb2fba5);
 const lv_color32_t dark_blue = lv_color_hex(0x1e2a56);
 const lv_color32_t purple = lv_color_hex(0xd6b4fc);
 const lv_color32_t pink = lv_color_hex(0xfbd9d9);
