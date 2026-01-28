@@ -725,13 +725,13 @@ void skills() {
   set_turn(10);
   wait(CHAIN);
   set_rollers(INTAKE);
-  set_drive(16, DRIVE_SPEED);
+  set_drive(26, DRIVE_SPEED);
   wait(CHAIN);
-  set_drive(6, 50);
+  set_drive(-2, 50);
   wait();
   set_turn(315);
   wait();
-  set_drive(-16, 60);
+  set_drive(-17, 60);
   if(matchState == AUTO){
     set_piston(piston_loader, true);
   }
@@ -758,7 +758,6 @@ void skills() {
   if(matchState == AUTO){
     set_rollers(80, -67);
   }
-  wait(1500);
   set_turn(315);
   wait(CHAIN);
   set_piston(piston_scorer, false);
@@ -863,7 +862,7 @@ void skills() {
   wait(CHAIN);
   set_turn(270);
   wait(CHAIN);
-  set_drive(94, 127);
+  set_drive(93, 127);
   wait();
   set_turn(180, TURN_SPEED);
   wait(CHAIN);
@@ -924,7 +923,7 @@ void skills() {
     float distBack = -sqrt(dx * dx + dy * dy);
     
     // Drive backwards to the goal
-    set_drive(distBack-2.5, DRIVE_SPEED);
+    set_drive(distBack-3.5, DRIVE_SPEED);
     wait();
   }
     set_turn(0, 90);
@@ -970,16 +969,16 @@ void skills() {
     wait(CHAIN);
     set_turn(90);
     wait(CHAIN);
-    set_drive(46.5, DRIVE_SPEED);
+    set_drive(44.5, DRIVE_SPEED);
     wait();
     set_turn(180);
     wait(CHAIN);
     if(matchState == AUTO){
       set_piston(piston_loader, false);
     }
-    set_drive(-10, DRIVE_SPEED);
+    set_drive(-15, DRIVE_SPEED);
     wait(CHAIN);
-    chassis.drive_set(-70, -70);
+    chassis.drive_set(-90, -90);
     wait(2000);
     chassis.drive_set(0, 0);
   }
