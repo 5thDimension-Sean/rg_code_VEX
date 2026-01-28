@@ -447,45 +447,91 @@ void getPathInjected() {
 
 
 //distance sensor op function
+
+static int clampi(int v, int lo, int hi) {
+  return (v < lo) ? lo : (v > hi) ? hi : v;
+}
+
+// Dramatic slowdown version (NO lead, NO active brake, NO gentle push)
 void drive_until_distance(
   int target_mm,
   DriveDir direction,
   DistSensor sensorChoice,
-  int speed
+  int speed,
+  bool slowDown,     // turn slowdown on/off
+  int slowWindow_mm,  // start slowing when within this many mm of target
+  int minSpeed          // lowest crawl speed near target
 ) {
-  // Pick sensor
-  pros::Distance& sensor =
-    (sensorChoice == SENSOR_FRONT) ? front_distance : rear_distance;
+  pros::Distance& sensor = (sensorChoice == SENSOR_FRONT) ? front_distance : rear_distance;
 
-  // Determine drive direction
   int dir = (direction == DRIVE_FWD) ? 1 : -1;
 
-  // Start driving
-  chassis.drive_set(dir * speed, dir * speed);
+  // Are we moving TOWARD what this sensor sees?
+  // Front sees forward; Back sees backward.
+  bool approaching =
+    (sensorChoice == SENSOR_FRONT && direction == DRIVE_FWD) ||
+    (sensorChoice == SENSOR_BACK  && direction == DRIVE_REV);
 
+  // Valid reading gate (tune if needed)
+  const int minValid = 30;
+  const int maxValid = 2500;
+
+  // Stability + timeout
   int stable = 0;
   uint32_t t0 = pros::millis();
+
+  chassis.drive_set(dir * speed, dir * speed);
 
   while (true) {
     int d = sensor.get_distance(); // mm
 
-    bool conditionMet =
-      (direction == DRIVE_FWD) ? (d <= target_mm) : (d >= target_mm);
+    // ignore junk readings
+    if (d < minValid || d > maxValid) {
+      if (pros::millis() - t0 > 2500) break;
+      pros::delay(20);
+      continue;
+    }
 
-    if (conditionMet) stable++;
+    // Remaining distance to target in the direction the reading is expected to move
+    // approaching: d should go DOWN to target
+    // leaving:     d should go UP to target
+    int remaining_mm = approaching ? (d - target_mm) : (target_mm - d);
+
+    // Dramatic slowdown:
+    // - start slowing early (slowWindow_mm)
+    // - ramp down quickly near the end using a squared curve
+    if (slowDown) {
+      int absRem = (remaining_mm >= 0) ? remaining_mm : -remaining_mm;
+
+      int cmd = speed;
+      if (absRem <= slowWindow_mm) {
+        // t in [0,1], where t=1 far from target, t=0 at target
+        double t = (double)absRem / (double)slowWindow_mm;
+
+        // squared ramp makes it slow MUCH more near the end
+        // cmd = minSpeed + (speed-minSpeed) * t^2
+        double td = t * t;
+        cmd = (int)(minSpeed + (speed - minSpeed) * td);
+
+        cmd = clampi(cmd, minSpeed, speed);
+      }
+      chassis.drive_set(dir * cmd, dir * cmd);
+    }
+
+    // Goal condition depends on approaching/leaving
+    bool met = approaching ? (d <= target_mm) : (d >= target_mm);
+
+    if (met) stable++;
     else stable = 0;
 
-    // Stop after multiple stable reads or timeout
     if (stable >= 3) break;
     if (pros::millis() - t0 > 2500) break;
 
-    pros::delay(20); // distance sensor update friendly
+    pros::delay(20);
   }
 
-  // Stop + settle
   chassis.drive_set(0, 0);
 }
-
 
 //drive into match loader
 void loaderdrive(int loadSpeed, int loadtime) {

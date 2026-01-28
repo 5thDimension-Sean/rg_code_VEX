@@ -34,6 +34,7 @@ void initialize() {
       {skills, "Skills", red},
       {evanright, "Evan Right", orange},
       {sevenmid, "7 Mid", yellow},
+      {SAWP, "SAWP", green},
       // {SAWP, "13 SAWP", black},
       // {sixThreeLeft, "6 + 3 Left", black},
       // {sixThreeRight, "6 + 3 Right", black},  
@@ -50,7 +51,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = skills; //default code
+  auton_sel.selector_callback = SAWP; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);

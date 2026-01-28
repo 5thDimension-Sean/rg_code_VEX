@@ -63,6 +63,9 @@ void set_rollers(RollerStates state) {
         case STOP:
             set_rollers(0);
             break;
+        case UNJAM:
+            set_rollers(20,-600,-600);
+            break;
     }
 }
 

@@ -87,7 +87,10 @@ void drive_until_distance(
   int target_mm,
   DriveDir direction,
   DistSensor sensorChoice,
-  int speed = DRIVE_SPEED
+  int speed = DRIVE_SPEED,
+  bool slowDown = false,
+  int slowWindow_mm = 400,
+  int minSpeed = 40
 );
 
 // Drive into match loader

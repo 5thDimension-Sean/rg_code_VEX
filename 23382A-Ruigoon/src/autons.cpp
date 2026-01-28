@@ -89,81 +89,72 @@ void measure_offsets() {
 }
 
 
-// Signature Event Solo Autonomous Win Point
+// solo win point
 void SAWP() {
 
-  int loadSpeed = 45; // change this to less if it goes into the loader too quickly
-  int unjamTime = 100;
-
-  set_position(-45, -12.5, 180);  // sets position on the field, dont worry about it.
+  set_position(-46.7, 2, 180);  // sets position on the field, dont worry about it.
   set_rollers(INTAKE);
 
-  set_drive(-22, 127); // goes forward 26" at max speed
-  wait(CHAIN);  // waits for the drive movement to finish with motion chaining
-  set_piston(piston_loader, true);   // puts down the loader piston
-  set_turn(270);  // turns to 270 degrees
-  wait(QUICK); // turns and exits the turn quicker than usual
-  set_drive(14.0, loadSpeed); // drives 14.0" at loadspeed which was set at the start of the auto
-  set_rollers(INTAKE); // makes the robot start intaking (w/ storage)
-  wait(); //waits for the robot to finish the movement where it goes in the loader.
-  wait(150); //waits an extra 150 ms to actually get the balls
-
-  set_drive(-31.0, 127); // drives back 31" at max speed
-  wait(750); // waits 750 ms *WHILE* driving, the drive hasn't finished yet
-  set_rollers(SCORE); // sets the robot to a scoring position while driving
-  wait(); // now waits for the robot to finish driving
-  set_piston(piston_loader, false); // sets the loader back up
-  wait(900); // waits 900 ms to score, lowk can lower this for time
-
-  set_turn(10, 127); // turns to 10 degreees at max speed
-  wait(); // waits for the turn to end with regular exit conditions
-  set_drive(15.0, 127); //drives 15" at max speed to 3 stack
-  wait(400); //400ms after starting the drive...
-  set_piston(piston_loader, true); //... put down the match loader...
-  set_rollers(INTAKE); //...and set the rollers to intake instead of scoring. 
-  wait(CHAIN); // now finally wait for the drive to complete with motion chaining...
-
-  set_turn(357, DRIVE_SPEED); //.. into this turn...
-  wait(CHAIN); //...motion chaining...
-  set_drive(45.0, 127); //...into this drive, which goes for the other 3 stack
-  set_piston(piston_loader, false); //put matchloader up
-  wait(750); // wait for time
-  set_piston(piston_loader, true); //put matchloader back down to secure the second 3 stack.
-  wait();
-
-  //scoring on middle
-  set_turn(315);
-  set_rollers(STOP);
-  wait();
-  set_drive(-14.25, DRIVE_SPEED, false, false);
-  wait();
-
-  set_rollers(-OUTTAKE);
-  wait(200);
-  set_rollers(SCORE_MID);
-  wait(CHAIN);
-  wait(400);
-
-  // going back to other matchloader
-  set_drive(46.0, 127);
-  set_rollers(INTAKE);
+  set_drive(10, 127,false); //tale alliance preload
+  set_piston(piston_scorer, false);
   set_piston(piston_loader, false);
+  wait();
+  wait(200);
+  set_drive(-60,127,false); //come back to loader
+  wait(CHAIN);
+  chassis.drive_set(-127,-127);
+  wait(200);
+  chassis.drive_set(0,0);
+  wait();
+
+  set_position(-46.7, 61.5, 180);
+
+  set_drive(7,DRIVE_SPEED,true);
+  wait(CHAIN);
+
+  set_turn(270, TURN_SPEED); //turn to face loader
   wait(CHAIN);
   set_piston(piston_loader, true);
-  set_turn(270);
+  set_drive(16,80,false);
   wait(CHAIN);
-  set_drive(24.0, loadSpeed);
+  chassis.drive_set(30, 30); 
+  wait(100);
+  chassis.drive_set(0, 0);
+
+  chassis.pid_turn_set(270,TURN_SPEED);
   wait();
-  wait(200);
-
-  // driving back and scoring on goal
-  set_drive(-36.0, 127);
-  wait(750);
-  set_rollers(SCORE);
+  set_drive(-24, 80, true); //back into goal
   wait(CHAIN);
-  set_piston(piston_loader, false);
+  chassis.drive_set(-30, -30);
+  set_turn(270, TURN_SPEED); //correct angle
+  wait();
 
-  wait(10000); //waiting 10 seconds for auto to finish so the wing can be put down, won't happen in game but only so the screenvieer thing doesn't put the wing up when the auto is selected.
+  wait(200);
+  set_rollers(UNJAM);
+  wait(200);
+  set_rollers(SCORE);
+  wait(750);
+  wait();
+
+  set_drive(7,DRIVE_SPEED,true);
+  wait(CHAIN);
+  set_rollers(INTAKE);
+  set_turn(135);
+  wait(CHAIN);
+  set_drive(13,DRIVE_SPEED,true);
+  wait(CHAIN);
+  set_turn(-45,TURN_SPEED,shortest,true);
+  wait(CHAIN);
+  set_drive(-7,DRIVE_SPEED,true);
+  set_rollers(SCORE_MID);
+  wait(300);
+  set_rollers(STOP);
+  
+  set_drive(5,DRIVE_SPEED,false);
+  wait(CHAIN);
+  // set_swing(ez::RIGHT_SWING,180,90);
+  wait(CHAIN);
+
   set_piston(piston_wing, false);
   set_piston(piston_scorer, false);
 }
@@ -649,6 +640,8 @@ void right7() {
   set_piston(piston_loader, false);
 
 }
+
+
 
 void skills() {
   int loadSpeed = 50;
