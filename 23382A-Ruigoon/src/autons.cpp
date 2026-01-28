@@ -806,14 +806,12 @@ void skills() {
     //trig to solve for angle
     float dx = targetx - x;
     float dy = targety - y;
-    float num = (targety - y) / (targetx - x);
     float thetaturn = atan2(dx, dy) * (180.0 / M_PI);
     if (thetaturn < 0) thetaturn += 360;
-
-    //std::string xyt_text = "XYT: " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
-    //std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
-    //pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
-    //pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
+      std::string xyt_text = "XYT: " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
+      std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
+      pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
+      pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
     wait(200); 
     //turn towards target
     set_turn(thetaturn-90, 70);
