@@ -843,7 +843,7 @@ void left7() {
   //set_piston(piston_loader, false);
 
   set_mtp({-44, 44}, 75, fwd, true);
-  wait(CHAIN);
+  wait(CHAIN); 
   set_piston(piston_wing2, false);
   
   set_turn(270);
