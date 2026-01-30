@@ -864,8 +864,15 @@ void skills() {
   wait(CHAIN);
 
   set_drive(85, 127);
+  set_rollers(OUTTAKE);
+  wait(200);
+  set_rollers(SCORE);
+  wait(300);
+  set_rollers(OUTTAKE);
+  wait(200);
+  set_rollers(SCORE);
   wait();
-  const int target_mm = 445;
+  const int target_mm = 415;
   // Phase 1: approach fast
   chassis.drive_set(40, 40);
   while (f_dist.get_distance() > 560) {  // "gate" distance
@@ -887,7 +894,7 @@ void skills() {
 
   chassis.pid_drive_set(remaining_in, 55, false, false);
   chassis.pid_wait();
-  set_turn(180, TURN_SPEED);
+  set_turn(179, TURN_SPEED);
   wait(CHAIN);
   set_rollers(INTAKE);
   set_drive(15, DRIVE_SPEED);
@@ -954,7 +961,7 @@ void skills() {
     chassis.drive_set(-80, -80);
     wait(750);
     chassis.drive_set(0, 0);
-    chassis.drive_set(-100, 35);
+    chassis.drive_set(-110, 45);
     wait(200);
     chassis.drive_set(0, 0);
     if(matchState == AUTO){
