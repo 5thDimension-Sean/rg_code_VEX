@@ -202,7 +202,7 @@ void sixThreeLeft() {
   }
     wait();
 
-  set_mtp({-7, 43}, DRIVE_SPEED);
+  set_mtp({-8.5, 43}, DRIVE_SPEED);
   wait(125);
   wait();
 
@@ -224,17 +224,18 @@ void sixThreeLeft() {
   // //wait(100);
   set_rollers(OUTTAKE);
   wait(200);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(900);
-  set_rollers(INTAKE);
   
   //INTAKE FROM MATCHLOADER
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }
-  set_rollers(INTAKE);
   //drive to matchloader
   set_boom({-56, 48, 270}, 125);
+  set_rollers(INTAKE);
   wait(CHAIN);
   wait(100);
   // wait(CHAIN);
@@ -254,11 +255,11 @@ void sixThreeLeft() {
   set_drive(-4.0); // back up from matchloader
   wait(CHAIN);
   
-  // spit some out since it takes too many (may not need for this side)
-  set_rollers(OUTTAKE);
-  wait(350);
-  set_rollers(INTAKE);
-  wait();
+  // // spit some out since it takes too many (may not need for this side)
+  // set_rollers(OUTTAKE);
+  // wait(350);
+  // set_rollers(INTAKE);
+  // wait();
   
   set_turn(315, TURN_SPEED);
   wait(QUICK);
@@ -270,14 +271,14 @@ void sixThreeLeft() {
   set_rollers(INTAKE);
   wait(150);
   
-  set_drive(-52.0, 127); // backing up into mid goal
+  set_drive(-50.0, 127); // backing up into mid goal
   wait(QUICK);
   set_piston(piston_scorer, true);
   set_rollers(12000, -12000, -12000); // outtake ig
   wait(150);
   set_rollers(SCORE_MID);
   wait(1750);
-  set_drive(37.0);
+  set_drive(35.0);
   wait(CHAIN);
 
   set_piston(piston_wing2, false); 
@@ -317,34 +318,35 @@ void sixThreeRight() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, -45}, DRIVE_SPEED, fwd, true);
+  set_mtp({-44, -46}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
   wait(CHAIN);
   //turn to goal
-  set_turn({-25, -45}, rev, TURN_SPEED);
+  set_turn({-25, -46}, rev, TURN_SPEED);
   wait(CHAIN);
   // ALIGN TO GOAL
-  set_boom({-25, -45, 90}, 80, rev);
+  set_boom({-25, -46, 90}, 80, rev);
   wait(CHAIN);
   // set_rollers(OUTTAKE);
   // //wait(100);
   set_rollers(OUTTAKE);
   wait(200);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(900);
-  set_rollers(INTAKE);
 
   //INTAKE FROM MATCHLOADER
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }
-  set_rollers(INTAKE);
   //drive to matchloader
   set_turn(270);
   wait(CHAIN);
   set_drive(25, 60, false);
+  set_rollers(INTAKE);
   wait(CHAIN);
   wait(500);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
@@ -363,11 +365,11 @@ void sixThreeRight() {
   set_drive(-4.0); //may need to tune this value
   wait(CHAIN);
   
-  //spit some out since it takes too many
-  set_rollers(OUTTAKE);
-  wait(350);
-  set_rollers(INTAKE);
-  wait();
+  // //spit some out since it takes too many
+  // set_rollers(OUTTAKE);
+  // wait(350);
+  // set_rollers(INTAKE);
+  // wait();
   
   // This turns to the goal, should change it to an angle instead
   //set_turn({0,14}, fwd, TURN_SPEED);
@@ -573,7 +575,9 @@ void fourFiveLeft() {
   wait(CHAIN);
   set_rollers(OUTTAKE);
   wait(100);
-  set_rollers(SCORE); 
+  if (matchState == AUTO) {
+    set_rollers(SCORE); 
+  }
   wait(700);
   set_boom({-50, 40, 269}, DRIVE_SPEED);
   set_rollers(OUTTAKE);
@@ -586,15 +590,21 @@ void fourFiveLeft() {
   set_turn(270);
   set_drive(-30.0);
   wait(CHAIN);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(75);
   set_rollers(OUTTAKE);
   wait(100);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(75);
   set_rollers(OUTTAKE);
   wait(100);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  } 
   wait(1250);
   set_piston(piston_loader, false);
   set_turn(180, 127);
@@ -658,7 +668,9 @@ void fourFiveRight() {
   
   set_drive(-30.0);
   wait(CHAIN);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(1750);
   set_piston(piston_loader, false);
   set_turn(180, 127);
@@ -740,11 +752,15 @@ void left7() {
   wait(200);
   //score
   set_turn(270,90);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(250);
   set_rollers(OUTTAKE);
   wait(200);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(CHAIN);
   wait(900);
   set_piston(piston_loader, false);
@@ -847,11 +863,15 @@ void right7() {
   wait(200);
   //score
   set_turn(270,90);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(250);
   set_rollers(OUTTAKE);
   wait(200);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(CHAIN);
   wait(900);
   set_piston(piston_loader, false);
@@ -926,7 +946,9 @@ void leftRushCode() {
   // //wait(100);
   set_rollers(OUTTAKE);
   wait(200);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(900);
 
   //========WING=========
@@ -997,7 +1019,9 @@ void rightRushCode() {
   // //wait(100);
   set_rollers(OUTTAKE);
   wait(200);
-  set_rollers(SCORE);
+  if (matchState == AUTO) {
+    set_rollers(SCORE);
+  }
   wait(900);
   
   //========WING=========
