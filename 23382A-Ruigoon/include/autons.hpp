@@ -9,6 +9,7 @@ void sixThreeRight();
 void fourFiveLeft();
 void fourFiveRight();
 void left7();
+void five_inch();
 void right7();
 void skills();
 void fourFive();

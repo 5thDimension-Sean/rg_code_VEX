@@ -31,6 +31,7 @@ void initialize() {
 
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", theme_color},
+      {five_inch, "5 inch", blue},
       {SAWP, "13 SAWP", green},
       {sixThreeLeft, "5 + 3 Left", purple},
       {sixThreeRight, "5 + 3 Right", purple},  

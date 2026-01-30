@@ -193,16 +193,16 @@ void sixThreeLeft() {
   set_rollers(INTAKE);
   wait(250);
   // use to fix chicken issue when go up wo input, doesnt work LMAO
-  if (matchState == AUTO) {
-    set_piston(piston_loader, true);
-  }
+  // if (matchState == AUTO) {
+  //   set_piston(piston_loader, true);
+  // }
   wait(300, false);
   if (matchState == AUTO) {
     set_piston(piston_loader, false);
   }
     wait();
 
-  set_mtp({-8.5, 43}, DRIVE_SPEED);
+  set_mtp({-9, 43}, DRIVE_SPEED);
   wait(125);
   wait();
 
@@ -210,15 +210,15 @@ void sixThreeLeft() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, 47.25}, DRIVE_SPEED, fwd, true);
+  set_mtp({-44, 46}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
   wait(CHAIN);
   
-  set_turn({-25, 48}, rev, TURN_SPEED);
+  set_turn({-25, 46}, rev, TURN_SPEED);
   wait(CHAIN);
-  set_boom({-25, 48, 90}, 80, rev);
+  set_boom({-25, 46, 90}, 80, rev);
   wait();
   // set_rollers(OUTTAKE);
   // //wait(100);
@@ -234,17 +234,17 @@ void sixThreeLeft() {
     set_piston(piston_loader, true);
   }
   //drive to matchloader
-  set_boom({-56, 48, 270}, 125);
+  set_boom({-55, 48, 270}, 125);
   set_rollers(INTAKE);
   wait(CHAIN);
+  chassis.drive_set(30, 30);
   wait(100);
   // wait(CHAIN);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
-  // chassis.drive_set(8, 8);
   // only use if u want to wait longer -- wait(250);
   // stop gentle push with this
   
-  // chassis.drive_set(0, 0);
+  chassis.drive_set(0, 0);
   // set_drive(-0.25);
   // wait(CHAIN);
 
@@ -277,18 +277,25 @@ void sixThreeLeft() {
   set_rollers(12000, -12000, -12000); // outtake ig
   wait(150);
   set_rollers(SCORE_MID);
-  wait(1750);
-  set_drive(35.0);
-  wait(CHAIN);
+  wait(10000);
+  // set_drive(34.0);
+  // wait(CHAIN);
 
-  set_piston(piston_wing2, false); 
-  wait(CHAIN);
-  set_turn(270); // turns toward long goal
-  wait(CHAIN);
-  set_drive(-24.0); // drives wing in goal
-  wait();
+  // set_piston(piston_wing2, false); 
+  // wait(CHAIN);
+  // set_turn(270); // turns toward long goal
+  // wait(CHAIN);
+  // set_drive(-24.0); // drives wing in goal
+  // wait();
 
-  set_piston(piston_wing, false);
+  // set_piston(piston_wing, false);
+}
+
+void five_inch() {
+  set_position(-47, 0, 90);
+
+  set_drive(5.0, 125);
+  wait(CHAIN);
 }
 
 void sixThreeRight() {
@@ -310,7 +317,7 @@ void sixThreeRight() {
   }
     wait();
 
-  set_mtp({-8.5, -43}, DRIVE_SPEED);
+  set_mtp({-9, -43}, DRIVE_SPEED);
   wait(125);
   wait();
 
@@ -318,19 +325,22 @@ void sixThreeRight() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, -46}, DRIVE_SPEED, fwd, true);
+  set_mtp({-44, -44}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
   wait(CHAIN);
   //turn to goal
-  set_turn({-25, -46}, rev, TURN_SPEED);
+  set_turn({-25, -44}, rev, TURN_SPEED);
   wait(CHAIN);
   // ALIGN TO GOAL
-  set_boom({-25, -46, 90}, 80, rev);
+  set_boom({-25, -44, 90}, 80, rev);
   wait(CHAIN);
   // set_rollers(OUTTAKE);
   // //wait(100);
+  set_turn(270, TURN_SPEED);
+  wait();
+
   set_rollers(OUTTAKE);
   wait(200);
   if (matchState == AUTO) {
@@ -348,13 +358,13 @@ void sixThreeRight() {
   set_drive(25, 60, false);
   set_rollers(INTAKE);
   wait(CHAIN);
-  wait(500);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
-  // chassis.drive_set(8, 8);
+  chassis.drive_set(30, 30);
   // only use if u want to wait longer -- wait(250);
   // stop gentle push with this
-  
-  // chassis.drive_set(0, 0);
+  wait(500);
+
+  chassis.drive_set(0, 0);
   // set_drive(-0.25);
   // wait(CHAIN);
 
@@ -386,7 +396,7 @@ void sixThreeRight() {
   wait();
 
   //spin bottom roller faster than the top ones
-  set_rollers(-100, -50,-50);
+  set_rollers(-12000, -120000, -12000);
   //wiggle a bit
   
   //set_turn(45, TURN_SPEED);
