@@ -246,7 +246,6 @@ void opcontrol() {
 
     control_rollers();
     control_piston_toggle(piston_loader, BUTTON_LOADER);
-    control_piston_toggle(piston_wing, BUTTON_WING);
     control_piston_toggle(piston_park, BUTTON_PARK);
     control_piston_toggle(piston_scorer, BUTTON_SCORER);
     control_piston_toggle(piston_wing2, BUTTON_WING2);
