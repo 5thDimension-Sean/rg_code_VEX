@@ -764,12 +764,12 @@ void skills() {
   wait(200);
   set_drive(-1, 60);
   wait(CHAIN);
-  set_drive(40, DRIVE_SPEED);
+  set_drive(38.5, DRIVE_SPEED);
   wait(CHAIN);
   set_rollers(INTAKE);
   set_turn(270);
   wait();
-  set_drive(5, DRIVE_SPEED);
+  set_drive(8, DRIVE_SPEED);
   wait(CHAIN);
   set_drive(7, loadSpeed, true);
   wait();
@@ -840,7 +840,7 @@ void skills() {
   wait(CHAIN);
   //get's more balls from the loader
   set_rollers(INTAKE);
-  set_drive(20, DRIVE_SPEED);
+  set_drive(21, DRIVE_SPEED);
   wait();
   set_drive(8, loadSpeed, true);
   wait();
@@ -862,12 +862,35 @@ void skills() {
   wait(CHAIN);
   set_turn(270);
   wait(CHAIN);
-  set_drive(93, 127);
+
+  set_drive(85, 127);
   wait();
+  const int target_mm = 445;
+  // Phase 1: approach fast
+  chassis.drive_set(40, 40);
+  while (f_dist.get_distance() > 560) {  // "gate" distance
+    pros::delay(20);
+  }
+  chassis.drive_set(0, 0);
+  pros::delay(60); // let inertia die
+
+  // Phase 2: compute remaining and finish slowly with encoders
+  int d = f_dist.get_distance();              // current mm from wall
+  double remaining_in = (d - target_mm) / 25.4;       // inches to move forward
+
+  // subtract a small lead to cancel sensor lag + roll
+  remaining_in -= 1.5;  // tune 1.0–2.5 depending on your robot
+
+  // clamp so you don't do something crazy if sensor glitches
+  if (remaining_in < 0) remaining_in = 0;
+  if (remaining_in > 12) remaining_in = 12;
+
+  chassis.pid_drive_set(remaining_in, 55, false, false);
+  chassis.pid_wait();
   set_turn(180, TURN_SPEED);
   wait(CHAIN);
   set_rollers(INTAKE);
-  set_drive(14, DRIVE_SPEED);
+  set_drive(15, DRIVE_SPEED);
   wait();
   set_drive(8, loadSpeed, true);
   wait();
