@@ -37,6 +37,8 @@ void initialize() {
       {fourFive, "4 + 5 middle", red},
       {left7, "Left 7", pink},
       {right7, "Right 7", pink},
+      {leftRushCode, "Left Rush", orange},
+      {rightRushCode, "Right Rush", orange},
       {skills, "Skills", gray},
       {measure_offsets, "measure offsets", blue},
   }
@@ -48,7 +50,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = fourFive; // *TEMP*
+  auton_sel.selector_callback = right7; // *TEMP*
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);

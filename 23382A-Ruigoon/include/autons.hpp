@@ -12,4 +12,6 @@ void left7();
 void right7();
 void skills();
 void fourFive();
+void rightRushCode();
+void leftRushCode();
 void measure_offsets();
