@@ -37,6 +37,8 @@ void initialize() {
       {fourFive, "4 + 5 middle", red},
       {left7, "Left 7", pink},
       {right7, "Right 7", pink},
+      {leftRushCode, "Left Rush", orange},
+      {rightRushCode, "Right Rush", orange},
       {skills, "Skills", gray},
       {measure_offsets, "measure offsets", blue},
   }

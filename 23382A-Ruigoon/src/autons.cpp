@@ -202,7 +202,7 @@ void sixThreeLeft() {
   }
     wait();
 
-  set_mtp({-6, 43}, DRIVE_SPEED);
+  set_mtp({-7, 43}, DRIVE_SPEED);
   wait(125);
   wait();
 
@@ -222,8 +222,10 @@ void sixThreeLeft() {
   wait();
   // set_rollers(OUTTAKE);
   // //wait(100);
+  set_rollers(OUTTAKE);
+  wait(200);
   set_rollers(SCORE);
-  wait(1100);
+  wait(900);
   set_rollers(INTAKE);
   
   //INTAKE FROM MATCHLOADER
@@ -288,84 +290,6 @@ void sixThreeLeft() {
   set_piston(piston_wing, false);
 }
 
-// void sixThreeLeft() {
-//   set_position(-47, 16, 90);
-//   wait();
-
-//   set_drive(4.0, 125);
-//   wait(CHAIN);
-
-//   set_mtp({-13, 23.5}, 75, fwd, true); // goes forward to 3 stack and then some at 75/127 speed. dw about slew its lowk not changing much imo.
-//   set_rollers(INTAKE);
-//   wait(250);
-//   set_piston(piston_loader, true);
-//   wait(300, false);
-//   set_piston(piston_loader, false);
-//   wait();
-
-//   set_mtp({-6, 43}, DRIVE_SPEED); // goes to go score under goal
-//   wait(125);
-//   wait();
-//   // you could makethe loader go down again by uncommenting ts, but I wouldn't risk crossing or interference
-//   //set_piston(piston_loader, false);
-
-//   set_drive(-15.0, DRIVE_SPEED); //drives back up
-//   wait(QUICK);
-//   //set_piston(piston_loader, false); 
-
-//   set_mtp({-44, 47.25}, DRIVE_SPEED, fwd, true); // goes to line up with goal
-//   set_piston(piston_loader, true);
-//   wait(CHAIN);
-  
-//   set_turn({-25, 48}, rev, TURN_SPEED); // turns to goal, the reverse is facing the point
-//   wait(CHAIN);
-
-//   set_boom({-25, 48, 90}, DRIVE_SPEED, rev); //drives into goal at 90 degrees, the back of the bot is facing it.
-//   wait();
-//   //scoring
-//   set_rollers(OUTTAKE);
-//   wait(150);
-//   set_rollers(SCORE);
-//   wait(1750);
-//   set_rollers(INTAKE);
-
-//   //btw for set_boom and set_mtp, is automatically goes forward
-//   set_boom({-60, 48, 270}, 125); // goes into matchloader with the front at 270 degrees and almost max speed
-//   set_piston(piston_loader, true);
-//   wait(CHAIN);
-  
-//   set_drive(-6.0); // backs up from loader, might need to tune this
-//   wait(CHAIN);
-//   set_piston(piston_loader, false);
-
-//   //set_turn({0,-8}, rev, TURN_SPEED); // this needs tuning
-//   // I think replacing above with...
-//   set_turn(315, TURN_SPEED);
-//   //... would be much better, and then just tune the angle value from 315 degrees
-//   wait(QUICK);
-//   set_drive(-50.0, 127); // backing up into the goal, might be too big or too small
-//   wait(QUICK);
-//   set_piston(piston_scorer, true);
-//   set_rollers(12000, -12000, -12000);
-//   wait(150);
-//   set_rollers(SCORE_MID);
-//   wait(1750);
-//   set_drive(22.0); // if u change the -50.0 degrees, change this in the opposite direction accordingly
-//   wait(CHAIN);
-//   set_turn(270); //turns so snacky is in goal
-//   // *You MIGHT have to put the snacky down again, uncomment this line*
-//   set_piston(piston_wing, true);
-//   wait(CHAIN);
-//   set_drive(-16.0);
-//   wait();
-
-//   set_piston(piston_wing, true);
-//   set_piston(piston_scorer, false);
-// }
-
-// this is literally the same as the top but mirrored, except for the end.
-// this is literally the same as the top but mirrored, except for the end.
-
 void sixThreeRight() {
   set_position(-47, -16, 90);
 
@@ -385,7 +309,7 @@ void sixThreeRight() {
   }
     wait();
 
-  set_mtp({-6, -43}, DRIVE_SPEED);
+  set_mtp({-8.5, -43}, DRIVE_SPEED);
   wait(125);
   wait();
 
@@ -393,20 +317,23 @@ void sixThreeRight() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, -47.25}, DRIVE_SPEED, fwd, true);
+  set_mtp({-44, -45}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
   wait(CHAIN);
-  
-  set_turn({-25, -48}, rev, TURN_SPEED);
+  //turn to goal
+  set_turn({-25, -45}, rev, TURN_SPEED);
   wait(CHAIN);
-  set_boom({-25, -48, 90}, 80, rev);
-  wait();
+  // ALIGN TO GOAL
+  set_boom({-25, -45, 90}, 80, rev);
+  wait(CHAIN);
   // set_rollers(OUTTAKE);
   // //wait(100);
+  set_rollers(OUTTAKE);
+  wait(200);
   set_rollers(SCORE);
-  wait(1100);
+  wait(900);
   set_rollers(INTAKE);
 
   //INTAKE FROM MATCHLOADER
@@ -415,9 +342,11 @@ void sixThreeRight() {
   }
   set_rollers(INTAKE);
   //drive to matchloader
-  set_boom({-56, -48, 270}, 125);
-  wait(QUICK);
-  // wait(CHAIN);
+  set_turn(270);
+  wait(CHAIN);
+  set_drive(25, 60, false);
+  wait(CHAIN);
+  wait(500);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
   // chassis.drive_set(8, 8);
   // only use if u want to wait longer -- wait(250);
@@ -445,7 +374,6 @@ void sixThreeRight() {
   //I think replace line and tune the angle
   // FUTURE: outtake slower, if tg
   set_turn(45, TURN_SPEED);
-  ez::screen_print(std::to_string(front_distance.get_distance()));
   wait(QUICK);
   set_rollers(INTAKE);
   wait(200);
@@ -473,8 +401,14 @@ void sixThreeRight() {
   if (matchState == AUTO) {
     set_piston(piston_loader, false);
   }  
+  if (matchState == AUTO) {
+    set_piston(piston_wing2, false);
+  }  
   set_drive(-26.0);
   wait(CHAIN);
+  if (matchState == AUTO) {
+    set_piston(piston_wing2, false);
+  }  
   set_turn(90);
   wait(CHAIN);
   set_drive(26.0); //this last value might be too big or too small.
@@ -824,7 +758,7 @@ void left7() {
   wait(CHAIN);
 
   //go to wing position
-  set_turn(225,90,shortest,true);
+  set_turn(-45,90,shortest,true);
   wait(CHAIN);
   set_piston(piston_wing, false);
   set_drive(-8.5);
@@ -938,6 +872,148 @@ void right7() {
   wait(CHAIN);
   set_turn(270,90,shortest,true);
   wait(CHAIN);
+
+  //push balls in goal
+  set_piston(piston_wing2, false);
+  set_drive(-20,127,false);
+  wait();
+
+  //stuff
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+  set_piston(piston_wing2, false);
+  set_piston(piston_scorer, false);
+  set_piston(piston_loader, false);
+}
+
+void leftRushCode() {
+  set_position(-47, 16, 90);
+
+  set_drive(4.0, 125);
+  wait(CHAIN);
+
+  set_mtp({-13, 24.5}, 75, fwd, true);
+  set_rollers(INTAKE);
+  wait(250);
+  // use to fix chicken issue when go up wo input, doesnt work LMAO
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  wait(300, false);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+    wait();
+
+  set_mtp({-7, 43}, DRIVE_SPEED);
+  wait(125);
+  wait();
+
+  set_drive(-15.0, DRIVE_SPEED);
+  wait(QUICK);
+  //set_piston(piston_loader, false);
+
+  set_mtp({-44, 47.25}, DRIVE_SPEED, fwd, true);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }  
+  wait(CHAIN);
+  
+  set_turn({-25, 48}, rev, TURN_SPEED);
+  wait(CHAIN);
+  set_boom({-25, 48, 90}, 80, rev);
+  wait();
+  // set_rollers(OUTTAKE);
+  // //wait(100);
+  set_rollers(OUTTAKE);
+  wait(200);
+  set_rollers(SCORE);
+  wait(900);
+
+  //========WING=========
+
+  //drive out of goal
+  set_drive(7.0, 127,true);
+  wait(CHAIN);
+
+  //go to wing position
+  set_turn(-45,90,shortest,true);
+  wait(CHAIN);
+  set_piston(piston_wing, false);
+  set_drive(-8.5);
+  wait(CHAIN);
+  set_turn(270,90,shortest,true);
+  wait(CHAIN);
+
+  //push balls in goal
+  set_piston(piston_wing2, false);
+  set_drive(-20,127,false);
+  wait();
+
+  //stuff
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+  set_piston(piston_wing2, false);
+  set_piston(piston_scorer, false);
+  set_piston(piston_loader, false);
+}
+
+void rightRushCode() {
+    set_position(-47, -16, 90);
+
+  set_drive(4.0, 125);
+  wait(CHAIN);
+
+  set_mtp({-13, -24.5}, 75, fwd, true);
+  set_rollers(INTAKE);
+  wait(250);
+  // use to fix chicken issue when go up wo input
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  wait(300, false);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+    wait();
+
+  set_mtp({-8.5, -43}, DRIVE_SPEED);
+  wait(125);
+  wait();
+
+  set_drive(-15.0, DRIVE_SPEED);
+  wait(QUICK);
+  //set_piston(piston_loader, false);
+
+  set_mtp({-44, -47.25}, DRIVE_SPEED, fwd, true);
+  if (matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }  
+  wait(CHAIN);
+  
+  set_turn({-25, -48}, rev, TURN_SPEED);
+  wait(CHAIN);
+  set_boom({-25, -48, 90}, 80, rev);
+  wait();
+  // set_rollers(OUTTAKE);
+  // //wait(100);
+  set_rollers(OUTTAKE);
+  wait(200);
+  set_rollers(SCORE);
+  wait(900);
+  
+  //========WING=========
+
+  //drive out of goal
+  set_drive(7.0, 127,true);
+  wait(CHAIN);
+
+  //go to wing position
+  set_turn(225,90,shortest,true);
+  wait(CHAIN);
+  set_piston(piston_wing, false);
+  set_drive(-8.5);
+  wait(CHAIN);
+  set_turn(270,90,shortest,true);
+  wait(QUICK);
 
   //push balls in goal
   set_piston(piston_wing2, false);
