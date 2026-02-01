@@ -189,7 +189,7 @@ void sixThreeLeft() {
   set_drive(4.0, 125);
   wait(CHAIN);
 
-  set_mtp({-13, 24.5}, 75, fwd, true);
+  set_mtp({-13, 24.5}, 70, fwd, true);
   set_rollers(INTAKE);
   wait(250);
   // use to fix chicken issue when go up wo input, doesnt work LMAO
@@ -210,15 +210,15 @@ void sixThreeLeft() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, 46}, DRIVE_SPEED, fwd, true);
+  set_mtp({-44, 49.5}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
-  wait(CHAIN);
+  wait();
   
-  set_turn({-25, 46}, rev, TURN_SPEED);
-  wait(CHAIN);
-  set_boom({-25, 46, 90}, 80, rev);
+  set_turn({-25, 49.5}, rev, TURN_SPEED);
+  wait();
+  set_boom({-25, 49.5, 90}, 80, rev);
   wait();
   // set_rollers(OUTTAKE);
   // //wait(100);
@@ -234,11 +234,11 @@ void sixThreeLeft() {
     set_piston(piston_loader, true);
   }
   //drive to matchloader
-  set_boom({-55, 48, 270}, 125);
+  set_boom({-57, 49.5, 270}, 125);
   set_rollers(INTAKE);
   wait(CHAIN);
   chassis.drive_set(30, 30);
-  wait(100);
+  wait(50);
   // wait(CHAIN);
   // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
   // only use if u want to wait longer -- wait(250);
@@ -276,8 +276,8 @@ void sixThreeLeft() {
   set_piston(piston_scorer, true);
   set_rollers(12000, -12000, -12000); // outtake ig
   wait(150);
-  set_rollers(SCORE_MID);
-  wait(10000);
+  set_rollers(127, -127);
+  wait(5000);
   // set_drive(34.0);
   // wait(CHAIN);
 
@@ -308,6 +308,7 @@ void sixThreeRight() {
   set_rollers(INTAKE);
   wait(250);
   // use to fix chicken issue when go up wo input
+  /*
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }
@@ -315,7 +316,8 @@ void sixThreeRight() {
   if (matchState == AUTO) {
     set_piston(piston_loader, false);
   }
-    wait();
+    */
+  wait();
 
   set_mtp({-9, -43}, DRIVE_SPEED);
   wait(125);
@@ -325,22 +327,18 @@ void sixThreeRight() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-  set_mtp({-44, -44}, DRIVE_SPEED, fwd, true);
+   set_mtp({-44, -49.5}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
-  wait(CHAIN);
-  //turn to goal
-  set_turn({-25, -44}, rev, TURN_SPEED);
-  wait(CHAIN);
-  // ALIGN TO GOAL
-  set_boom({-25, -44, 90}, 80, rev);
-  wait(CHAIN);
+  wait();
+  
+  set_turn({-25, -49.5}, rev, TURN_SPEED);
+  wait();
+  set_boom({-25, -49.5, 90}, 80, rev);
+  wait();
   // set_rollers(OUTTAKE);
   // //wait(100);
-  set_turn(270, TURN_SPEED);
-  wait();
-
   set_rollers(OUTTAKE);
   wait(200);
   if (matchState == AUTO) {
@@ -355,14 +353,9 @@ void sixThreeRight() {
   //drive to matchloader
   set_turn(270);
   wait(CHAIN);
-  set_drive(25, 60, false);
+  set_boom({-57, -49.5, 270}, 125);
   set_rollers(INTAKE);
   wait(CHAIN);
-  // slowly goes into the loader, gentle push, does not over go in otherwise will push blocks out
-  chassis.drive_set(30, 30);
-  // only use if u want to wait longer -- wait(250);
-  // stop gentle push with this
-  wait(500);
 
   chassis.drive_set(0, 0);
   // set_drive(-0.25);
@@ -385,7 +378,7 @@ void sixThreeRight() {
   //set_turn({0,14}, fwd, TURN_SPEED);
   //I think replace line and tune the angle
   // FUTURE: outtake slower, if tg
-  set_turn(45, TURN_SPEED);
+  set_turn(42, TURN_SPEED);
   wait(QUICK);
   set_rollers(INTAKE);
   wait(200);
