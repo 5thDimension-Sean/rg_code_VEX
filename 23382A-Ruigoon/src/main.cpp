@@ -31,7 +31,6 @@ void initialize() {
 
   auton_sel.selector_populate(std::vector<AutonObj>{
       {skills, "Skills", gray},
-      {measure_offsets, "measure offsets", purple},
   }
     );
 
@@ -41,7 +40,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = fourFive; // *TEMP*
+  auton_sel.selector_callback = skills; // *TEMP*
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
