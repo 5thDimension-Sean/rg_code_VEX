@@ -28,19 +28,18 @@ void initialize() {
   default_constants();
   
   //ez::as::auton_selector.autons_add({});
-
+  //this is a comment
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", theme_color},
-      {five_inch, "5 inch", blue},
       {SAWP, "13 SAWP", green},
+      {leftRushCode, "Left Rush", orange},
+      {rightRushCode, "Right Rush", orange},
       {sixThreeLeft, "5 + 3 Left", purple},
       {sixThreeRight, "5 + 3 Right", purple},  
       {fourFive, "4 + 5 middle", red},
       {left7, "Left 7", pink},
       {right7, "Right 7", pink},
-      {leftRushCode, "Left Rush", orange},
-      {rightRushCode, "Right Rush", orange},
-      {skills, "Skills", gray},
+      {five_inch, "5 inch", blue},
       {measure_offsets, "measure offsets", blue},
   }
     );
