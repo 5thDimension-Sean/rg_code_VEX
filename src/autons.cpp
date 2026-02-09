@@ -3,9 +3,11 @@
 #include "EZ-Template/util.hpp"
 #include "controls.hpp"
 #include "main.h"
+#include "pros/motors.h"
 #include "pros/rtos.hpp"
 #include "subsystems.hpp"
 #include "drive.hpp"
+#include "odom_reset.hpp"
 
 // External reference to autonomous stopwatch from main.cpp
 extern uint32_t auto_start_time;
@@ -314,6 +316,9 @@ void Redright() { //Redright1qiqiuzhanling
 // }
 
 void sawp() {
+
+  int LOADSPEED = 50;
+
   chassis.drive_angle_set(180); //set to 180 at start
   imu.set_heading(180);
 
@@ -331,7 +336,7 @@ void sawp() {
   chassis.pid_wait_quick_chain();
     
 
-  const int target_mm = 410;
+  const int target_mm = 395;
 
   // Phase 1: approach fast
   chassis.drive_set(40, 40);
@@ -364,9 +369,9 @@ void sawp() {
   //drive into matchloader
   set_rollers(INTAKE);
   if(allianceColor==BLUE) {
-    loaderdrive(80, 1500, BallMode::BLUE_ONLY);
+    loaderdrive(LOADSPEED, 1500, BallMode::BLUE_ONLY);
   } else {
-    loaderdrive(80, 1500, BallMode::RED_ONLY);
+    loaderdrive(LOADSPEED, 1500, BallMode::RED_ONLY);
   }
 
   set_rollers(STOP);
@@ -384,7 +389,27 @@ void sawp() {
 
   //go to goal
   
-  chassis.pid_drive_set(-8,127,false);
+  // updateOdometryWithSensors(FRONT, LEFT);
+
+  //reset coordinate — take 3 quick samples of front+left (interleaved) and average to reduce noise
+  int sumF3 = 0;
+  int sumL3 = 0;
+  for (int i = 0; i < 3; ++i) {
+    sumF3 += front_distance.get_distance();
+    sumL3 += left_distance.get_distance();
+    // no delays to keep sampling fast; add a small pros::delay(ms) here if your sensors need settling
+  }
+  int favg3 = sumF3 / 3;
+  int lavg3 = sumL3 / 3;
+
+  float x3 = -70.0f + ((favg3 / 25.4f) + FRONT_DISTANCE_OFFSET);
+  float y3 = -70.0f + ((lavg3 / 25.4f) + LEFT_DISTANCE_OFFSET);
+  float t3 = imu.get_heading();
+
+  chassis.odom_xyt_set(x3,y3,t3);  
+  wait();
+
+  chassis.pid_odom_set({{-34,-47},rev,90},false);
   chassis.pid_wait_quick_chain();
   
   //score
@@ -401,31 +426,37 @@ void sawp() {
 
   //swing to right 3 stack =======
 
-  //reset coordinate — take 3 quick samples of front+left (interleaved) and average to reduce noise
-  int sumF = 0;
-  int sumL = 0;
-  for (int i = 0; i < 3; ++i) {
-    sumF += front_distance.get_distance();
-    sumL += left_distance.get_distance();
-    // no delays to keep sampling fast; add a small pros::delay(ms) here if your sensors need settling
-  }
-  int favg = sumF / 3;
-  int lavg = sumL / 3;
-
-  float x = -70.0f + ((favg / 25.4f) + FRONT_DISTANCE_OFFSET);
-  float y = -70.0f + ((lavg / 25.4f) + LEFT_DISTANCE_OFFSET);
-  float t = imu.get_heading();
-
-  chassis.odom_xyt_set(x,y,t);  
-  wait();
-
-  //swing out of goal
-  chassis.pid_swing_set(RIGHT_SWING,0,127,0);
-  set_rollers(INTAKE);
+  chassis.pid_turn_set(270,TURN_SPEED);
   chassis.pid_wait();
 
+  updateOdometryWithSensors(FRONT, LEFT);
+  //reset coordinate — take 3 quick samples of front+left (interleaved) and average to reduce noise
+  // int sumF = 0;
+  // int sumL = 0;
+  // for (int i = 0; i < 3; ++i) {
+  //   sumF += front_distance.get_distance();
+  //   sumL += left_distance.get_distance();
+  //   // no delays to keep sampling fast; add a small pros::delay(ms) here if your sensors need settling
+  // }
+  // int favg = sumF / 3;
+  // int lavg = sumL / 3;
+
+  // float x = -70.0f + ((favg / 25.4f) + FRONT_DISTANCE_OFFSET);
+  // float y = -70.0f + ((lavg / 25.4f) + LEFT_DISTANCE_OFFSET);
+  // float t = imu.get_heading();
+
+  // chassis.odom_xyt_set(x,y,t);  
+  // wait();
+
+  //swing out of goal
+  // chassis.drive_brake_set(pros::E_MOTOR_BRAKE_COAST);
+  // chassis.pid_swing_set(ez::RIGHT_SWING,-40,127,10);
+  set_rollers(INTAKE);
+  // chassis.pid_wait_quick_chain();
+  // chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+
   //go to stack
-  chassis.pid_odom_set({{-20,-20},fwd,90},false);
+  chassis.pid_odom_boomerang_set({{-22,-22,0},fwd,90},false);
   chassis.pid_wait();
 
   //go to left 3 stack
@@ -472,95 +503,30 @@ void sawp() {
   chassis.pid_wait();
 
 
-  // ---- 3-sample average (mm) ----
-  int sumF2 = 0, sumR = 0;
-  for (int i = 0; i < 3; ++i) {
-    sumF2 += front_distance.get_distance();
-    sumR += right_distance.get_distance();
-    // pros::delay(10);
-  }
-  int favg2 = sumF2 / 3;
-  int ravg = sumR / 3;
 
-  // ---- convert to inches + offsets (center -> sensor face) ----
-  float df = (favg2 / 25.4f) + FRONT_DISTANCE_OFFSET;
-  float dr = (ravg / 25.4f) + RIGHT_DISTANCE_OFFEST;
 
-  // ---- field walls ----
-  const float XMIN = -70.0f, XMAX = 70.0f;
-  const float YMIN = -70.0f, YMAX = 70.0f;
 
-  // ---- IMU -> field angle ----
-  // You confirmed: IMU=90° means facing x = -70
-  float imuDeg = imu.get_heading();
-  float fieldDeg = 180.0f - imuDeg;
-  while (fieldDeg < 0) fieldDeg += 360.0f;
-  while (fieldDeg >= 360.0f) fieldDeg -= 360.0f;
-
-  float theta = fieldDeg * (float)M_PI / 180.0f;
-
-  // ---- sensor rays in field coords ----
-  float fx = cos(theta), fy = sin(theta);        // FRONT
-  float rx = sin(theta), ry = -cos(theta);       // RIGHT
-
-  // ---- start from current pose (fallback-safe) ----
-  float x2 = currentPoint.x;
-  float y2 = currentPoint.y;
-
-  // ================= FRONT sensor constraint =================
-  if (fabs(fx) > fabs(fy)) {
-    // hits an X wall
-    float XW = (fx < 0) ? XMIN : XMAX;
-    // x + df*fx = XW  ->  x = XW - df*fx
-    x2 = XW - df * fx;
-  } else {
-    // hits a Y wall
-    float YW = (fy < 0) ? YMIN : YMAX;
-    // y + df*fy = YW  ->  y = YW - df*fy
-    y2 = YW - df * fy;
-  }
-
-  // ================= RIGHT sensor constraint =================
-  if (fabs(rx) > fabs(ry)) {
-    // hits an X wall
-    float XW = (rx < 0) ? XMIN : XMAX;
-    x2 = XW - dr * rx;
-  } else {
-    // hits a Y wall
-    float YW = (ry < 0) ? YMIN : YMAX;
-    y2 = YW - dr * ry;
-  }
-
-  // ---- Final safety: only overwrite axes that stayed reasonable ----
-  bool xOK = (x2 >= XMIN - 3 && x2 <= XMAX + 3);
-  bool yOK = (y2 >= YMIN - 3 && y2 <= YMAX + 3);
-
-  float xSet = xOK ? x2 : currentPoint.x;
-  float ySet = yOK ? y2 : currentPoint.y;
-
-  // ---- Reset odom (always happens) ----
-  chassis.odom_xyt_set(xSet, ySet, imuDeg);
-  wait();
-
+  //reset odom
+  updateOdometryWithSensors(FRONT,RIGHT);
 
 
 
 
   
   //drive into matchloader
-  chassis.pid_odom_boomerang_set({{-45,47,270},fwd,127},false);
+  set_piston(piston_loader,true);
+  chassis.pid_odom_boomerang_set({{-52,47,270},fwd,127},false);
   chassis.pid_wait();
 
   chassis.pid_turn_set(270,90);
   chassis.pid_wait();
   
-  set_piston(piston_loader,true);
   set_rollers(INTAKE);
 
   if(allianceColor==BLUE) {
-    loaderdrive(80, 1500, BallMode::BLUE_ONLY);
+    loaderdrive(LOADSPEED, 1500, BallMode::BLUE_ONLY);
   } else {
-    loaderdrive(80, 1500, BallMode::RED_ONLY);
+    loaderdrive(LOADSPEED, 1500, BallMode::RED_ONLY);
   }
 
   set_rollers(STOP);
@@ -578,7 +544,7 @@ void sawp() {
   
   //go to goal
   
-  chassis.pid_drive_set(-8,127,false);
+  chassis.pid_drive_set(-8,100,false);
   chassis.pid_wait_quick_chain();
   
   //score

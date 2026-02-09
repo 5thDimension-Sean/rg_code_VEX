@@ -543,7 +543,7 @@ void drive_until_distance(
 // ---------- Your loaderdrive with filtering ----------
 void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   // --- Drive into match loader (sensor gate + encoder finish) ---
-  const int loader_target_mm = 170;   // distance when "in" the loader
+  const int loader_target_mm = 160;   // distance when "in" the loader
 
    // turn optical light ON
   loadercolor.set_led_pwm(100);
@@ -556,7 +556,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   }
 
   // Phase 3: stay seated + hue check
-  chassis.drive_set(50, 50);
+  chassis.drive_set(20, 20);
 
   uint32_t tStart = pros::millis();
   while ((int)(pros::millis() - tStart) < loadtime_ms) {
