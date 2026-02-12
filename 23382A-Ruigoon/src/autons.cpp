@@ -327,15 +327,16 @@ void sixThreeRight() {
   wait(QUICK);
   //set_piston(piston_loader, false);
 
-   set_mtp({-44, -49.5}, DRIVE_SPEED, fwd, true);
+   set_mtp({-44, -50.5}, DRIVE_SPEED, fwd, true);
   if (matchState == AUTO) {
     set_piston(piston_loader, true);
   }  
   wait();
   
-  set_turn({-25, -49.5}, rev, TURN_SPEED);
+  set_turn({-25, -50.5}, rev, TURN_SPEED);
   wait();
-  set_boom({-25, -49.5, 90}, 80, rev);
+  //goal
+  set_boom({-25, -50.5, 90}, 80, rev);
   wait();
   // set_rollers(OUTTAKE);
   // //wait(100);
@@ -353,7 +354,7 @@ void sixThreeRight() {
   //drive to matchloader
   set_turn(270);
   wait(CHAIN);
-  set_boom({-57, -49.5, 270}, 125);
+  set_boom({-59, -50.5, 270}, 125);
   set_rollers(INTAKE);
   wait(CHAIN);
 

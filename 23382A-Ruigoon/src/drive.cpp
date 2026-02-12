@@ -443,47 +443,97 @@ void getPathInjected() {
 }
 
 //distance sensor op function
+
+static int clampi(int v, int lo, int hi) {
+  return (v < lo) ? lo : (v > hi) ? hi : v;
+}
+
+
 void drive_until_distance(
   int target_mm,
   DriveDir direction,
   DistSensor sensorChoice,
-  int speed
+  int speed,
+  bool slowDown ,         // <-- NEW: turn slowdown on/off
+  int slowWindow_mm,       // start slowing when within this many mm of target
+  int minSpeed,             // lowest drive speed near target
+  int gentlePushSpeed,
+  int gentlePushMs
 ) {
-  // Pick sensor
   pros::Distance& sensor =
     (sensorChoice == SENSOR_FRONT) ? front_distance : rear_distance;
 
-  // Determine drive direction
   int dir = (direction == DRIVE_FWD) ? 1 : -1;
 
-  // Start driving
-  chassis.drive_set(dir * speed, dir * speed);
+  // Sensor validity limits (tune if needed)
+  const int minValid = 30;
+  const int maxValid = 2500;
 
+  // Stability + timeout
   int stable = 0;
   uint32_t t0 = pros::millis();
+
+  // Start at full speed
+  int cmd = speed;
+  chassis.drive_set(dir * cmd, dir * cmd);
 
   while (true) {
     int d = sensor.get_distance(); // mm
 
-    bool conditionMet =
-      (direction == DRIVE_FWD) ? (d <= target_mm) : (d >= target_mm);
+    // Skip junk readings
+    if (d < minValid || d > maxValid) {
+      if (pros::millis() - t0 > 2500) break; // don't get stuck forever
+      pros::delay(20);
+      continue;
+    }
 
-    if (conditionMet) stable++;
+    // How far from target in the direction we care about
+    // For FWD, we want d to go DOWN to target
+    // For REV, we want d to go UP to target
+    int error_mm = (direction == DRIVE_FWD) ? (d - target_mm) : (target_mm - d);
+    // error_mm > 0 means "not there yet"
+    // error_mm <= 0 means "past/at target"
+
+    // Optional slowdown as we approach target
+    if (slowDown) {
+      int absErr = (error_mm >= 0) ? error_mm : -error_mm;
+
+      // Only slow when we're in the approach window
+      if (absErr <= slowWindow_mm) {
+        // Linear ramp from speed -> minSpeed as absErr goes to 0
+        // absErr = slowWindow_mm => cmd ~ speed
+        // absErr = 0            => cmd = minSpeed
+        int ramp = minSpeed + (speed - minSpeed) * absErr / slowWindow_mm;
+        cmd = clampi(ramp, minSpeed, speed);
+      } else {
+        cmd = speed;
+      }
+      chassis.drive_set(dir * cmd, dir * cmd);
+    }
+
+    // Check goal condition + stability (3 consecutive good frames)
+    bool met = (direction == DRIVE_FWD) ? (d <= target_mm) : (d >= target_mm);
+    if (met) stable++;
     else stable = 0;
 
-    // Stop after multiple stable reads or timeout
     if (stable >= 3) break;
     if (pros::millis() - t0 > 2500) break;
 
-    pros::delay(20); // distance sensor update friendly
+    pros::delay(20);
   }
 
   // Stop + settle
   chassis.drive_set(0, 0);
+  pros::delay(60);
+
+  // Gentle push in same direction (optional; set gentlePushMs=0 to disable)
+  if (gentlePushMs > 0 && gentlePushSpeed > 0) {
+    chassis.drive_set(dir * gentlePushSpeed, dir * gentlePushSpeed);
+    pros::delay(gentlePushMs);
+    chassis.drive_set(0, 0);
+  }
 }
 
-
-//drive into match loader
 void loaderdrive(int loadSpeed, int loadtime) {
 	// --- Drive into match loader (sensor gate + encoder finish) ---
   const int loader_target_mm = 160;   // adjust to the distance you want when "in" the loader
