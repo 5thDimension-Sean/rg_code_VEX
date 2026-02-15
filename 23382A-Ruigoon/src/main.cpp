@@ -244,7 +244,7 @@ void opcontrol() {
     if (abs(turn) < 10) turn = 0;
 
     // scale turning
-    turn = turn * 0.65;
+    turn = turn * 0.95;
 
     chassis.drive_set(forward + turn, forward - turn);
     //chassis.drive_set(controlla.get_analog(ANALOG_LEFT_Y) * 0.12, controlla.get_analog(ANALOG_RIGHT_Y) * 0.12);

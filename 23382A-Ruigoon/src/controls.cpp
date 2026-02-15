@@ -72,6 +72,7 @@ void set_rollers(RollerStates state) {
 void control_rollers() {
     if (master.get_digital(BUTTON_INTAKE)) {
         set_rollers(INTAKE);
+        chassis.drive_brake_set(pros::E_MOTOR_BRAKE_COAST);
     } else if (master.get_digital(BUTTON_OUTTAKE)) {
         set_rollers(OUTTAKE);
     } else if (master.get_digital(BUTTON_SCORE)) {

@@ -982,75 +982,62 @@ void leftRushCode() {
 }
 
 void rightRushCode() {
-    set_position(-47, -16, 90);
+  set_position(-47, -16,  103.5);
 
-  set_drive(4.0, 125);
-  wait(CHAIN);
-
-  set_mtp({-13, -24.5}, 75, fwd, true);
   set_rollers(INTAKE);
-  wait(250);
-  // use to fix chicken issue when go up wo input
-  if (matchState == AUTO) {
-    set_piston(piston_loader, true);
-  }
-  wait(300, false);
-  if (matchState == AUTO) {
-    set_piston(piston_loader, false);
-  }
-    wait();
-
-  set_mtp({-8.5, -43}, DRIVE_SPEED);
-  wait(125);
-  wait();
-
-  set_drive(-15.0, DRIVE_SPEED);
-  wait(QUICK);
-  //set_piston(piston_loader, false);
-
-  set_mtp({-44, -47.25}, DRIVE_SPEED, fwd, true);
-  if (matchState == AUTO) {
-    set_piston(piston_loader, true);
-  }  
+  set_drive(16, 127);
   wait(CHAIN);
-  
-  set_turn({-25, -48}, rev, TURN_SPEED);
-  wait(CHAIN);
-  set_boom({-25, -48, 90}, 80, rev);
+  set_drive(17.5, 80);
   wait();
-  // set_rollers(OUTTAKE);
-  // //wait(100);
+  if(matchState == AUTO) {
+    set_piston(piston_wing, true);
+  }
+  chassis.pid_swing_behavior_set(ez::longest);
+  chassis.pid_swing_set(LEFT_SWING, 270, 127, 23);
+  wait();
+  chassis.drive_set(-40, -40);
   set_rollers(OUTTAKE);
   wait(200);
-  if (matchState == AUTO) {
+  if(matchState == AUTO) {
     set_rollers(SCORE);
   }
-  wait(900);
-  
-  //========WING=========
-
-  //drive out of goal
-  set_drive(7.0, 127,true);
-  wait(CHAIN);
-
-  //go to wing position
-  set_turn(225,90,shortest,true);
-  wait(CHAIN);
-  set_piston(piston_wing, false);
-  set_drive(-8.5);
-  wait(CHAIN);
-  set_turn(270,90,shortest,true);
-  wait(QUICK);
-
-  //push balls in goal
-  set_piston(piston_wing2, false);
-  set_drive(-20,127,false);
+  wait(2000);
+  chassis.drive_set(0, 0);
+  set_turn(0, 127);
   wait();
+  set_turn(0, 127);
+  wait();
+  if(matchState == AUTO) {
+    while(b_dist.get_distance() < 720){
+      chassis.drive_set(40, 40);
+    }
+  }
+  wait(CHAIN);
+  set_turn(300, 127);
+  wait(CHAIN);
+  set_drive(-14.5);
+  wait(400);
+  if(matchState == AUTO) {
+    set_piston(piston_wing, false);
+  }
+  wait();
+  set_turn(270, 127);
+  wait();
+  chassis.drive_set(-100, -100);
+  wait(400);
+  chassis.drive_set(-10, 100);
+  wait(500);
+  chassis.drive_set(0, 0);
+
+
 
   //stuff
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   set_piston(piston_wing2, false);
   set_piston(piston_scorer, false);
   set_piston(piston_loader, false);
+}
+void skills(){
+
 }
  
