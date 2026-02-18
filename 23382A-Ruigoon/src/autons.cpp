@@ -17,170 +17,136 @@
 /////
 
 //
-void testing() {
-  set_position(0,0,0);
-
-  set_mtp({-12, 36}, DRIVE_SPEED);
-  wait();
-
-  set_mtp({24, 24}, DRIVE_SPEED);
-  wait();
-
-  set_boom({0,0, 0}, DRIVE_SPEED);
-  wait();
-}
-
-void measure_offsets() {
-  // Number of times to test
-  int iterations = 10;
-
-  // Our final offsets
-  double l_offset = 0.0, r_offset = 0.0, b_offset = 0.0, f_offset = 0.0;
-
-  // Reset all trackers if they exist
-  if (chassis.odom_tracker_left != nullptr) chassis.odom_tracker_left->reset();
-  if (chassis.odom_tracker_right != nullptr) chassis.odom_tracker_right->reset();
-  if (chassis.odom_tracker_back != nullptr) chassis.odom_tracker_back->reset();
-  if (chassis.odom_tracker_front != nullptr) chassis.odom_tracker_front->reset();
-  
-  for (int i = 0; i < iterations; i++) {
-    // Reset pid targets and get ready for running an auton
-    chassis.pid_targets_reset();
-    chassis.drive_imu_reset();
-    chassis.drive_sensor_reset();
-    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
-    chassis.odom_xyt_set(0_in, 0_in, 0_deg);
-    double imu_start = chassis.odom_theta_get();
-    double target = i % 2 == 0 ? 90 : 270;  // Switch the turn target every run from 270 to 90
-
-    // Turn to target at half power
-    chassis.pid_turn_set(target, 63, ez::raw);
-    chassis.pid_wait();
-    pros::delay(250);
-
-    // Calculate delta in angle
-    double t_delta = util::to_rad(fabs(util::wrap_angle(chassis.odom_theta_get() - imu_start)));
-
-    // Calculate delta in sensor values that exist
-    double l_delta = chassis.odom_tracker_left != nullptr ? chassis.odom_tracker_left->get() : 0.0;
-    double r_delta = chassis.odom_tracker_right != nullptr ? chassis.odom_tracker_right->get() : 0.0;
-    double b_delta = chassis.odom_tracker_back != nullptr ? chassis.odom_tracker_back->get() : 0.0;
-    double f_delta = chassis.odom_tracker_front != nullptr ? chassis.odom_tracker_front->get() : 0.0;
-
-    // Calculate the radius that the robot traveled
-    l_offset += l_delta / t_delta;
-    r_offset += r_delta / t_delta;
-    b_offset += b_delta / t_delta;
-    f_offset += f_delta / t_delta;
-  }
-
-  // Average all offsets
-  l_offset /= iterations;
-  r_offset /= iterations;
-  b_offset /= iterations;
-  f_offset /= iterations;
-
-  // Set new offsets to trackers that exist
-  if (chassis.odom_tracker_left != nullptr) chassis.odom_tracker_left->distance_to_center_set(l_offset);
-  if (chassis.odom_tracker_right != nullptr) chassis.odom_tracker_right->distance_to_center_set(r_offset);
-  if (chassis.odom_tracker_back != nullptr) chassis.odom_tracker_back->distance_to_center_set(b_offset);
-  if (chassis.odom_tracker_front != nullptr) chassis.odom_tracker_front->distance_to_center_set(f_offset);
-
-  print("vert: " + std::to_string(f_offset) + " , hori: " + std::to_string(r_offset));
-}
-
 
 // Signature Event Solo Autonomous Win Point
 void SAWP() {
 
-  int loadSpeed = 45; // change this to less if it goes into the loader too quickly
+  int loadSpeed = 75; // change this to less if it goes into the loader too quickly
   int unjamTime = 100;
 
-  set_position(-45, -12.5, 180);  // sets position on the field, dont worry about it.
-  set_rollers(INTAKE);
+  set_position(-48.5, -16.5, 180);  // sets position on the field, dont worry about it.
 
-  set_drive(20, 127);
+  set_drive(20.5, 120, true); // goes forward 20
   wait(CHAIN);
-  // set_drive(-60);
-  // wait(CHAIN);
-  // set_turn(270);
-  // wait(CHAIN);
-  set_boom({-56, 48, 270}, 125);
+   // waits for the drive movement to finish with motion chaining
+  if(matchState == AUTO) {
+    set_piston(piston_loader, true);   // puts down the loader piston
+  }
+  set_turn(270);  // turns to 270 degrees
+  wait(QUICK); // turns and exits the turn quicker than usual
+  set_drive(8.5, loadSpeed); // drives 14.0" at loadspeed which was set at the start of the auto
+  wait(QUICK); //waits for the robot to finish the movement where it goes in the loader.
+  if(matchState == AUTO) {
+    while(f_dist.get_distance() > 145){
+    chassis.drive_set(loadSpeed, loadSpeed);
+    wait(10);
+  }
+  }
+  set_rollers(INTAKE); // makes the robot start intaking (w/ storage)
+  chassis.drive_set(50, 50);
+  wait(300); //waits an extra 100 ms to actually get the balls
+  chassis.drive_set(0, 0);
+  set_drive(-14.0, 127);
+  wait(CHAIN);
+  set_turn(274.5, 100);
+  wait(QUICK);
+  if(matchState ==AUTO){
+    set_piston(piston_loader, false); // puts the loader back up
+  }
+  
+   // boom back to starting position
+  set_drive(-10.5, 90);
+  wait(CHAIN);
+  if(matchState == AUTO) {
+    set_rollers(SCORE); // set back to score to make sure the balls go in, can change to outtake if it throws the balls out too much
+  }
+  wait(470);
+  set_rollers(OUTTAKE); // outtake to make sure the balls come out, can change to score if it doesnt throw the balls out enough
+  wait(200);
+  if(matchState == AUTO) {
+      set_rollers(SCORE); // set back to score to make sure the balls go in, can change to outtake if it throws the balls out too much
+  }
+  if(matchState == AUTO) {
+    set_piston(piston_loader, false); // puts the loader piston back up
+  }
+  chassis.pid_turn_constants_set(8.0, 0.05, 11.0, 15.0); 
+  set_turn(10, 127); //...and set the rollers to intake instead of scoring. 
+  wait(QUICK); // waits for the turn to end with regular exit conditions
+  set_rollers(INTAKE);
+  chassis.pid_turn_constants_set(4.0, 0.05, 20.0, 15.0); 
+  set_drive(10.0, 127); //drives 15" at max speed to 3 stack
+  if(matchState == AUTO) {
+     wait_until(8.5); // waits until the robot has driven 10.5" (which is when it reaches the 3 stack)...
+  }
+  if(matchState == AUTO) {
+    set_piston(piston_loader, true); //...put down the match loader...
+  }
+  wait(CHAIN); // now finally wait for the drive to complete with motion chaining...
 
+  set_turn(0, 120); //.. into this turn...
+  wait(CHAIN); //...motion chaining...
+  if(matchState == AUTO){
+    set_piston(piston_loader, false); //...put the match loader back up...
+  }
+  set_drive(37.5, 127); //...into this drive, which goes for the other 3 stack
+  if(matchState ==AUTO){
+    wait_until(34.0);
+  }
+  if(matchState == AUTO) {
+    set_piston(piston_loader, true); //put matchloader back down to secure the second 3 stack.
+  }
+  wait(CHAIN);
 
-  // set_drive(-22, 127); // goes forward 26" at max speed
-  // wait(CHAIN);  // waits for the drive movement to finish with motion chaining
-  // set_piston(piston_loader, true);   // puts down the loader piston
-  // set_turn(270);  // turns to 270 degrees
-  // wait(QUICK); // turns and exits the turn quicker than usual
-  // set_drive(14.0, loadSpeed); // drives 14.0" at loadspeed which was set at the start of the auto
-  // set_rollers(INTAKE); // makes the robot start intaking (w/ storage)
-  // wait(); //waits for the robot to finish the movement where it goes in the loader.
-  // wait(150); //waits an extra 150 ms to actually get the balls
+  //scoring on middle
+  set_turn(315.0);
+  wait();
+  set_drive(-15.5, 127);
+  wait(CHAIN);
+  set_rollers(OUTTAKE);
+  wait(300);
+  if(matchState == AUTO) {
+    set_rollers(70, -120); //wait(CHAIN);
+    set_piston(piston_scorer, true);
+  }
+  wait(500);
+  set_turn(315, 100);
+  wait();
+  // going back to other matchloader
+  set_drive(43, 110);
+  set_rollers(INTAKE);
+  wait(CHAIN);
+  if(matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  set_turn(270);
+  wait(CHAIN);
+  set_drive(12.85, loadSpeed);
+  wait(QUICK);
+  if(matchState == AUTO) {
+    while(f_dist.get_distance() > 152.5){
+      chassis.drive_set(loadSpeed, loadSpeed);
+      wait(10);
+    }
+  }
+  chassis.drive_set(50, 50);
+  wait(300);
 
-  // set_drive(-31.0, 127); // drives back 31" at max speed
-  // wait(750); // waits 750 ms *WHILE* driving, the drive hasn't finished yet
-  // set_rollers(SCORE); // sets the robot to a scoring position while driving
-  // wait(); // now waits for the robot to finish driving
-  // set_piston(piston_loader, false); // sets the loader back up
-  // wait(900); // waits 900 ms to score, lowk can lower this for time
-
-  // set_turn(10, 127); // turns to 10 degreees at max speed
-  // wait(); // waits for the turn to end with regular exit conditions
-  // set_drive(15.0, 127); //drives 15" at max speed to 3 stack
-  // wait(400); //400ms after starting the drive...
-  // set_piston(piston_loader, true); //... put down the match loader...
-  // set_rollers(INTAKE); //...and set the rollers to intake instead of scoring. 
-  // wait(CHAIN); // now finally wait for the drive to complete with motion chaining...
-
-  // set_turn(357, DRIVE_SPEED); //.. into this turn...
-  // wait(CHAIN); //...motion chaining...
-  // set_drive(45.0, 127); //...into this drive, which goes for the other 3 stack
-  // set_piston(piston_loader, false); //put matchloader up
-  // wait(750); // wait for time
-  // set_piston(piston_loader, true); //put matchloader back down to secure the second 3 stack.
-  // wait();
-
-  // //scoring on middle
-  // set_turn(315);
-  // set_rollers(STOP);
-  // wait();
-  // set_drive(-14.25, DRIVE_SPEED, false, false);
-  // wait();
-
-  // set_rollers(-OUTTAKE);
-  // wait(200);
-  // set_rollers(SCORE_MID);
-  // wait(CHAIN);
-  // wait(400);
-
-  // // going back to other matchloader
-  // set_drive(46.0, 127);
-  // set_rollers(INTAKE);
-  // set_piston(piston_loader, false);
-  // wait(CHAIN);
-  // set_piston(piston_loader, true);
-  // set_turn(270);
-  // wait(CHAIN);
-  // set_drive(24.0, loadSpeed);
-  // wait();
-  // wait(200);
-
-  // // driving back and scoring on goal
-  // set_drive(-36.0, 127);
-  // wait(750);
-  // set_rollers(SCORE);
-  // wait(CHAIN);
-  // set_piston(piston_loader, false);
-
-  // wait(10000); //waiting 10 seconds for auto to finish so the wing can be put down, won't happen in game but only so the screenvieer thing doesn't put the wing up when the auto is selected.
-  // set_piston(piston_wing, false);
-  // set_piston(piston_scorer, false);
-}
-
-
-void doNothing() {
-
+  // driving back and scoring on goal
+   set_drive(-14.0, DRIVE_SPEED);
+  wait(CHAIN);
+  set_turn(265.5, 100);
+  wait(QUICK);
+  set_drive(-10.5, 80);
+  wait(CHAIN);
+  set_rollers(OUTTAKE);
+  wait(200);
+  if(matchState == AUTO) {
+    set_rollers(SCORE);
+  }
+  wait(2000);
+  set_piston(piston_loader, false);
+  set_piston(piston_wing, false);
+  set_rollers(INTAKE);
 }
 
 void sixThreeLeft() {
@@ -289,13 +255,6 @@ void sixThreeLeft() {
   // wait();
 
   // set_piston(piston_wing, false);
-}
-
-void five_inch() {
-  set_position(-47, 0, 90);
-
-  set_drive(5.0, 125);
-  wait(CHAIN);
 }
 
 void sixThreeRight() {
@@ -433,362 +392,101 @@ void sixThreeRight() {
   */
 }
 
-void fourFive() {
-  set_position(-47, -16, 90);
-
-  set_drive(4.0, 125);
-  wait(CHAIN);
-
-  set_mtp({-13, -23.5}, 75, fwd, true);
-  set_rollers(INTAKE);
-  wait(650);
-  set_piston(piston_loader, false);
-  wait();
-
-  set_mtp({-6, -43}, DRIVE_SPEED);
-  wait(125);
-  set_piston(piston_loader, false);
-  wait();
 
 
-  set_drive(-24.0, DRIVE_SPEED);
-  wait(QUICK);
-  set_turn(45);
-  wait(QUICK);
-  set_drive(6.0);
-  set_rollers(OUTTAKE);
-  wait();
-  wait(500);
-
-  set_drive(-47.0);
-  set_piston(piston_loader, false);
-  set_rollers(INTAKE);
-  wait();
-  set_turn(270);
-  wait();
-  set_drive(12.0);
-  wait();
-  wait(250);
-  set_drive(-6.0);
-  wait();
-
-  set_turn(22);
-  wait();
-
-  set_drive(76.0);
-  set_piston(piston_loader, false);
-  wait();
-
-  set_turn(315);
-  wait();
-  set_drive(-15.25);
-  wait();
-  set_rollers(12000, 12000, -9000);
-}
-
-/*
-void fourFive() {
-  set_position(-47, -16, 90);
-
-  set_drive(4.0, 125);
-  wait(CHAIN);
-
-  set_mtp({-13, -23.5}, 75, fwd, true);
-  set_rollers(INTAKE);
-  wait(650);
-  set_piston(piston_loader, true);
-  wait();
-
-  set_mtp({-6, -43}, DRIVE_SPEED);
-  wait(125);
-  set_piston(piston_loader, false);
-  wait();
 
 
-  set_drive(-24.0, DRIVE_SPEED);
-  wait(QUICK);
-  set_turn(45);
-  wait(QUICK);
-  set_drive(6.0);
-  set_rollers(OUTTAKE);
-  wait();
-  wait(500);
-
-  set_drive(-47.0);
-  set_piston(piston_loader, true);
-  set_rollers(INTAKE);
-  wait();
-  set_turn(270);
-  wait();
-  set_drive(12.0);
-  wait();
-  wait(250);
-  set_drive(-6.0);
-  wait();
-
-  set_turn(22);
-  wait();
-
-  set_drive(76.0);
-  set_piston(piston_loader, false);
-  wait();
-
-  set_turn(315);
-  wait();
-  set_drive(-15.25);
-  wait();
-  set_rollers(12000, 12000, -9000);
-}
-*/
-
-void fourFiveLeft() {
-  // sets on brain sreen. Lowk needed
-  //(x, y, angle)
-  set_position(-47, 16, 90);
-
-  //(distance in inches *MAKE SURE ITS A DECIMAL*, speed)
-  set_drive(4.0, 125); //add decimal for distance
-  wait(CHAIN); //wait (QUICK or CHAIN) (chain is starting next movement before current movement is finished)
-
-  set_mtp({-13, 23.5}, 75, fwd, true); //Set move to point (Moves to cordinate, speed , fwd or rev, only true when the movement is bigger (long distance))
-  //slew makes it slow down at the end of movement
-  set_rollers(INTAKE); //whenever i want intake to move put this in
-  //Ex - set_rollers(Outtake); - makes rollers outtake
-  //Ex - set_rollers(Stop); - makes rollers stop
-  //Ex - set_rollers(Intake); - makes rollers intake
-  //Ex - set_rollers(SCORE); - makes rollers score at mid speed
-  //Ex - set_rollers(SCORE); - makes rollers score at top speed
-  wait(650);
-  set_piston(piston_loader, true); //sets piston to true (out) (lilwill)
-  wait(); //waits until movement is done
-
-  set_mtp({-5, 41}, DRIVE_SPEED); //moves to point at drive speed
-  set_piston(piston_loader, false);
-  wait(); //waits until movement is done
-  set_piston(piston_loader, true);
-  set_mtp({-20, 20}, DRIVE_SPEED, rev);
-  wait(200);
-  wait();
-
-  set_boom({-9.5, 10, 315}, DRIVE_SPEED, rev);
-  set_rollers(STOP);
-  set_piston(piston_scorer, true);
-  wait(CHAIN);
-  set_drive(-1.0);
-  wait(CHAIN);
-  set_rollers(OUTTAKE);
-  wait(100);
-  if (matchState == AUTO) {
-    set_rollers(SCORE); 
-  }
-  wait(700);
-  set_boom({-50, 40, 269}, DRIVE_SPEED);
-  set_rollers(OUTTAKE);
-  wait(150);
-  set_rollers(INTAKE);
-  wait();
-  set_drive(16.0, 60);
-  wait(CHAIN);
-  set_rollers(6000, -12000);
-  set_turn(270);
-  set_drive(-30.0);
-  wait(CHAIN);
-  if (matchState == AUTO) {
-    set_rollers(SCORE);
-  }
-  wait(75);
-  set_rollers(OUTTAKE);
-  wait(100);
-  if (matchState == AUTO) {
-    set_rollers(SCORE);
-  }
-  wait(75);
-  set_rollers(OUTTAKE);
-  wait(100);
-  if (matchState == AUTO) {
-    set_rollers(SCORE);
-  } 
-  wait(1250);
-  set_piston(piston_loader, false);
-  set_turn(180, 127);
-  wait();
-  set_drive(5.0, 127);
-  wait();
-  set_turn(257, 90);
-  wait();
-  set_drive(-14.0, 70, false, false);
-  wait(CHAIN);
-  set_turn(270);
-  wait(CHAIN);
-}
-
-void fourFiveRight() {
-  // sets on brain sreen. Lowk needed
-  //(x, y, angle)
-  set_position(-47, -16, 90);
-
-  //(distance in inches *MAKE SURE ITS A DECIMAL*, speed)
-  set_drive(4.0, 125); //add decimal for distance
-  wait(CHAIN); //wait (QUICK or CHAIN) (chain is starting next movement before current movement is finished)
-
-  set_mtp({-13, -23.5}, 125, fwd, true); //Set move to point (Moves to cordinate, speed , fwd or rev, only true when the movement is bigger (long distance))
-  //slew makes it slow down at the end of movement
-  set_rollers(INTAKE); //whenever i want intake to move put this in
-  //Ex - set_rollers(Outtake); - makes rollers outtake
-  //Ex - set_rollers(Stop); - makes rollers stop
-  //Ex - set_rollers(Intake); - makes rollers intake
-  //Ex - set_rollers(SCORE); - makes rollers score at mid speed
-  //Ex - set_rollers(SCORE); - makes rollers score at top speed
-  wait(500);
-  set_piston(piston_loader, true); //sets piston to true (out) (lilwill)
-  wait(); //waits until movement is done
-
-  set_mtp({-5, -41}, DRIVE_SPEED); //moves to point at drive speed
-  set_piston(piston_loader, false);
-  wait(QUICK); //waits until movement is done
-  set_piston(piston_loader, true);
-  set_mtp({-20, -20}, DRIVE_SPEED, rev);
-  wait(200);
-  wait();
-
-  set_boom({-11.75, -12, 46}, DRIVE_SPEED, fwd);
-  set_piston(piston_loader, false);
-  set_rollers(STOP);
-  wait(CHAIN);
-  set_drive(1.0);
-  set_rollers(INTAKE);
-  wait(CHAIN);
-  set_rollers(OUTTAKE); 
-  wait(1250);
-  set_drive(-12.0);
-  wait(CHAIN);
-  set_piston(piston_loader, true);
-  set_boom({-50, -42, 270}, DRIVE_SPEED);
-  set_rollers(INTAKE);
-  wait();
-  set_drive(10.15);
-  wait(QUICK);
-  
-  set_drive(-30.0);
-  wait(CHAIN);
-  if (matchState == AUTO) {
-    set_rollers(SCORE);
-  }
-  wait(1750);
-  set_piston(piston_loader, false);
-  set_turn(180, 127);
-  wait();
-  set_drive(5.0, 127);
-  wait();
-  set_turn(260, 127);
-  wait();
-  set_drive(-18.0, 75);
-  wait();
-}
 
 void left7() {
-  set_position(-47, 16, 90);
+   set_position(-49, -16,  76.5);
 
-  //drive off park zone
-  set_drive(4.0, 127);
-  wait(CHAIN);
-  //pneumatics
-  set_piston(piston_wing2, false);
-  set_piston(piston_loader, false);
-  set_piston(piston_scorer, false);
-  set_piston(piston_wing2,true);
-  set_piston(piston_wing, true);
-
-  //get balls in 3 stack
-  set_mtp({-13, 23.5}, 75, fwd, true);
   set_rollers(INTAKE);
-
-  wait();
-  //drive back from 3 stack
-  set_drive(-5.0, 127);
+  set_drive(33.5, 75);
   wait(CHAIN);
-  //set_piston(piston_loader, false);
-
+  wait(300);
+  //3 balls
+  if(matchState == AUTO) {
+    set_piston(piston_wing, true);
+  }
+  chassis.pid_swing_behavior_set(ez::longest);
+  chassis.pid_swing_set(RIGHT_SWING, 270, 127, 23);
+  //swing to goal
+  wait(CHAIN);
+  chassis.drive_set(-70, -70);
+  set_rollers(OUTTAKE);
+  wait(200);
+  if(matchState == AUTO) {
+    set_rollers(SCORE);
+  }
+  wait(700);
+  if(matchState == AUTO) {
+    set_rollers(OUTTAKE);
+    wait(100);
+    set_rollers(SCORE);
+    wait(500);
+  }
+  chassis.drive_set(0, 0);
   //drive to match loader
-  set_mtp({-44, 50}, DRIVE_SPEED, fwd, true);
-  set_piston(piston_loader, true);
+  if(matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  set_rollers(INTAKE);
   wait();
-  
-  // set_turn({-25, -47}, rev, TURN_SPEED);
-  // wait(CHAIN);
-
-  // //set_drive(-16, DRIVE_SPEED, false, false);
-  // set_boom({-26, -47, 90}, 125, rev);
-  // wait();
-  // set_rollers(SCORE);
-  // wait(2000);
-
-  //turn toward match loader
-  set_turn(270);
-  wait(CHAIN);
-
-  // set_boom({-60.5, -47, 270}, 125);
-
-  //drive into loader
-  set_drive(13.0, 80);
+  set_drive(10, 100);
+  wait();
+  set_boom({-58, 42, 270}, 65);
   wait(QUICK);
-
-  chassis.drive_set(40,40);
-  wait(320); //time in match loader
-  chassis.drive_set(0,0);
-
-  // set_drive(1.0, 127);
-  // wait(QUICK);
-  // set_mtp({-26, -47}, 127, rev);
-
   //go to goal
   //reset turn
-  set_turn(270,90);
-  wait();
-
   //drive to goal
-  set_drive(-24.0, 100);
+  set_drive(-14.0, 80);
+  if(matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+  set_rollers(OUTTAKE);
+  wait(300);
+  set_rollers(INTAKE);
   wait(QUICK);
-  set_turn(270,90);
-  chassis.drive_set(-30, -30);
-  wait(QUICK);
-  wait(200);
+  //adjust
+  set_turn(265,90);
+  wait();
+  chassis.drive_set(-60, -60);
+  wait(800);
   //score
-  set_turn(270,90);
   if (matchState == AUTO) {
     set_rollers(SCORE);
   }
-  wait(250);
+  wait(600);
   set_rollers(OUTTAKE);
   wait(200);
   if (matchState == AUTO) {
     set_rollers(SCORE);
   }
   wait(CHAIN);
-  wait(900);
-  set_piston(piston_loader, false);
-  chassis.drive_set(0,0);
-
-
+  wait(600);
   //========WING=========
-
-  //drive out of goal
-  set_drive(7.0, 127,true);
-  wait(CHAIN);
-
-  //go to wing position
-  set_turn(-45,90,shortest,true);
-  wait(CHAIN);
-  set_piston(piston_wing, false);
-  set_drive(-8.5);
-  wait(CHAIN);
-  set_turn(270,90,shortest,true);
-  wait(CHAIN);
-
-  //push balls in goal
-  set_piston(piston_wing2, false);
-  set_drive(-20,127,false);
+  chassis.drive_set(0, 0);
+  set_turn(180, 127);
   wait();
+  set_drive(5, 100);
+  //wing
+  wait(CHAIN);
+  set_turn(300, 127);
+  wait(CHAIN);
+  set_drive(-15.5);
+  wait(500);
+  if(matchState == AUTO) {
+    set_piston(piston_wing, false);
+  }
+  wait();
+  set_turn(270, 127);
+  wait();
+  chassis.drive_set(-100, -100);
+  wait(400);
+  chassis.drive_set(100, -10);
+  wait(1000);
+  chassis.drive_set(0, 0);
+
 
   //stuff
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
@@ -798,108 +496,99 @@ void left7() {
 }
 
 void right7() {
-  set_position(-47, -16, 90);
+  set_position(-49, -16,  103.5);
 
-  //drive off park zone
-  set_drive(4.0, 127);
-  wait(CHAIN);
-  //pneumatics
-  set_piston(piston_wing2, false);
-  set_piston(piston_loader, false);
-  set_piston(piston_scorer, false);
-  set_piston(piston_wing2,true);
-  set_piston(piston_wing, true);
-
-  //get balls in 3 stack
-  set_mtp({-13, -23.5}, 75, fwd, true);
   set_rollers(INTAKE);
-
-  wait();
-  //drive back from 3 stack
-  set_drive(-5.0, 127);
+  set_drive(33.5, 75);
   wait(CHAIN);
-  //set_piston(piston_loader, false);
-
+  wait(300);
+  //3 balls
+  if(matchState == AUTO) {
+    set_piston(piston_wing, true);
+  }
+  chassis.pid_swing_behavior_set(ez::longest);
+  chassis.pid_swing_set(LEFT_SWING, 270, 127, 23);
+  //swing to goal
+  wait(CHAIN);
+  chassis.drive_set(-70, -70);
+  set_rollers(OUTTAKE);
+  wait(200);
+  if(matchState == AUTO) {
+    set_rollers(SCORE);
+  }
+  wait(700);
+  if(matchState == AUTO) {
+    set_rollers(OUTTAKE);
+    wait(100);
+    set_rollers(SCORE);
+    wait(500);
+  }
+  chassis.drive_set(0, 0);
   //drive to match loader
-  set_mtp({-44, -48}, DRIVE_SPEED, fwd, true);
-  set_piston(piston_loader, true);
+  if(matchState == AUTO) {
+    set_piston(piston_loader, true);
+  }
+  set_rollers(INTAKE);
   wait();
-  
-  // set_turn({-25, -47}, rev, TURN_SPEED);
-  // wait(CHAIN);
-
-  // //set_drive(-16, DRIVE_SPEED, false, false);
-  // set_boom({-26, -47, 90}, 125, rev);
-  // wait();
-  // set_rollers(SCORE);
-  // wait(2000);
-
-  //turn toward match loader
-  set_turn(270);
-  wait(CHAIN);
-
-  // set_boom({-60.5, -47, 270}, 125);
-
-  //drive into loader
-  set_drive(13.0, 80);
+  set_drive(10, 100);
+  wait();
+  set_boom({-58, -42, 270}, 65);
   wait(QUICK);
-
-  chassis.drive_set(40,40);
-  wait(320); //time in match loader
-  chassis.drive_set(0,0);
-
-  // set_drive(1.0, 127);
-  // wait(QUICK);
-  // set_mtp({-26, -47}, 127, rev);
-
   //go to goal
   //reset turn
-  set_turn(270,90);
-  wait();
-
   //drive to goal
-  set_drive(-24.0, 100);
+  set_drive(-14.0, 80);
+  if(matchState == AUTO) {
+    set_piston(piston_loader, false);
+  }
+  set_rollers(OUTTAKE);
+  wait(300);
+  set_rollers(INTAKE);
   wait(QUICK);
-  set_turn(270,90);
-  chassis.drive_set(-30, -30);
-  wait(QUICK);
-  wait(200);
+  set_turn(275,90);
+  wait();
+  chassis.drive_set(-60, -60);
+  wait(800);
   //score
-  set_turn(270,90);
   if (matchState == AUTO) {
     set_rollers(SCORE);
   }
-  wait(250);
+  wait(600);
   set_rollers(OUTTAKE);
   wait(200);
   if (matchState == AUTO) {
     set_rollers(SCORE);
   }
   wait(CHAIN);
-  wait(900);
-  set_piston(piston_loader, false);
-  chassis.drive_set(0,0);
-
-
+  wait(600);
   //========WING=========
-
-  //drive out of goal
-  set_drive(7.0, 127,true);
-  wait(CHAIN);
-
-  //go to wing position
-  set_turn(225,90,shortest,true);
-  wait(CHAIN);
-  set_piston(piston_wing, false);
-  set_drive(-8.5);
-  wait(CHAIN);
-  set_turn(270,90,shortest,true);
-  wait(CHAIN);
-
-  //push balls in goal
-  set_piston(piston_wing2, false);
-  set_drive(-20,127,false);
+  chassis.drive_set(0, 0);
+  set_turn(0, 127);
   wait();
+  if(matchState == AUTO) {
+    while(b_dist.get_distance() < 720){
+      chassis.drive_set(40, 40);
+      wait(10);
+    }
+  }
+  //wing
+  wait(CHAIN);
+  set_turn(300, 127);
+  wait(CHAIN);
+  set_drive(-15.5);
+  wait(500);
+  if(matchState == AUTO) {
+    set_piston(piston_wing, false);
+  }
+  wait();
+  set_turn(270, 127);
+  wait();
+  chassis.drive_set(-100, -100);
+  wait(400);
+  chassis.drive_set(-10, 100);
+  wait(1000);
+  chassis.drive_set(0, 0);
+
 
   //stuff
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
@@ -909,70 +598,56 @@ void right7() {
 }
 
 void leftRushCode() {
-  set_position(-47, 16, 90);
+  set_position(-47, 16,  76.5);
 
-  set_drive(4.0, 125);
-  wait(CHAIN);
-
-  set_mtp({-13, 24.5}, 75, fwd, true);
   set_rollers(INTAKE);
-  wait(250);
-  // use to fix chicken issue when go up wo input, doesnt work LMAO
-  if (matchState == AUTO) {
-    set_piston(piston_loader, true);
-  }
-  wait(300, false);
-  if (matchState == AUTO) {
-    set_piston(piston_loader, false);
-  }
-    wait();
-
-  set_mtp({-7, 43}, DRIVE_SPEED);
-  wait(125);
-  wait();
-
-  set_drive(-15.0, DRIVE_SPEED);
-  wait(QUICK);
-  //set_piston(piston_loader, false);
-
-  set_mtp({-44, 47.25}, DRIVE_SPEED, fwd, true);
-  if (matchState == AUTO) {
-    set_piston(piston_loader, true);
-  }  
+  set_drive(33.5, 75);
   wait(CHAIN);
-  
-  set_turn({-25, 48}, rev, TURN_SPEED);
+  wait(300);
+  //3 balls
+  if(matchState == AUTO) {
+    set_piston(piston_wing2, true);
+  }
+  chassis.pid_swing_behavior_set(ez::longest);
+  chassis.pid_swing_set(RIGHT_SWING, 270, 127, 23);
+  //swing to goal
   wait(CHAIN);
-  set_boom({-25, 48, 90}, 80, rev);
-  wait();
-  // set_rollers(OUTTAKE);
-  // //wait(100);
+  chassis.drive_set(-70, -70);
   set_rollers(OUTTAKE);
   wait(200);
-  if (matchState == AUTO) {
+  if(matchState == AUTO) {
     set_rollers(SCORE);
   }
-  wait(900);
-
-  //========WING=========
-
-  //drive out of goal
-  set_drive(7.0, 127,true);
-  wait(CHAIN);
-
-  //go to wing position
-  set_turn(-45,90,shortest,true);
-  wait(CHAIN);
-  set_piston(piston_wing, false);
-  set_drive(-8.5);
-  wait(CHAIN);
-  set_turn(270,90,shortest,true);
-  wait(CHAIN);
-
-  //push balls in goal
-  set_piston(piston_wing2, false);
-  set_drive(-20,127,false);
+  wait(700);
+  if(matchState == AUTO) {
+    set_rollers(OUTTAKE);
+    wait(100);
+    set_rollers(SCORE);
+    wait(500);
+  }
+  chassis.drive_set(0, 0);
+  set_turn(180, 127);
   wait();
+  set_drive(5, 100);
+  //wing
+  wait(CHAIN);
+  set_turn(240, 127);
+  wait(CHAIN);
+  set_drive(-15.5);
+  wait(500);
+  if(matchState == AUTO) {
+    set_piston(piston_wing2, false);
+  }
+  wait();
+  set_turn(270, 127);
+  wait();
+  chassis.drive_set(-100, -100);
+  wait(400);
+  chassis.drive_set(100, -10);
+  wait(1000);
+  chassis.drive_set(0, 0);
+
+
 
   //stuff
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
@@ -985,38 +660,45 @@ void rightRushCode() {
   set_position(-47, -16,  103.5);
 
   set_rollers(INTAKE);
-  set_drive(16, 127);
+  set_drive(33.5, 75);
   wait(CHAIN);
-  set_drive(17.5, 80);
-  wait();
+  wait(300);
+  //3 balls
   if(matchState == AUTO) {
     set_piston(piston_wing, true);
   }
   chassis.pid_swing_behavior_set(ez::longest);
   chassis.pid_swing_set(LEFT_SWING, 270, 127, 23);
-  wait();
-  chassis.drive_set(-40, -40);
+  //swing to goal
+  wait(CHAIN);
+  chassis.drive_set(-70, -70);
   set_rollers(OUTTAKE);
   wait(200);
   if(matchState == AUTO) {
     set_rollers(SCORE);
   }
-  wait(2000);
+  wait(700);
+  if(matchState == AUTO) {
+    set_rollers(OUTTAKE);
+    wait(100);
+    set_rollers(SCORE);
+    wait(500);
+  }
   chassis.drive_set(0, 0);
-  set_turn(0, 127);
-  wait();
   set_turn(0, 127);
   wait();
   if(matchState == AUTO) {
     while(b_dist.get_distance() < 720){
       chassis.drive_set(40, 40);
+      wait(10);
     }
   }
+  //wing
   wait(CHAIN);
   set_turn(300, 127);
   wait(CHAIN);
-  set_drive(-14.5);
-  wait(400);
+  set_drive(-15.5);
+  wait(500);
   if(matchState == AUTO) {
     set_piston(piston_wing, false);
   }
@@ -1026,7 +708,7 @@ void rightRushCode() {
   chassis.drive_set(-100, -100);
   wait(400);
   chassis.drive_set(-10, 100);
-  wait(500);
+  wait(1000);
   chassis.drive_set(0, 0);
 
 
@@ -1037,7 +719,82 @@ void rightRushCode() {
   set_piston(piston_scorer, false);
   set_piston(piston_loader, false);
 }
-void skills(){
 
+void skills(){}
+
+void five_inch() {
+  set_position(-47, 0, 90);
+  set_drive(5.0, 125);
+  wait(CHAIN);
 }
  
+void doNothing() {}
+
+void testing() {
+  set_position(0,0,0);
+  set_mtp({-12, 36}, DRIVE_SPEED);
+  wait();
+  set_mtp({24, 24}, DRIVE_SPEED);
+  wait();
+  set_boom({0,0, 0}, DRIVE_SPEED);
+  wait();
+}
+
+void measure_offsets() {
+  // Number of times to test
+  int iterations = 10;
+
+  // Our final offsets
+  double l_offset = 0.0, r_offset = 0.0, b_offset = 0.0, f_offset = 0.0;
+
+  // Reset all trackers if they exist
+  if (chassis.odom_tracker_left != nullptr) chassis.odom_tracker_left->reset();
+  if (chassis.odom_tracker_right != nullptr) chassis.odom_tracker_right->reset();
+  if (chassis.odom_tracker_back != nullptr) chassis.odom_tracker_back->reset();
+  if (chassis.odom_tracker_front != nullptr) chassis.odom_tracker_front->reset();
+  
+  for (int i = 0; i < iterations; i++) {
+    // Reset pid targets and get ready for running an auton
+    chassis.pid_targets_reset();
+    chassis.drive_imu_reset();
+    chassis.drive_sensor_reset();
+    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+    chassis.odom_xyt_set(0_in, 0_in, 0_deg);
+    double imu_start = chassis.odom_theta_get();
+    double target = i % 2 == 0 ? 90 : 270;  // Switch the turn target every run from 270 to 90
+
+    // Turn to target at half power
+    chassis.pid_turn_set(target, 63, ez::raw);
+    chassis.pid_wait();
+    pros::delay(250);
+
+    // Calculate delta in angle
+    double t_delta = util::to_rad(fabs(util::wrap_angle(chassis.odom_theta_get() - imu_start)));
+
+    // Calculate delta in sensor values that exist
+    double l_delta = chassis.odom_tracker_left != nullptr ? chassis.odom_tracker_left->get() : 0.0;
+    double r_delta = chassis.odom_tracker_right != nullptr ? chassis.odom_tracker_right->get() : 0.0;
+    double b_delta = chassis.odom_tracker_back != nullptr ? chassis.odom_tracker_back->get() : 0.0;
+    double f_delta = chassis.odom_tracker_front != nullptr ? chassis.odom_tracker_front->get() : 0.0;
+
+    // Calculate the radius that the robot traveled
+    l_offset += l_delta / t_delta;
+    r_offset += r_delta / t_delta;
+    b_offset += b_delta / t_delta;
+    f_offset += f_delta / t_delta;
+  }
+
+  // Average all offsets
+  l_offset /= iterations;
+  r_offset /= iterations;
+  b_offset /= iterations;
+  f_offset /= iterations;
+
+  // Set new offsets to trackers that exist
+  if (chassis.odom_tracker_left != nullptr) chassis.odom_tracker_left->distance_to_center_set(l_offset);
+  if (chassis.odom_tracker_right != nullptr) chassis.odom_tracker_right->distance_to_center_set(r_offset);
+  if (chassis.odom_tracker_back != nullptr) chassis.odom_tracker_back->distance_to_center_set(b_offset);
+  if (chassis.odom_tracker_front != nullptr) chassis.odom_tracker_front->distance_to_center_set(f_offset);
+
+  print("vert: " + std::to_string(f_offset) + " , hori: " + std::to_string(r_offset));
+}
