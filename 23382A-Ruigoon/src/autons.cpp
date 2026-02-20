@@ -93,12 +93,11 @@ void skills() {
       pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
     }
   }
-  */
+    */
 
    //2nd part to score 7 on middle
   
   //mtp so that it becomes accurate
-
   set_mtp({-23, 0}, DRIVE_SPEED, ez::rev);
   wait();
   set_rollers(OUTTAKE);
@@ -107,13 +106,13 @@ void skills() {
   set_turn(10);
   wait(CHAIN);
   set_rollers(INTAKE);
-  set_drive(26, DRIVE_SPEED);
+  set_drive(26, 70);
   wait(CHAIN);
-  set_drive(-2, 50);
+  set_drive(-0.5, 50);
   wait();
   set_turn(315);
   wait();
-  set_drive(-17, 60);
+  set_drive(-19, 60);
   if(matchState == AUTO){
     set_piston(piston_loader, true);
   }
@@ -146,7 +145,7 @@ void skills() {
   wait(200);
   set_drive(-1, 60);
   wait(CHAIN);
-  set_drive(38.5, DRIVE_SPEED);
+  set_drive(40.5, DRIVE_SPEED);
   wait(CHAIN);
   set_rollers(INTAKE);
   set_turn(270);
@@ -181,7 +180,6 @@ void skills() {
   float t = imu.get_heading();
   if(matchState == AUTO){
     // Conversion from mm to inches: dist / 25.4
-    set_position(x, y, t);
     int targetx = 47;
     int targety = 47;
     //trig to solve for angle
@@ -195,7 +193,7 @@ void skills() {
       pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
     wait(200); 
     //turn towards target
-    set_turn(thetaturn-90, 70);
+    set_turn(thetaturn+180, 70);
     wait();
     //pythagorean theorem to get distance
     float distBack = -sqrt(dx * dx + dy * dy);
@@ -203,7 +201,7 @@ void skills() {
     set_drive(distBack+3.5, DRIVE_SPEED);
     wait();
   }
-  set_turn(175, 90);
+  set_turn(85, 90);
   wait();
   chassis.drive_set(-80, -80);
   wait(500);
@@ -217,7 +215,7 @@ void skills() {
   if(matchState == AUTO){
     set_rollers(SCORE);
   }
-  set_turn(180);
+  set_turn(90);
   wait(1000);
   wait(CHAIN);
   //get's more balls from the loader
@@ -230,7 +228,7 @@ void skills() {
   //got balls now scoring the next 6 on the top left scoring position
   set_drive(-5, DRIVE_SPEED, true);
   wait(CHAIN);
-  set_turn(180);
+  set_turn(90);
   set_drive(-27, 90);
   wait();
   set_rollers(OUTTAKE);
@@ -242,7 +240,7 @@ void skills() {
   //finished scoring 12 now going to the other side of the field to get more balls
   set_drive(7.5, DRIVE_SPEED);
   wait(CHAIN);
-  set_turn(270);
+  set_turn(180);
   wait(CHAIN);
 
   set_drive(85, 127);
@@ -276,7 +274,7 @@ void skills() {
 
   chassis.pid_drive_set(remaining_in, 55, false, false);
   chassis.pid_wait();
-  set_turn(179, TURN_SPEED);
+  set_turn(89, TURN_SPEED);
   wait(CHAIN);
   set_rollers(INTAKE);
   set_drive(15, DRIVE_SPEED);
@@ -287,11 +285,11 @@ void skills() {
   //get's balls from third loader
   set_drive(-5, 127, true);
   wait(CHAIN);
-  set_turn(140);
+  set_turn(50);
   wait(CHAIN);
   set_drive(-30, 127);
   wait(CHAIN);
-  set_turn(180, TURN_SPEED);
+  set_turn(90, TURN_SPEED);
   set_rollers(STOP);
   wait(CHAIN);
   set_drive(-50, 127);
@@ -308,7 +306,6 @@ void skills() {
   //fix this third quadrant.
   if(matchState == AUTO){
     // Set current position in the 3rd quadrant
-    set_position(x3, y3, t3);
     
     // Target points are now negative
     int targetx = -47;
@@ -328,7 +325,7 @@ void skills() {
     wait(200);
 
     // Turn towards target angle
-    set_turn(thetaturn-90, 60);
+    set_turn(thetaturn+180, 60);
     wait();
 
     // Pythagorean theorem to get distance
@@ -338,7 +335,7 @@ void skills() {
     set_drive(distBack-3.5, DRIVE_SPEED);
     wait();
   }
-    set_turn(0, 90);
+    set_turn(270, 90);
     wait();
     chassis.drive_set(-80, -80);
     wait(750);
@@ -377,22 +374,24 @@ void skills() {
     }
     wait(2000);
     //finished scoring 12 now going to the other side of the field to get more balls
-    set_drive(5, DRIVE_SPEED);
-    wait(CHAIN);
-    set_turn(90);
-    wait(CHAIN);
-    set_drive(44.5, DRIVE_SPEED);
-    wait();
-    set_turn(180);
-    wait(CHAIN);
-    if(matchState == AUTO){
+   if(matchState == AUTO){
       set_piston(piston_loader, false);
     }
-    set_drive(-15, DRIVE_SPEED);
+    set_drive(10, DRIVE_SPEED);
     wait(CHAIN);
-    chassis.drive_set(-90, -90);
-    wait(2000);
-    chassis.drive_set(0, 0);
+    set_turn(315);
+    wait(CHAIN);
+    set_drive(21, DRIVE_SPEED);
+    wait();
+    set_turn(340);
+    wait(CHAIN);
+    set_drive(24.5, DRIVE_SPEED);
+    wait();
+    if(matchState == AUTO){
+      set_piston(piston_loader, true);
+    }
+    set_drive(15, DRIVE_SPEED);
+    wait(CHAIN);
   }
 
 
