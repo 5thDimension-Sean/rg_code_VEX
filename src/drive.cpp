@@ -455,7 +455,7 @@ static int clampi(int v, int lo, int hi) {
 
 void drive_until_distance(
   int target_mm,
-  DriveDir direction,
+  drive_directions direction,
   DistSensor sensorChoice,
   int speed,
   bool slowDown ,         // <-- NEW: turn slowdown on/off
@@ -467,7 +467,7 @@ void drive_until_distance(
   pros::Distance& sensor =
     (sensorChoice == SENSOR_FRONT) ? front_distance : rear_distance;
 
-  int dir = (direction == DRIVE_FWD) ? 1 : -1;
+  int dir = (direction == 0) ? 1 : -1;
 
   // Sensor validity limits (tune if needed)
   const int minValid = 30;
@@ -494,7 +494,7 @@ void drive_until_distance(
     // How far from target in the direction we care about
     // For FWD, we want d to go DOWN to target
     // For REV, we want d to go UP to target
-    int error_mm = (direction == DRIVE_FWD) ? (d - target_mm) : (target_mm - d);
+    int error_mm = (direction == 0) ? (d - target_mm) : (target_mm - d);
     // error_mm > 0 means "not there yet"
     // error_mm <= 0 means "past/at target"
 
@@ -516,7 +516,7 @@ void drive_until_distance(
     }
 
     // Check goal condition + stability (3 consecutive good frames)
-    bool met = (direction == DRIVE_FWD) ? (d <= target_mm) : (d >= target_mm);
+    bool met = (direction == 0) ? (d <= target_mm) : (d >= target_mm);
     if (met) stable++;
     else stable = 0;
 
@@ -572,7 +572,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
     pros::delay(2);
   }
 
-  set_piston(piston_loader,false);
+  set_piston(loader_p,false);
 
   chassis.drive_set(0, 0);
 

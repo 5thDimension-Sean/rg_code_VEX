@@ -45,17 +45,17 @@ void set_rollers(RollerStates state) {
     switch (state) {
         case INTAKE:
             set_rollers(600, 600, -213);
-            set_piston(piston_scorer, false);
+            set_piston(scorer_p, false);
             break;
         case OUTTAKE:
             set_rollers(-354, -283);
             break;
         case SCORE:
             set_rollers(600);
-            set_piston(piston_scorer, false);
+            set_piston(scorer_p, false);
             break;
         case SCORE_MID:
-            set_piston(piston_scorer, true);
+            set_piston(scorer_p, true);
             set_rollers(425, -450);
             break;
         case STOP:
@@ -65,7 +65,7 @@ void set_rollers(RollerStates state) {
             set_rollers(20,-600,-600);
             break;
         case SCORE_MID_SLOW:
-            set_piston(piston_scorer, true);
+            set_piston(scorer_p, true);
             set_rollers(200, -225);
             break;
     }

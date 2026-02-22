@@ -2,7 +2,7 @@
 
 #include "EZ-Template/api.hpp"  // IWYU pragma: keep
 #include "api.h"    // IWYU pragma: keep
-#include "controls.hpp"
+#include "EZ-Template/piston.hpp" // for ez::Piston
 
 // declaring global variables
 enum MatchStates {DISABLED = 0, AUTO = 1, DRIVER = 2};

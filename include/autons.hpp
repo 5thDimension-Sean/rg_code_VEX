@@ -7,3 +7,5 @@ void Redright();
 void sawp();
 void loader();
 void doNothing();
+void skills2();
+void mcltest();

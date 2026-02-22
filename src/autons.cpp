@@ -9,6 +9,8 @@
 #include "drive.hpp"
 #include "odom_reset.hpp"
 
+#include "particle_filter_mcl.hpp"
+
 // External reference to autonomous stopwatch from main.cpp
 extern uint32_t auto_start_time;
 
@@ -172,13 +174,13 @@ void swing_example() {
 
 
 void Redright() { //Redright1qiqiuzhanling
-  set_piston(piston_wing,true);      // wings up
-  set_piston(piston_wing2,true);
+  set_piston(wing_p,true);      // wings up
+  set_piston(wing2_p,true);
   set_rollers(INTAKE);     // intake
   chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 70, 40, true);     // 第一个弧线吃球
   chassis.pid_wait_quick_chain();     // 快速响应
   pros::delay(200);     // 等待200毫秒
-  set_piston(piston_loader,true);     // match loader down
+  set_piston(loader_p,true);     // match loader down
   chassis.pid_drive_set(0.5_in, 127, true);  // 吸前三个球
   chassis.pid_wait_quick_chain();     
   chassis.pid_turn_set(140_deg, TURN_SPEED, true);     // 转到140度
@@ -210,7 +212,7 @@ void Redright() { //Redright1qiqiuzhanling
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(180_deg, TURN_SPEED, true);     // 底盘跑到180度
   chassis.pid_wait_quick_chain();
-  set_piston(piston_wing, false);
+  set_piston(wing_p, false);
   chassis.pid_drive_set(-20_in, 60, true);     // 后退钩
   chassis.pid_wait_quick_chain();
 }
@@ -327,9 +329,9 @@ void sawp() {
   set_rollers(INTAKE);
   
   if(matchState==AUTO) {
-    set_piston(piston_loader,false);
-    set_piston(piston_scorer,false);
-    set_piston(piston_park,false);
+    set_piston(loader_p,false);
+    set_piston(scorer_p,false);
+    set_piston(park_p,false);
   }
 
   chassis.pid_drive_set(16,127,false); //take alliance ball
@@ -363,7 +365,7 @@ void sawp() {
 
   //turn towards match loader
   chassis.pid_turn_set(270,TURN_SPEED);
-  set_piston(piston_loader,true);
+  set_piston(loader_p,true);
   chassis.pid_wait();
 
   //drive into matchloader
@@ -375,7 +377,7 @@ void sawp() {
   }
 
   set_rollers(STOP);
-  set_piston(piston_loader,false);
+  set_piston(loader_p,false);
 
   chassis.drive_set(-127,-127);
   set_rollers(OUTTAKE);
@@ -426,10 +428,14 @@ void sawp() {
 
   //swing to right 3 stack =======
 
-  chassis.pid_turn_set(270,TURN_SPEED);
-  chassis.pid_wait();
+  chassis.pid_turn_constants_set(8.0, 0.05, 11.0, 15.0); 
+  set_turn(10, 127); //...and set the rollers to intake instead of scoring. 
+  wait(QUICK); // waits for the turn to end with regular exit conditions
+  set_rollers(INTAKE);
+  chassis.pid_turn_constants_set(3.0, 0.05, 20.0, 15.0);     // Turn in place constants
 
-  updateOdometryWithSensors(FRONT, LEFT);
+
+
   //reset coordinate — take 3 quick samples of front+left (interleaved) and average to reduce noise
   // int sumF = 0;
   // int sumL = 0;
@@ -462,7 +468,7 @@ void sawp() {
   //go to left 3 stack
   chassis.pid_odom_set({{-23,20},fwd,127},false);
   chassis.pid_wait();
-  set_piston(piston_loader,true);
+  set_piston(loader_p,true);
   
   //mid goal =======
   //turn to middle goal
@@ -507,14 +513,11 @@ void sawp() {
 
 
   //reset odom
-  updateOdometryWithSensors(FRONT,RIGHT);
-
-
-
+  mcl_one_shot_reset(chassis.odom_x_get(), chassis.odom_y_get());  
 
   
   //drive into matchloader
-  set_piston(piston_loader,true);
+  set_piston(loader_p,true);
   chassis.pid_odom_boomerang_set({{-52,47,270},fwd,127},false);
   chassis.pid_wait();
 
@@ -530,7 +533,7 @@ void sawp() {
   }
 
   set_rollers(STOP);
-  set_piston(piston_loader,false);
+  set_piston(loader_p,false);
 
   chassis.drive_set(-127,-127);
   set_rollers(OUTTAKE);
@@ -567,17 +570,107 @@ void sawp() {
 
  
 }
+void skills2() {
+  chassis.drive_angle_set(270); //set to 270 at start
+  chassis.odom_xy_set(-56,-2);
+  imu.set_heading(270);
+
+  mcl_start(-56, -2,&front_distance, &rear_distance, &left_distance, &right_distance);
+
+  set_rollers(INTAKE);
+  set_piston(wing_p, false);
+  set_piston(wing2_p, false);
+  set_piston(loader_p,false);
+  set_piston(scorer_p,false);
+  
+  //get park zone balls
+  set_drive(-30,-30);
+  wait(250);
+  set_drive(127,127);
+  wait(800);
+  set_drive(-80,-80);
+  wait(320);
+  set_drive(0,0);
+  chassis.pid_turn_set(270,127);
+  wait();
+  set_drive(127,127);
+  wait(800);
+  set_drive(-80,-80);
+  wait(320);
+  set_drive(0,0);
+  chassis.pid_turn_set(270,127);
+  wait();
+  set_drive(127,127);
+  wait(800);
+  set_drive(0,0);
+  chassis.pid_turn_set(270,127);
+  wait();
+  set_drive(-80,-80);
+  wait(320);
+  set_drive(0,0);
+  chassis.pid_turn_set(270,127);
+  wait();
+  set_drive(127,127);
+  wait(500);
+  
+  drive_until_distance(450,rev,SENSOR_FRONT,127,false);
+  chassis.pid_wait();
+  chassis.pid_turn_set(270,127);
+  wait();
+
+  mcl_commit();
+
+  // Debug — print BEFORE reset
+printf("BEFORE: odom=(%.1f, %.1f) heading=%.1f\n",
+       chassis.odom_x_get(), chassis.odom_y_get(), chassis.odom_theta_get());
+printf("FRONT raw=%d mm  RIGHT raw=%d mm\n",
+       front_distance.get(), right_distance.get());
+
+  reset_x_front(front_distance);
+  reset_y(left_distance,right_distance);
+
+  // Debug — print AFTER reset
+printf("AFTER:  odom=(%.1f, %.1f) heading=%.1f\n",
+       chassis.odom_x_get(), chassis.odom_y_get(), chassis.odom_theta_get());
+
+  chassis.pid_odom_boomerang_set({{-29,0,225},rev,127},false);
+  wait();
+  
+  chassis.pid_turn_set(225,TURN_SPEED);
+  chassis.pid_wait_quick_chain();
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_COAST);
+
+  chassis.pid_odom_boomerang_set({{-14,12,225},rev,127},false);
+  chassis.pid_wait();
+  chassis.pid_swing_set(RIGHT_SWING, 260, 127, 20);
+  chassis.pid_wait_quick();
+  chassis.pid_swing_set(RIGHT_SWING,280,127,25);
+  chassis.pid_wait_quick();
+  chassis.pid_swing_set(RIGHT_SWING,-45,127,0);
+  chassis.pid_wait_quick_chain();
+  
+
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+
+  mcl_commit();
+
+
+
+
+
+  mcl_stop();
+}
 
 void skills() {
   chassis.drive_angle_set(-90_deg); //set to -90 at start
-  //start pointing left on park zone
+  //start pointing infront on park zone
 
   //skills start:
   chassis.pid_drive_set(31_in, 80, true);
   chassis.pid_wait();
   chassis.pid_turn_set(-177_deg, 60);
   set_rollers(INTAKE);
-  set_piston(piston_loader, true);
+  set_piston(loader_p, true);
   chassis.pid_wait_quick_chain();
   chassis.drive_set(50, 50); //left loader
   pros::delay(750);
@@ -588,7 +681,7 @@ void skills() {
   chassis.pid_wait_quick_chain();
   chassis.pid_drive_set(-8_in, 70, true);
   chassis.pid_wait();
-  set_piston(piston_loader, false);
+  set_piston(loader_p, false);
   set_rollers(STOP);
   /////////////////////////////////////////////////wall reset
   // chassis.pid_turn_set(-90_deg, TURN_SPEED);
@@ -634,7 +727,7 @@ void skills() {
   chassis.pid_turn_set(0_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
   //////////////////////////////////////other side matchloader
-  set_piston(piston_loader, true);
+  set_piston(loader_p, true);
   set_rollers(INTAKE);
   chassis.pid_turn_set(0_deg, TURN_SPEED);
   chassis.pid_drive_set(24_in, 50, true);
@@ -661,7 +754,7 @@ void skills() {
   pros::delay(2300);
   chassis.drive_set(0, 0); 
   set_rollers(STOP);
-  set_piston(piston_loader, false);
+  set_piston(loader_p, false);
   chassis.pid_wait_quick_chain();
 
 
@@ -690,7 +783,7 @@ void skills() {
   ///////////////////////////////////////////third loader
   chassis.pid_turn_set(0_deg, TURN_SPEED);
   set_rollers(INTAKE);
-  set_piston(piston_loader, true);
+  set_piston(loader_p, true);
   chassis.pid_wait();
   chassis.pid_drive_set(16_in, 60, true);
   chassis.pid_wait_quick_chain();
@@ -701,7 +794,7 @@ void skills() {
   ///////////////////////////////////wall reset
   chassis.pid_drive_set(-6_in, 70, true);
   chassis.pid_wait_quick_chain();
-  set_piston(piston_loader, false);
+  set_piston(loader_p, false);
   // chassis.pid_turn_set(90_deg, TURN_SPEED);
   // chassis.pid_wait();
 
@@ -739,7 +832,7 @@ void skills() {
   chassis.pid_wait();
 
   ////////////////////////////////////////score third match loader's balls
-  set_piston(piston_loader, true);
+  set_piston(loader_p, true);
 
   chassis.drive_set(-50, -50); 
   pros::delay(1000);
@@ -752,7 +845,7 @@ void skills() {
   chassis.drive_set(0, 0);
   set_rollers(INTAKE);
   //////////////////////////////////////last match loader
-  set_piston(piston_loader, true);
+  set_piston(loader_p, true);
   chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_drive_set(24_in, 60, true);
   chassis.pid_wait_quick_chain();
@@ -777,7 +870,7 @@ void skills() {
   pros::delay(2000);
   chassis.drive_set(0, 0); 
   set_rollers(STOP);
-  set_piston(piston_loader, false);
+  set_piston(loader_p, false);
 
   ///////////////////////////go park
   chassis.pid_drive_set(17_in, 127, true);
@@ -789,14 +882,47 @@ void skills() {
   pros::delay(900);
   chassis.drive_set(0,0);
   chassis.pid_turn_set(-91_deg, TURN_SPEED);
-  set_piston(piston_loader, true);
+  set_piston(loader_p, true);
   chassis.pid_wait_quick_chain();
-  drive_until_distance(1620, DRIVE_FWD, SENSOR_FRONT,100,false);
-  set_piston(piston_loader, false);
+  drive_until_distance(1620, fwd, SENSOR_FRONT,100,false);
+  set_piston(loader_p, false);
+}
+
+void mcltest() {
+  chassis.drive_angle_set(270); //set to 270 at start
+  chassis.odom_xy_set(-24, 24);
+  imu.set_heading(270);
+
+  mcl_start(-24, 24,&front_distance, &rear_distance, &left_distance, &right_distance);
+
+
+  chassis.pid_odom_boomerang_set({24,24,270,rev,127},false);
+  wait();
+  mcl_commit();
+  mcl_print_status();
+  chassis.pid_turn_set(0,127);
+  wait();
+  chassis.pid_odom_boomerang_set({24,-24,0,rev,127},false);
+  wait();
+  mcl_commit();
+  mcl_print_status();
+  chassis.pid_turn_set(90,127);
+  wait();
+  chassis.pid_odom_boomerang_set({-24,-24,90,rev,127},false);
+  wait();
+  mcl_commit();
+  mcl_print_status();
+  chassis.pid_turn_set(180,127);
+  wait();
+  chassis.pid_odom_boomerang_set({-24,24,180,rev,127},false);
+  wait();
+  mcl_commit();
+  mcl_print_status();
+
 }
 
 void loader() { //loader color sensor test
-  set_piston(piston_loader,true);
+  set_piston(loader_p,true);
   set_rollers(INTAKE);
   
   //default to red alliance
@@ -806,7 +932,7 @@ void loader() { //loader color sensor test
     loaderdrive(50, 1500, BallMode::RED_ONLY);
   }
   set_rollers(STOP);
-  set_piston(piston_loader,false);
+  set_piston(loader_p,false);
 
 
   chassis.drive_set(-127,-127);

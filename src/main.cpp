@@ -44,8 +44,10 @@ void initialize() {
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", blue},
       {skills, "Skills", red},
+      {skills2, "Skills 2", red},
       {sawp, "SAWP", green},
       {loader, "Loader test", pink},
+      {mcltest, "MCL test", purple},
       // {SAWP, "13 SAWP", black},
       // {sixThreeLeft, "6 + 3 Left", black},
       // {sixThreeRight, "6 + 3 Right", black},  
@@ -54,7 +56,7 @@ void initialize() {
       // {right7, "Right 7", black},
       // {measure_offsets, "measure offsets", black},
   }
-    );
+  );
 
   // Initialize chassis and auton selector
   chassis.opcontrol_curve_sd_initialize();
@@ -62,7 +64,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = sawp; //default code
+  auton_sel.selector_callback = skills2; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -274,19 +276,19 @@ void opcontrol() {
     }
 
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-      set_piston(piston_park,!piston_park.get());
+      set_piston(park_p,!park_p.get());
     }
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
-      set_piston(piston_loader,!piston_loader.get());
+      set_piston(loader_p,!loader_p.get());
     }
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-      set_piston(piston_wing,!piston_wing.get());
+      set_piston(wing_p,!wing_p.get());
     }
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
-      set_piston(piston_wing2,!piston_wing2.get());
+      set_piston(wing2_p,!wing2_p.get());
     }
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      set_piston(piston_scorer,!piston_scorer.get());
+      set_piston(scorer_p,!scorer_p.get());
     }
     
     

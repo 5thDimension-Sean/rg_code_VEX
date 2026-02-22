@@ -45,11 +45,11 @@ inline pros::Distance right_distance    (17);
 
 //three wire port constructors
 
-inline ez::Piston piston_scorer('C');
-inline ez::Piston piston_loader('A');
-inline ez::Piston piston_wing('D');
-inline ez::Piston piston_wing2('E');
-inline ez::Piston piston_park('B');
+inline ez::Piston scorer_p('C');
+inline ez::Piston loader_p('A');
+inline ez::Piston wing_p('D');
+inline ez::Piston wing2_p('E');
+inline ez::Piston park_p('B');
 
 // inline pros::Motor intake(1);
 // inline pros::adi::DigitalIn limit_switch('A');

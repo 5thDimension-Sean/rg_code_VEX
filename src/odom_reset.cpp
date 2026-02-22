@@ -5,10 +5,10 @@
 #include <cstdlib>
 #include <type_traits>
 #include "EZ-Template/util.hpp"
-#include "odom_reset.hpp"
 #include "main.h"  // IWYU pragma: keep
 #include "okapi/api/units/QAngle.hpp"
 #include "subsystems.hpp"
+#include "odom_reset.hpp"
 
 // ============================================================================
 //                               CONFIGURATION
@@ -21,7 +21,7 @@ const double FIELD_BOUND_Y = 70.0;
 // -- SENSOR OFFSETS (Distance from Robot Center to Sensor Face) --
 // 1. FRONT SENSOR (Mounted on Front-Left corner, facing forward)
 const double FRONT_OFFSET_X = -3.75; // Left of center
-const double FRONT_OFFSET_Y = 7.75;  // Forward of center
+const double FRONT_OFFSET_Y = 7.25;  // Forward of center
 const double FRONT_ANGLE    = 0.0;  // Facing Forward
 
 // 2. RIGHT SENSOR (Mounted on Back-Right corner, facing right)

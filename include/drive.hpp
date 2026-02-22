@@ -41,11 +41,6 @@ enum Wait {
     CHAIN = 2
 };
 
-enum DriveDir {
-  DRIVE_FWD,
-  DRIVE_REV
-};
-
 enum DistSensor {
   SENSOR_FRONT,
   SENSOR_BACK
@@ -94,14 +89,14 @@ void get_path_injected();
 // Distance sensor drive function
 void drive_until_distance(
     int target_mm,
-    DriveDir direction,
+    drive_directions direction,
     DistSensor sensorChoice,
     int speed = 110,
     bool slowDown = false,          // <-- NEW: turn slowdown on/off
-    int slowWindow_mm = 100,       // start slowing when within this many mm of target
+    int slowWindow_mm = 250,       // start slowing when within this many mm of target
     int minSpeed = 40,             // lowest drive speed near target
-    int gentlePushSpeed = 15,
-    int gentlePushMs = 150
+    int gentlePushSpeed = 0,
+    int gentlePushMs = 0
 );
 
 void loaderdrive(int loadSpeed, int loadtime, BallMode mode);
