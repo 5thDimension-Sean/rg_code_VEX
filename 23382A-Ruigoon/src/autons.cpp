@@ -883,7 +883,7 @@ void skills() {
 
 
 void evanright() {
-    chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   
   int loadSpeed = 50;
   int unjamTime = 125;
@@ -921,7 +921,7 @@ void evanright() {
   if (remaining_in < 0) remaining_in = 0;
   if (remaining_in > 12) remaining_in = 12;
 
-  set_drive(remaining_in, 55, true, true);  // correction=true => your pid_odom_set
+  set_drive(remaining_in, 55, true, false);  // correction=true => your pid_odom_set
   wait();
 
 
