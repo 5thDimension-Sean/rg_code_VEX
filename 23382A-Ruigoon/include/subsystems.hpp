@@ -104,6 +104,7 @@ inline pros::Motor motor_intake3  (PORT_INTAKE3, pros::v5::MotorGears::blue);
 inline pros::Imu      imu               (PORT_IMU);
 inline pros::Optical  optical           (PORT_OPTICAL);
 inline pros::Optical  optical_2         (PORT_OPTICAL_2);
+inline pros::Optical  loadercolor       (5);
 inline pros::Distance front_distance    (PORT_F_DISTANCE);
 inline pros::Distance rear_distance     (PORT_B_DISTANCE);
 inline pros::Distance left_distance     (PORT_L_DISTANCE);

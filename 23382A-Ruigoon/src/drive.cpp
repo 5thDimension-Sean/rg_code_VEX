@@ -516,3 +516,138 @@ void loaderdrive(int loadSpeed, int loadtime) {
   wait(loadtime);
   chassis.drive_set(0, 0);
 }
+
+
+// ---------- Your loaderdrive with filtering ----------
+void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
+  // --- Drive into match loader (sensor gate + encoder finish) ---
+  const int loader_target_mm = 160;   // distance when "in" the loader
+
+   // turn optical light ON
+  loadercolor.set_led_pwm(100);
+
+  // Phase 1: push in using loadSpeed until we're near the loader
+  chassis.drive_set(loadSpeed, loadSpeed);
+  uint32_t t0 = pros::millis();
+  while (front_distance.get_distance() > loader_target_mm && (pros::millis() - t0) < 1500) {
+    pros::delay(20);
+  }
+
+  // Phase 3: stay seated + hue check
+  chassis.drive_set(20, 20);
+
+  uint32_t tStart = pros::millis();
+  while ((int)(pros::millis() - tStart) < loadtime_ms) {
+    double hue = loadercolor.get_hue();
+    int prox = loadercolor.get_proximity();
+
+	bool isBlue = (hue > 180 && hue < 270);
+	bool isRed  = (hue < 30 || hue > 330);
+
+	if (mode == BallMode::BLUE_ONLY && isRed) break;
+	if (mode == BallMode::RED_ONLY  && isBlue) break;
+    
+    pros::delay(2);
+  }
+
+  set_piston(piston_loader,false);
+
+  chassis.drive_set(0, 0);
+
+  // turn optical light OFF
+  loadercolor.set_led_pwm(0);
+}
+
+
+
+
+void reset_x_front(pros::Distance& front_sensor) {
+    double heading = chassis.odom_theta_get();
+    double h_rad   = heading * M_PI / 180.0;
+
+    double dist_in = front_sensor.get() * MM_TO_IN;
+    if (dist_in < 1.0 || dist_in > 60.0) return;  // bad reading
+
+    // Sensor face position in field frame (relative to robot center)
+    double sensor_fx = -3.75 * cos(h_rad) - 7.75 * sin(h_rad);
+
+    // Front sensor direction in field X
+    double dir_x = -sin(h_rad);
+
+    // Which wall is the sensor seeing?
+    double wall_x = (dir_x < 0) ? WALL_NEG_X : WALL_POS_X;
+
+    // robot_x + sensor_fx + dist_in * dir_x = wall_x
+    double robot_x = wall_x - sensor_fx - dist_in * dir_x;
+
+    if (robot_x > WALL_NEG_X + 5 && robot_x < WALL_POS_X - 5) {
+        chassis.odom_x_set(robot_x);
+        printf("X reset → %.1f\n", robot_x);
+    }
+}
+
+// One sensor
+void reset_y(pros::Distance& sensor) {
+    double heading = chassis.odom_theta_get();
+    double h_rad   = heading * M_PI / 180.0;
+
+    double dist_in = sensor.get() * MM_TO_IN;
+    if (dist_in < 1.0 || dist_in > 60.0) return;
+
+    // Figure out which sensor was passed by checking port
+    double lx, ly, dir_y;
+    if (&sensor == &right_distance) {
+        lx = 3.0;  ly = -4.75;  dir_y = sin(h_rad);
+    } else {
+        lx = -3.0; ly = -4.75;  dir_y = -sin(h_rad);
+    }
+
+    double sensor_fy = lx * sin(h_rad) + ly * cos(h_rad);
+    double wall_y    = (dir_y < 0) ? WALL_NEG_Y : WALL_POS_Y;
+    double robot_y   = wall_y - sensor_fy - dist_in * dir_y;
+
+    if (robot_y > WALL_NEG_Y + 5 && robot_y < WALL_POS_Y - 5) {
+        chassis.odom_y_set(robot_y);
+        printf("Y reset → %.1f\n", robot_y);
+    }
+}
+
+// Two sensors — averages both
+void reset_y(pros::Distance& left_sensor, pros::Distance& right_sensor) {
+    double heading = chassis.odom_theta_get();
+    double h_rad   = heading * M_PI / 180.0;
+
+    double r_in = right_sensor.get() * MM_TO_IN;
+    double l_in = left_sensor.get()  * MM_TO_IN;
+
+    bool r_ok = (r_in > 1.0 && r_in < 60.0);
+    bool l_ok = (l_in > 1.0 && l_in < 60.0);
+
+    if (!r_ok && !l_ok) return;
+
+    double total = 0;
+    int count = 0;
+
+    if (r_ok) {
+        double sfy   = 3.0 * sin(h_rad) + (-4.75) * cos(h_rad);
+        double dir_y = sin(h_rad);
+        double wall  = (dir_y < 0) ? WALL_NEG_Y : WALL_POS_Y;
+        total += wall - sfy - r_in * dir_y;
+        count++;
+    }
+
+    if (l_ok) {
+        double sfy   = (-3.0) * sin(h_rad) + (-4.75) * cos(h_rad);
+        double dir_y = -sin(h_rad);
+        double wall  = (dir_y < 0) ? WALL_NEG_Y : WALL_POS_Y;
+        total += wall - sfy - l_in * dir_y;
+        count++;
+    }
+
+    double robot_y = total / count;
+
+    if (robot_y > WALL_NEG_Y + 5 && robot_y < WALL_POS_Y - 5) {
+        chassis.odom_y_set(robot_y);
+        printf("Y reset → %.1f\n", robot_y);
+    }
+}

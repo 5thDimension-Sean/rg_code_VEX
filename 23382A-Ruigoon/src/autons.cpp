@@ -166,7 +166,8 @@ void sixThreeLeft() {
   if (matchState == AUTO) {
     set_piston(piston_loader, false);
   }
-    wait();
+  
+  wait();
 
   set_mtp({-9, 43}, DRIVE_SPEED);
   wait(125);
@@ -504,10 +505,11 @@ void right7() {
   wait(300);
   //3 balls
   if(matchState == AUTO) {
+    set_piston(piston_loader,true);
     set_piston(piston_wing, true);
   }
   chassis.pid_swing_behavior_set(ez::longest);
-  chassis.pid_swing_set(LEFT_SWING, 270, 127, 23);
+  chassis.pid_swing_set(LEFT_SWING, 275, 127, 23);
   //swing to goal
   wait(CHAIN);
   chassis.drive_set(-70, -70);
@@ -532,20 +534,31 @@ void right7() {
   wait();
   set_drive(10, 100);
   wait();
-  set_boom({-58, -42, 270}, 65);
+  set_boom({-58, -43, 270}, 65);
   wait(QUICK);
   //go to goal
-  //reset turn
-  //drive to goal
-  set_drive(-14.0, 80);
+  
+  //default to red alliance
+  // if(allianceColor==BLUE) {
+  //   loaderdrive(50, 1000, BallMode::BLUE_ONLY);
+  // } else {
+  //   loaderdrive(50, 1000, BallMode::RED_ONLY);
+  // }
+  // set_rollers(STOP);
   if(matchState == AUTO) {
     set_piston(piston_loader, false);
   }
+  //reset turn
+  //drive to goal
+  set_turn(270,90);
+  wait();
+  set_drive(-14.0, 80);
+
   set_rollers(OUTTAKE);
-  wait(300);
+  wait(200);
   set_rollers(INTAKE);
   wait(QUICK);
-  set_turn(275,90);
+  set_turn(270,90);
   wait();
   chassis.drive_set(-60, -60);
   wait(800);
@@ -563,30 +576,32 @@ void right7() {
   wait(600);
   //========WING=========
   chassis.drive_set(0, 0);
-  set_turn(0, 127);
-  wait();
-  if(matchState == AUTO) {
-    while(b_dist.get_distance() < 720){
-      chassis.drive_set(40, 40);
-      wait(10);
-    }
-  }
+
+  set_drive(7, 127);
+  wait(CHAIN);
+  set_turn(225,127);
+  wait(CHAIN);
+  set_drive(-9, 127);
+  wait(CHAIN);
   //wing
+  set_turn(285, 127);
   wait(CHAIN);
-  set_turn(300, 127);
-  wait(CHAIN);
-  set_drive(-15.5);
-  wait(500);
   if(matchState == AUTO) {
     set_piston(piston_wing, false);
   }
+  set_drive(-15.5,127);
+  wait(500);
+
   wait();
   set_turn(270, 127);
   wait();
-  chassis.drive_set(-100, -100);
-  wait(400);
-  chassis.drive_set(-10, 100);
-  wait(1000);
+  set_drive(-15.5,127);
+  wait(500);
+
+  // chassis.drive_set(-100, -100);
+  // wait(400);
+  // chassis.drive_set(-10, 100);
+  // wait(1000);
   chassis.drive_set(0, 0);
 
 

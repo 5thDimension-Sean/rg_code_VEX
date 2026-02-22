@@ -8,6 +8,16 @@
 #include "liblvgl/core/lv_obj_pos.h"
 #include "liblvgl/core/lv_obj_scroll.h"
 #include "liblvgl/core/lv_obj_style.h"
+#include <cstddef>
+#include <string>
+#include "autons.hpp"
+#include "controls.hpp"
+#include "drive.hpp"
+#include "liblvgl/core/lv_event.h"
+#include "liblvgl/core/lv_obj.h"
+#include "liblvgl/core/lv_obj_pos.h"
+#include "liblvgl/core/lv_obj_scroll.h"
+#include "liblvgl/core/lv_obj_style.h"
 #include "liblvgl/font/lv_font.h"
 #include "liblvgl/font/lv_symbol_def.h"
 #include "liblvgl/hal/lv_hal_disp.h"    // IWYU pragma: keep
@@ -171,7 +181,7 @@ void resetViewer(bool full) {
         auto preference = matchState;
         matchState = MatchStates::DISABLED;
         autonPath = {};
-        auton_sel.selector_callback();
+        if(auton_sel.selector_callback) auton_sel.selector_callback();  // ADD THE CHECK
         pathDisplay = injectPath(autonPath, 1);
         matchState = preference;
         lv_img_set_src(autonField, &(currentField == Fields::MATCH ? matchField : skillsField));
@@ -224,7 +234,7 @@ void colorSet(Alliances color, lv_obj_t* object) {
     lv_color32_t color_use = theme_accent;
     if(color == Alliances::RED) {
         color_use = red;
-    }	else if(color == Alliances::BLUE) {
+    }    else if(color == Alliances::BLUE) {
         color_use = blue;
     }
     lv_obj_set_style_bg_color(object, color_use, LV_PART_MAIN);
@@ -332,7 +342,7 @@ static void autonUpEvent(lv_event_t* e) {
 
 static void autonDownEvent(lv_event_t* e) {
     lv_obj_scroll_by_bounded(autonTable, 0, -lv_obj_get_height(autonTable), LV_ANIM_ON); 
-    lv_obj_scroll_by_bounded(console_container, 0, -lv_obj_get_height(console_container), LV_ANIM_ON);}
+    lv_obj_scroll_by_bounded(console_container, 0, -lv_obj_get_height(console_container), LV_ANIM_ON);} 
 
 static void angleCheckCloseEvent(lv_event_t* e) { aligning = false; }
 
@@ -360,12 +370,14 @@ static void pauseEvent(lv_event_t* e) {
 }
 
 static void colorEvent(lv_event_t* e) {
+    print("colorEvent fired!"); 
     allianceColor = (Alliances)(((int)allianceColor + 1) % 3);
     colorSet(allianceColor, allianceInd);
     if (allianceColor == RED) chassis.drive_angle_set(chassis.odom_theta_get() + 90);
     if (allianceColor == BLUE) chassis.drive_angle_set(chassis.odom_theta_get() + 180);
     if (allianceColor == NONE) chassis.drive_angle_set(chassis.odom_theta_get() - 270);
-    resetViewer(true);
+    // resetViewer(true);
+    pros::Task([]{resetViewer(true);});
     print(2, std::string("Alliance: ") + allianceColorNames[(int)allianceColor]);
 }
 
@@ -387,7 +399,6 @@ void refresh_console_label() {
     }
 
     lv_label_set_text(console_label, output.c_str());
-
     // Auto-scroll to bottom
     lv_obj_scroll_by_bounded(console_container, 0, -lv_obj_get_height(console_container), LV_ANIM_ON);
 }
@@ -516,7 +527,7 @@ void autoSelectorInit() {
     lv_obj_add_style(allianceInd, &pushback, LV_PART_MAIN);
     lv_obj_set_style_outline_width(allianceInd, 0, LV_PART_MAIN);
     lv_obj_add_flag(allianceInd, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(allianceInd, colorEvent, LV_EVENT_CLICKED, NULL);
+    // lv_obj_add_event_cb(allianceInd, colorEvent, LV_EVENT_CLICKED, NULL);
 
     // allianceOverlay setup
     lv_obj_set_size(allianceOverlay, 51, 51);
@@ -550,6 +561,17 @@ void autoSelectorInit() {
     lv_obj_move_foreground(allianceInd);
     lv_obj_move_foreground(colorOverlay);
     lv_obj_move_foreground(allianceOverlay);
+
+    // Also ensure overlays are centered when initializing inside
+    // `autoSelectorInit()` path where objects are re-positioned.
+    lv_obj_align_to(allianceOverlay, allianceInd, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_align_to(colorOverlay, colorInd, LV_ALIGN_CENTER, 0, 0);
+
+    // Ensure overlays are exactly centered over their corresponding
+    // colored indicator squares (prevents any offset/padding issues
+    // from image assets causing visual misalignment).
+    lv_obj_align_to(allianceOverlay, allianceInd, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_align_to(colorOverlay, colorInd, LV_ALIGN_CENTER, 0, 0);
 
     // Set color for allianceInd
     colorSet(allianceColor, allianceInd);

@@ -22,6 +22,14 @@ class Coordinate {
 extern Coordinate currentPoint;
 extern vector<Coordinate> autonPath;
 
+constexpr double WALL_NEG_X = -70.0;
+constexpr double WALL_POS_X =  70.0;
+constexpr double WALL_NEG_Y = -70.0;
+constexpr double WALL_POS_Y =  70.0;
+
+constexpr double MM_TO_IN = 1.0 / 25.4;
+
+
 // Internal math
 double get_distance(Coordinate point1, Coordinate point2);
 double get_theta(Coordinate point1, Coordinate point2, ez::drive_directions direction);
@@ -51,6 +59,15 @@ enum DistSensor {
     SENSOR_FRONT,
     SENSOR_BACK
 };
+
+// ---------- Ball filter helpers (PROS Optical) ----------
+enum class BallMode : uint8_t {
+  ALL,        // keep loading for loadtime no matter what
+  RED_ONLY,   // stop if a BLUE ball is detected
+  BLUE_ONLY,  // stop if a RED ball is detected
+  EMPTY       // keep loading until nothing is detected for a bit
+};
+
 
 // Wait wrappers
 void wait(Wait type = WAIT);
@@ -91,4 +108,8 @@ void drive_until_distance(
 );
 
 //drive into loader
-void loaderdrive(int loadspeed, int loadtime);
+void loaderdrive(int loadSpeed, int loadtime, BallMode mode);
+
+void reset_x_front(pros::Distance& front_sensor);
+void reset_y(pros::Distance& sensor);
+void reset_y(pros::Distance& left_sensor, pros::Distance& right_sensor);
