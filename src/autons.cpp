@@ -621,16 +621,16 @@ void skills2() {
   mcl_commit();
 
   // Debug — print BEFORE reset
-printf("BEFORE: odom=(%.1f, %.1f) heading=%.1f\n",
+  printf("BEFORE: odom=(%.1f, %.1f) heading=%.1f\n",
        chassis.odom_x_get(), chassis.odom_y_get(), chassis.odom_theta_get());
-printf("FRONT raw=%d mm  RIGHT raw=%d mm\n",
+  printf("FRONT raw=%d mm  RIGHT raw=%d mm\n",
        front_distance.get(), right_distance.get());
 
   reset_x_front(front_distance);
   reset_y(left_distance,right_distance);
 
   // Debug — print AFTER reset
-printf("AFTER:  odom=(%.1f, %.1f) heading=%.1f\n",
+  printf("AFTER:  odom=(%.1f, %.1f) heading=%.1f\n",
        chassis.odom_x_get(), chassis.odom_y_get(), chassis.odom_theta_get());
 
   chassis.pid_odom_boomerang_set({{-29,0,225},rev,127},false);
