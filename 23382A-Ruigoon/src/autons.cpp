@@ -26,7 +26,7 @@ void SAWP() {
 
   set_position(-48.5, -16.5, 180);  // sets position on the field, dont worry about it.
 
-  set_drive(20.5, 120, true); // goes forward 20
+  set_drive(19.5, 120, true); // goes forward 20
   wait(CHAIN);
    // waits for the drive movement to finish with motion chaining
   if(matchState == AUTO) {
@@ -37,7 +37,7 @@ void SAWP() {
   set_drive(8.5, loadSpeed); // drives 14.0" at loadspeed which was set at the start of the auto
   wait(QUICK); //waits for the robot to finish the movement where it goes in the loader.
   if(matchState == AUTO) {
-    while(f_dist.get_distance() > 145){
+    while(f_dist.get_distance() > 155.5){
     chassis.drive_set(loadSpeed, loadSpeed);
     wait(10);
   }
@@ -46,17 +46,13 @@ void SAWP() {
   chassis.drive_set(50, 50);
   wait(300); //waits an extra 100 ms to actually get the balls
   chassis.drive_set(0, 0);
-  set_drive(-14.0, 127);
+  set_drive(-24.5, 100);
   wait(CHAIN);
-  set_turn(274.5, 100);
-  wait(QUICK);
   if(matchState ==AUTO){
     set_piston(piston_loader, false); // puts the loader back up
   }
   
    // boom back to starting position
-  set_drive(-10.5, 90);
-  wait(CHAIN);
   if(matchState == AUTO) {
     set_rollers(SCORE); // set back to score to make sure the balls go in, can change to outtake if it throws the balls out too much
   }
@@ -69,11 +65,13 @@ void SAWP() {
   if(matchState == AUTO) {
     set_piston(piston_loader, false); // puts the loader piston back up
   }
-  chassis.pid_turn_constants_set(8.0, 0.05, 11.0, 15.0); 
+  chassis.pid_turn_constants_set(14.0, 0.05, 0, 20.0); 
+  chassis.pid_turn_exit_condition_set(90_ms, 15_deg, 250_ms, 15_deg, 500_ms, 500_ms);
   set_turn(10, 127); //...and set the rollers to intake instead of scoring. 
   wait(QUICK); // waits for the turn to end with regular exit conditions
   set_rollers(INTAKE);
   chassis.pid_turn_constants_set(4.0, 0.05, 20.0, 15.0); 
+  chassis.pid_turn_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   set_drive(10.0, 127); //drives 15" at max speed to 3 stack
   if(matchState == AUTO) {
      wait_until(8.5); // waits until the robot has driven 10.5" (which is when it reaches the 3 stack)...
@@ -101,18 +99,18 @@ void SAWP() {
   set_turn(315.0);
   wait();
   set_drive(-15.5, 127);
+  set_rollers(-30, -30, -50);
   wait(CHAIN);
-  set_rollers(OUTTAKE);
-  wait(300);
   if(matchState == AUTO) {
-    set_rollers(70, -120); //wait(CHAIN);
     set_piston(piston_scorer, true);
   }
-  wait(500);
+  wait(250);
+  set_rollers(120, -120); //wait(CHAIN);
+  wait(600);
   set_turn(315, 100);
   wait();
   // going back to other matchloader
-  set_drive(43, 110);
+  set_drive(39.5, 110);
   set_rollers(INTAKE);
   wait(CHAIN);
   if(matchState == AUTO) {
@@ -129,12 +127,12 @@ void SAWP() {
     }
   }
   chassis.drive_set(50, 50);
-  wait(300);
+  wait(100);
 
   // driving back and scoring on goal
    set_drive(-14.0, DRIVE_SPEED);
   wait(CHAIN);
-  set_turn(265.5, 100);
+  set_turn(269.5, 100);
   wait(QUICK);
   set_drive(-10.5, 80);
   wait(CHAIN);
@@ -399,7 +397,7 @@ void sixThreeRight() {
 
 
 void left7() {
-   set_position(-49, -16,  76.5);
+   set_position(-49, 16,  76.5);
 
   set_rollers(INTAKE);
   set_drive(33.5, 75);
@@ -409,8 +407,10 @@ void left7() {
   if(matchState == AUTO) {
     set_piston(piston_wing, true);
   }
-  chassis.pid_swing_behavior_set(ez::longest);
-  chassis.pid_swing_set(RIGHT_SWING, 270, 127, 23);
+  chassis.pid_swing_behavior_set(ez::shortest);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 15_deg, 500_ms, 500_ms);
+  chassis.pid_swing_set(RIGHT_SWING, 250, 127, 23);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   //swing to goal
   wait(CHAIN);
   chassis.drive_set(-70, -70);
@@ -467,26 +467,26 @@ void left7() {
   wait(600);
   //========WING=========
   chassis.drive_set(0, 0);
-  set_turn(180, 127);
-  wait();
-  set_drive(5, 100);
+  set_drive(7, 127);
+  wait(CHAIN);
+  set_turn(315,127);
+  wait(CHAIN);
+  set_drive(-6.5, 127);
+  wait(CHAIN);
   //wing
+  set_turn(265, 127);
   wait(CHAIN);
-  set_turn(300, 127);
-  wait(CHAIN);
-  set_drive(-15.5);
-  wait(500);
   if(matchState == AUTO) {
-    set_piston(piston_wing, false);
+    set_piston(piston_wing2, false);
   }
+  set_drive(-15.5,127);
+  wait(500);
+
   wait();
   set_turn(270, 127);
   wait();
-  chassis.drive_set(-100, -100);
-  wait(400);
-  chassis.drive_set(100, -10);
-  wait(1000);
-  chassis.drive_set(0, 0);
+  set_drive(-15.5,127);
+  wait(500);
 
 
   //stuff
@@ -508,8 +508,10 @@ void right7() {
     set_piston(piston_loader,true);
     set_piston(piston_wing, true);
   }
-  chassis.pid_swing_behavior_set(ez::longest);
-  chassis.pid_swing_set(LEFT_SWING, 275, 127, 23);
+  chassis.pid_swing_behavior_set(ez::shortest);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 15_deg, 500_ms, 500_ms);
+  chassis.pid_swing_set(LEFT_SWING, 290, 127, 25);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   //swing to goal
   wait(CHAIN);
   chassis.drive_set(-70, -70);
@@ -604,7 +606,7 @@ void right7() {
   // wait(1000);
   chassis.drive_set(0, 0);
 
-
+ 
   //stuff
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   set_piston(piston_wing2, false);
@@ -623,8 +625,10 @@ void leftRushCode() {
   if(matchState == AUTO) {
     set_piston(piston_wing2, true);
   }
-  chassis.pid_swing_behavior_set(ez::longest);
-  chassis.pid_swing_set(RIGHT_SWING, 270, 127, 23);
+  chassis.pid_swing_behavior_set(ez::shortest);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 15_deg, 500_ms, 500_ms);
+  chassis.pid_swing_set(RIGHT_SWING, 250, 127, 23);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   //swing to goal
   wait(CHAIN);
   chassis.drive_set(-70, -70);
@@ -641,26 +645,26 @@ void leftRushCode() {
     wait(500);
   }
   chassis.drive_set(0, 0);
-  set_turn(180, 127);
-  wait();
-  set_drive(5, 100);
+  set_drive(7, 127);
+  wait(CHAIN);
+  set_turn(315,127);
+  wait(CHAIN);
+  set_drive(-9, 127);
+  wait(CHAIN);
   //wing
+  set_turn(265, 127);
   wait(CHAIN);
-  set_turn(240, 127);
-  wait(CHAIN);
-  set_drive(-15.5);
-  wait(500);
   if(matchState == AUTO) {
     set_piston(piston_wing2, false);
   }
+  set_drive(-15.5,127);
+  wait(500);
+
   wait();
   set_turn(270, 127);
   wait();
-  chassis.drive_set(-100, -100);
-  wait(400);
-  chassis.drive_set(100, -10);
-  wait(1000);
-  chassis.drive_set(0, 0);
+  set_drive(-15.5,127);
+  wait(500);
 
 
 
@@ -682,8 +686,10 @@ void rightRushCode() {
   if(matchState == AUTO) {
     set_piston(piston_wing, true);
   }
-  chassis.pid_swing_behavior_set(ez::longest);
-  chassis.pid_swing_set(LEFT_SWING, 270, 127, 23);
+  chassis.pid_swing_behavior_set(ez::shortest);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 15_deg, 500_ms, 500_ms);
+  chassis.pid_swing_set(LEFT_SWING, 290, 127, 23);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   //swing to goal
   wait(CHAIN);
   chassis.drive_set(-70, -70);
@@ -700,31 +706,26 @@ void rightRushCode() {
     wait(500);
   }
   chassis.drive_set(0, 0);
-  set_turn(0, 127);
-  wait();
-  if(matchState == AUTO) {
-    while(b_dist.get_distance() < 720){
-      chassis.drive_set(40, 40);
-      wait(10);
-    }
-  }
+  set_drive(7, 127);
+  wait(CHAIN);
+  set_turn(225,127);
+  wait(CHAIN);
+  set_drive(-9, 127);
+  wait(CHAIN);
   //wing
+  set_turn(285, 127);
   wait(CHAIN);
-  set_turn(300, 127);
-  wait(CHAIN);
-  set_drive(-15.5);
-  wait(500);
   if(matchState == AUTO) {
     set_piston(piston_wing, false);
   }
+  set_drive(-15.5,127);
+  wait(500);
+
   wait();
   set_turn(270, 127);
   wait();
-  chassis.drive_set(-100, -100);
-  wait(400);
-  chassis.drive_set(-10, 100);
-  wait(1000);
-  chassis.drive_set(0, 0);
+  set_drive(-15.5,127);
+  wait(500);
 
 
 
