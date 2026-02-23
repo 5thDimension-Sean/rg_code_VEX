@@ -45,9 +45,14 @@ void initialize() {
       {doNothing, "23382A", blue},
       {skills, "Skills", red},
       {skills2, "Skills 2", red},
-      {sawp, "SAWP", green},
-      {loader, "Loader test", pink},
-      {mcltest, "MCL test", purple},
+      {threeplus3left, "3+3 left", purple},
+      {threeplus3right, "3+3 right", purple},
+      {right6, "right 6", green},
+      {left6, "left 6", green},
+ 
+      {sawp, "SAWP", blue},
+      {loader, "Loader test", gray},
+      {mcltest, "MCL test", gray},
       // {SAWP, "13 SAWP", black},
       // {sixThreeLeft, "6 + 3 Left", black},
       // {sixThreeRight, "6 + 3 Right", black},  
@@ -64,7 +69,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = skills2; //default code
+  auton_sel.selector_callback = left6; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -290,7 +295,22 @@ void opcontrol() {
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
       set_piston(scorer_p,!scorer_p.get());
     }
+
+
+    if (master.get_digital(DIGITAL_LEFT)) {
+      chassis.drive_angle_set(180_deg); 
+      chassis.pid_drive_set(4_in, 127, true);
+      chassis.pid_wait_quick_chain();
+      chassis.pid_turn_set(135_deg, 127,true);
+      chassis.pid_wait_quick_chain();
+      chassis.pid_drive_set(-8_in, 127, true);
+      chassis.pid_wait_quick_chain();
+      chassis.pid_turn_set(177_deg, 127,true);
+      chassis.pid_wait_quick_chain();
+      set_piston(wing_p,false);
+    }
     
+
     
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }

@@ -173,6 +173,204 @@ void swing_example() {
 // . . .
 
 
+
+void threeplus3left() {
+  set_rollers(INTAKE);
+  chassis.drive_angle_set(-90_deg); 
+  chassis.pid_drive_set(27_in, 80, true);
+  chassis.pid_wait();
+  set_piston(loader_p,true);
+  chassis.pid_turn_set(-180_deg, 60);
+  chassis.pid_wait();
+  chassis.drive_set(40, 40); 
+  pros::delay(900);
+  chassis.drive_set(0, 0); 
+  chassis.pid_drive_set(-24_in, 80, true);
+  chassis.pid_wait_quick_chain();
+  chassis.drive_set(-50, -50); 
+  set_rollers(OUTTAKE);
+  pros::delay(200);
+  set_rollers(SCORE);
+  pros::delay(1300);
+  chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(19_in, 100, true);
+  set_piston(loader_p,false);
+  chassis.pid_wait();
+  set_rollers(INTAKE);
+  chassis.pid_turn_set(45_deg, TURN_SPEED,true);
+  chassis.pid_wait();
+  chassis.pid_drive_set(25_in, 80, true);
+  chassis.pid_wait();
+  chassis.pid_drive_set(12_in, 60, true);
+  chassis.pid_wait();
+  set_piston(loader_p,true);
+ 
+  chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-16_in, 70, true);
+  chassis.pid_wait();
+  set_rollers(SCORE_MID);
+  pros::delay(1400);
+  chassis.pid_drive_set(24_in, 100, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  set_piston(wing_p,false);
+  chassis.pid_drive_set(-20_in, 100, true);
+  chassis.pid_wait_quick_chain();
+
+
+}
+
+void threeplus3right() {
+  set_rollers(INTAKE);
+  chassis.drive_angle_set(90_deg); 
+  chassis.pid_drive_set(27_in, 80, true);
+  chassis.pid_wait();
+  set_piston(loader_p,true);
+  chassis.pid_turn_set(180_deg, 60);
+  chassis.pid_wait();
+  chassis.drive_set(40, 40); 
+  pros::delay(900);
+  chassis.drive_set(0, 0); 
+  chassis.pid_turn_set(180_deg, 60);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(-24_in, 80, true);
+  chassis.pid_wait_quick_chain();
+  chassis.drive_set(-50, -50); 
+  pros::delay(200);
+  set_rollers(SCORE);
+  pros::delay(1000);
+  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(19_in, 100, true);
+  set_piston(loader_p,false);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(-45_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  set_rollers(INTAKE);
+  chassis.pid_drive_set(29_in, 80, false);
+  chassis.pid_wait_quick_chain();
+  set_piston(loader_p,true);
+  chassis.pid_drive_set(6_in, 60, true);
+  chassis.pid_wait_quick_chain();
+
+  set_piston(loader_p,false);
+
+  chassis.pid_drive_set(9.5_in, 70, true);
+  chassis.pid_wait_quick_chain();
+  set_rollers(OUTTAKE);
+  pros::delay(1600);
+  chassis.pid_drive_set(-25.5_in, 100, true);
+  chassis.pid_wait_quick_chain();
+  set_piston(wing_p,true);
+  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  set_piston(wing_p,false);
+  chassis.pid_drive_set(-21_in, 100, true);
+  chassis.pid_wait_quick_chain();
+  // chassis.pid_turn_set(-40_deg, 60,true);
+  // chassis.pid_wait_quick_chain();
+  
+}
+
+void right6() {
+  set_rollers(INTAKE);
+  chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 70, 40);
+  chassis.pid_wait_quick_chain();
+  set_piston(loader_p,true);
+  // chassis.pid_drive_set(3_in, 127, true);
+  // chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(135_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(23_in, 127, true);
+  chassis.pid_wait_quick_chain();
+  
+  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(15_in, 70, true);
+  chassis.pid_wait_quick_chain();
+  chassis.drive_set(40, 40); 
+  pros::delay(600);
+  chassis.drive_set(0, 0);
+  
+  chassis.pid_drive_set(-24_in, 80, true);
+  chassis.pid_wait_quick_chain();
+  chassis.drive_set(-50, -50); 
+  pros::delay(200);
+  set_rollers(SCORE);
+  pros::delay(2300);
+
+  set_piston(wing_p,true);
+  chassis.pid_drive_set(8_in, 80, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(135_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  set_piston(wing_p,false);
+  chassis.pid_drive_set(-9_in, 80, true);
+  chassis.pid_wait_quick_chain();
+
+  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(-20_in, 60, true);
+  chassis.pid_wait_quick_chain();
+
+}
+
+void left6() {
+  set_rollers(INTAKE);
+  chassis.pid_swing_set(ez::RIGHT_SWING, -45_deg, 70, 40);
+  chassis.pid_wait_quick_chain();
+  set_piston(loader_p,true);
+  // chassis.pid_drive_set(2_in, 127, true);
+  // chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(21.5_in, 127, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(13_in, 70, true);
+  chassis.pid_wait_quick_chain();
+  chassis.drive_set(30, 30); 
+  pros::delay(500);
+  chassis.drive_set(0, 0);
+
+  chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  
+  chassis.pid_drive_set(-24_in, 80, true);
+  chassis.pid_wait_quick_chain();
+  chassis.drive_set(-50, -50); 
+  pros::delay(200);
+  set_rollers(SCORE);
+  pros::delay(2300);
+
+  // chassis.pid_drive_set(8_in, 100, true);
+  // chassis.pid_wait_quick_chain();
+  // chassis.pid_drive_set(-8_in, 127, true);
+  // chassis.pid_wait_quick_chain();
+
+  set_piston(wing2_p,true);
+  chassis.pid_drive_set(8_in, 80, true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  set_piston(wing2_p,false);
+  chassis.pid_drive_set(-10_in, 80, true);
+  chassis.pid_wait_quick_chain();
+
+  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(-23_in, 60, true);
+  chassis.pid_wait_quick_chain();
+}
+
+
+
+
+
 void Redright() { //Redright1qiqiuzhanling
   set_piston(wing_p,true);      // wings up
   set_piston(wing2_p,true);
