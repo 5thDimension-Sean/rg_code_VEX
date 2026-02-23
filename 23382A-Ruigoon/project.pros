@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "23382A - Teleop",
+    "project_name": "chloe",
     "target": "v5",
     "templates": {
       "EZ-Template": {
@@ -424,9 +424,9 @@
       }
     },
     "upload_options": {
-      "description": "Fuh ts",
+      "description": "",
       "icon": "X",
-      "slot": 3
+      "slot": 5
     },
     "use_early_access": false
   }
