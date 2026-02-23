@@ -542,40 +542,57 @@ void drive_until_distance(
 
 // ---------- Your loaderdrive with filtering ----------
 void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
-  // --- Drive into match loader (sensor gate + encoder finish) ---
-  const int loader_target_mm = 160;   // distance when "in" the loader
+	// --- Drive into match loader (sensor gate + encoder finish) ---
+	const int loader_target_mm = 160;   // distance when "in" the loader
 
-   // turn optical light ON
-  loadercolor.set_led_pwm(100);
+	// turn optical light ON
+	loadercolor.set_led_pwm(100);
 
-  // Phase 1: push in using loadSpeed until we're near the loader
-  chassis.drive_set(loadSpeed, loadSpeed);
-  uint32_t t0 = pros::millis();
-  while (front_distance.get_distance() > loader_target_mm && (pros::millis() - t0) < 1500) {
-    pros::delay(20);
-  }
+	// Phase 1: push in using loadSpeed until we're near the loader
+	chassis.drive_set(loadSpeed, loadSpeed);
+	uint32_t t0 = pros::millis();
+	while (front_distance.get_distance() > loader_target_mm && (pros::millis() - t0) < 1500) {
+	pros::delay(20);
+	}
 
-  // Phase 3: stay seated + hue check
-  chassis.drive_set(20, 20);
+	// Phase 3: stay seated + hue check
+	chassis.drive_set(20, 20);
 
-  uint32_t tStart = pros::millis();
-  while ((int)(pros::millis() - tStart) < loadtime_ms) {
-    double hue = loadercolor.get_hue();
-    int prox = loadercolor.get_proximity();
+	const int PROX_THRESHOLD = 200; // tune this — confirms ball is actually present
 
-	bool isBlue = (hue > 180 && hue < 270);
-	bool isRed  = (hue < 30 || hue > 330);
+	uint32_t tStart = pros::millis();
+	bool rejected = false;
 
-	if (mode == BallMode::BLUE_ONLY && isRed) break;
-	if (mode == BallMode::RED_ONLY  && isBlue) break;
-    
-    pros::delay(2);
-  }
+	while ((int)(pros::millis() - tStart) < loadtime_ms) {
+		int prox = loadercolor.get_proximity();
 
-  set_piston(loader_p,false);
+		if (prox > PROX_THRESHOLD) {               // ball is actually in front of sensor
+			double hue = loadercolor.get_hue();
 
-  chassis.drive_set(0, 0);
+			bool isBlue = (hue > 180 && hue < 270);
+			bool isRed  = (hue < 30 || hue > 330);
 
-  // turn optical light OFF
-  loadercolor.set_led_pwm(0);
+			if (mode == BallMode::BLUE_ONLY && isRed)  { rejected = true; break; }
+			if (mode == BallMode::RED_ONLY  && isBlue)  { rejected = true; break; }
+		}
+
+		pros::delay(10);  // match sensor update rate, no point polling faster
+	}
+
+	// react IMMEDIATELY on rejection
+	if (rejected) {
+		set_rollers(STOP);
+		chassis.drive_set(-80, -80);   // reverse hard to stop feeding
+		set_piston(loader_p, false);
+		pros::delay(150);              // give time to back off
+		chassis.drive_set(0, 0);
+	} else {
+		set_rollers(STOP);
+		set_piston(loader_p, false);
+		chassis.drive_set(0, 0);
+	}
+
+	// turn optical light OFF
+	loadercolor.set_led_pwm(0);
+
 }

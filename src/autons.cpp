@@ -226,52 +226,70 @@ void threeplus3left() {
 void threeplus3right() {
   set_rollers(INTAKE);
   chassis.drive_angle_set(90_deg); 
-  chassis.pid_drive_set(27_in, 80, true);
-  chassis.pid_wait();
+  chassis.pid_drive_set(21_in, 80, true);
+  chassis.pid_wait_quick_chain();
+
+
+
   set_piston(loader_p,true);
   chassis.pid_turn_set(180_deg, 60);
   chassis.pid_wait();
-  chassis.drive_set(40, 40); 
-  pros::delay(900);
-  chassis.drive_set(0, 0); 
-  chassis.pid_turn_set(180_deg, 60);
+
+  if(allianceColor==BLUE) {
+    loaderdrive(40, 800, BallMode::BLUE_ONLY);
+  } else {
+    loaderdrive(40, 800, BallMode::RED_ONLY);
+  }
+
+  set_rollers(STOP);
+  set_piston(loader_p,false);
+
+
+
+  chassis.pid_turn_set(180_deg, 127);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(-24_in, 80, true);
+  chassis.pid_drive_set(-24_in, 80, false);
+  set_rollers(OUTTAKE);
+  wait(210);
+  set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
   chassis.drive_set(-50, -50); 
   pros::delay(200);
   set_rollers(SCORE);
   pros::delay(1000);
-  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+
+  chassis.pid_turn_set(180_deg, 127,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(19_in, 100, true);
-  set_piston(loader_p,false);
+  chassis.pid_drive_set(12_in, 100, true);
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(-45_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   set_rollers(INTAKE);
   chassis.pid_drive_set(29_in, 80, false);
   chassis.pid_wait_quick_chain();
-  set_piston(loader_p,true);
-  chassis.pid_drive_set(6_in, 60, true);
+  chassis.pid_drive_set(10_in, 60, true);
   chassis.pid_wait_quick_chain();
 
-  set_piston(loader_p,false);
 
-  chassis.pid_drive_set(9.5_in, 70, true);
+  chassis.pid_drive_set(4_in, 70, true);
   chassis.pid_wait_quick_chain();
   set_rollers(OUTTAKE);
   pros::delay(1600);
-  chassis.pid_drive_set(-25.5_in, 100, true);
+  chassis.pid_drive_set(-25_in, 100, true);
   chassis.pid_wait_quick_chain();
   set_piston(wing_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   set_piston(wing_p,false);
-  chassis.pid_drive_set(-21_in, 100, true);
+
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+  chassis.pid_drive_set(-17_in, 127, true,true);
   chassis.pid_wait_quick_chain();
-  // chassis.pid_turn_set(-40_deg, 60,true);
-  // chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(115_deg, 127,false);
+  chassis.pid_wait_quick_chain();
+
+
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   
 }
 
@@ -768,6 +786,7 @@ void sawp() {
 
  
 }
+
 void skills2() {
   chassis.drive_angle_set(270); //set to 270 at start
   chassis.odom_xy_set(-56,-2);

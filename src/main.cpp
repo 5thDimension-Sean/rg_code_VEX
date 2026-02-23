@@ -1,6 +1,7 @@
 #include "main.h"
 #include <string>
 #include "EZ-Template/sdcard.hpp"
+#include "EZ-Template/util.hpp"
 #include "autons.hpp"
 #include "controls.hpp"
 #include "liblvgl/llemu.hpp"
@@ -69,7 +70,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = left6; //default code
+  auton_sel.selector_callback = threeplus3right; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -211,11 +212,11 @@ void ez_template_extras() {
     //  When enabled:
     //  * use A and Y to increment / decrement the constants
     //  * use the arrow keys to navigate the constants
-    if (master.get_digital_new_press(DIGITAL_X))
-      chassis.pid_tuner_toggle();
+    // if (master.get_digital_new_press(DIGITAL_X))
+    //   chassis.pid_tuner_toggle();
 
     // Trigger the selected autonomous routine
-    if (master.get_digital(DIGITAL_B) && master.get_digital(DIGITAL_A)) {
+    if (master.get_digital(DIGITAL_UP) && master.get_digital(DIGITAL_X)) {
       pros::motor_brake_mode_e_t preference = chassis.drive_brake_get();
       autonomous();
       chassis.drive_brake_set(preference);
@@ -273,7 +274,7 @@ void opcontrol() {
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
         set_rollers(OUTTAKE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-        set_rollers(SCORE);
+        set_rollers(OP_SCORE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
         set_rollers(SCORE_MID);
     } else {
@@ -292,9 +293,9 @@ void opcontrol() {
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
       set_piston(wing2_p,!wing2_p.get());
     }
-    if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
-      set_piston(scorer_p,!scorer_p.get());
-    }
+    // if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+    //   set_piston(scorer_p,!scorer_p.get());
+    // }
 
 
     if (master.get_digital(DIGITAL_LEFT)) {
@@ -308,6 +309,18 @@ void opcontrol() {
       chassis.pid_turn_set(177_deg, 127,true);
       chassis.pid_wait_quick_chain();
       set_piston(wing_p,false);
+    }  else if (master.get_digital(DIGITAL_A)) {
+      chassis.drive_angle_set(180_deg); 
+      chassis.pid_drive_set(4_in, 127, true);
+      chassis.pid_wait_quick_chain();
+      chassis.pid_turn_set(-135_deg, 127,true);
+      chassis.pid_wait_quick_chain();
+      chassis.pid_drive_set(-8_in, 127, true);
+      chassis.pid_wait_quick_chain();
+      chassis.pid_turn_set(177_deg, 127,true);
+      chassis.pid_wait_quick_chain();
+      set_piston(wing2_p,false);
+
     }
     
 
