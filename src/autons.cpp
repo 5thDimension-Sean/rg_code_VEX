@@ -235,28 +235,35 @@ void threeplus3right() {
   chassis.pid_turn_set(180_deg, 60);
   chassis.pid_wait();
 
-  if(allianceColor==BLUE) {
-    loaderdrive(40, 800, BallMode::BLUE_ONLY);
-  } else {
-    loaderdrive(40, 800, BallMode::RED_ONLY);
-  }
+    // if(allianceColor==BLUE) {
+    //   loaderdrive(40, 800, BallMode::BLUE_ONLY);
+    // } else {
+    //   loaderdrive(40, 800, BallMode::RED_ONLY);
+    // }
 
-  set_rollers(STOP);
-  set_piston(loader_p,false);
+  chassis.drive_set(40, 40); 
+  pros::delay(800);
+  chassis.drive_set(0, 0); 
 
+  // set_rollers(STOP);
 
 
   chassis.pid_turn_set(180_deg, 127);
   chassis.pid_wait_quick_chain();
   chassis.pid_drive_set(-24_in, 80, false);
-  set_rollers(OUTTAKE);
-  wait(210);
-  set_rollers(INTAKE);
+
+  //for color sensor only
+  // set_rollers(OUTTAKE);
+  // wait(210);
+  // set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
   chassis.drive_set(-50, -50); 
   pros::delay(200);
   set_rollers(SCORE);
   pros::delay(1000);
+
+  set_piston(loader_p,false);
+
 
   chassis.pid_turn_set(180_deg, 127,true);
   chassis.pid_wait_quick_chain();
@@ -271,15 +278,15 @@ void threeplus3right() {
   chassis.pid_wait_quick_chain();
 
 
-  chassis.pid_drive_set(4_in, 70, true);
+  chassis.pid_drive_set(1_in, 70, true);
   chassis.pid_wait_quick_chain();
   set_rollers(OUTTAKE);
   pros::delay(1600);
-  chassis.pid_drive_set(-25_in, 100, true);
+  chassis.pid_drive_set(-23.5_in, 100, true);
   chassis.pid_wait_quick_chain();
   set_piston(wing_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_wait();
   set_piston(wing_p,false);
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
