@@ -75,6 +75,9 @@ void control_rollers() {
         set_rollers(SCORE);
     } else if (master.get_digital(BUTTON_SCORE_MID)) {
         set_rollers(SCORE_MID);
+    } else if (master.get_digital(BUTTON_SCORE_MID_SLOW)) {
+        set_rollers(50, -70);
+        set_piston(piston_scorer, true);
     } else {
         set_rollers(STOP);
     }
