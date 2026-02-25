@@ -3,7 +3,7 @@
 void default_constants();
 
 void skills();
-void Redright();
+// void Redright();
 void sawp();
 void loader();
 void doNothing();
@@ -13,3 +13,10 @@ void threeplus3left();
 void right6();
 void left6();
 void threeplus3right();
+
+
+//weak wings
+//====================================================
+
+
+

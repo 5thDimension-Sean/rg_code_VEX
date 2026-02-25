@@ -177,48 +177,60 @@ void swing_example() {
 void threeplus3left() {
   set_rollers(INTAKE);
   chassis.drive_angle_set(-90_deg); 
-  chassis.pid_drive_set(27_in, 80, true);
-  chassis.pid_wait();
+  chassis.pid_drive_set(21_in, 80, true);
+  chassis.pid_wait_quick_chain();
   set_piston(loader_p,true);
   chassis.pid_turn_set(-180_deg, 60);
   chassis.pid_wait();
   chassis.drive_set(40, 40); 
-  pros::delay(900);
-  chassis.drive_set(0, 0); 
+  pros::delay(750);
+  chassis.drive_set(0, 0);
+
+  chassis.pid_turn_set(-180_deg, 60);
+  chassis.pid_wait_quick_chain();
+
   chassis.pid_drive_set(-24_in, 80, true);
   chassis.pid_wait_quick_chain();
   chassis.drive_set(-50, -50); 
   set_rollers(OUTTAKE);
   pros::delay(200);
   set_rollers(SCORE);
-  pros::delay(1300);
+  pros::delay(1000);
   chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(19_in, 100, true);
+  chassis.pid_drive_set(12_in, 100, true);
   set_piston(loader_p,false);
   chassis.pid_wait();
   set_rollers(INTAKE);
   chassis.pid_turn_set(45_deg, TURN_SPEED,true);
   chassis.pid_wait();
-  chassis.pid_drive_set(25_in, 80, true);
-  chassis.pid_wait();
-  chassis.pid_drive_set(12_in, 60, true);
+  chassis.pid_drive_set(30_in, 80, true);
   chassis.pid_wait();
   set_piston(loader_p,true);
  
   chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
-  chassis.pid_wait();
+  chassis.pid_wait_quick_chain();
   chassis.pid_drive_set(-16_in, 70, true);
-  chassis.pid_wait();
+  chassis.pid_wait_quick_chain();
   set_rollers(SCORE_MID);
   pros::delay(1400);
-  chassis.pid_drive_set(24_in, 100, true);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(25_in, 100, true);
+  chassis.pid_wait();
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_wait();
   set_piston(wing_p,false);
-  chassis.pid_drive_set(-20_in, 100, true);
+
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+
+
+  chassis.pid_drive_set(-17_in, 100, true);
   chassis.pid_wait_quick_chain();
+
+  chassis.drive_set(127,-100);
+  wait(5000);
+
+
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
 
 }
@@ -241,9 +253,10 @@ void threeplus3right() {
     //   loaderdrive(40, 800, BallMode::RED_ONLY);
     // }
 
+
   chassis.drive_set(40, 40); 
-  pros::delay(800);
-  chassis.drive_set(0, 0); 
+  pros::delay(750);
+  chassis.drive_set(0, 0);
 
   // set_rollers(STOP);
 
@@ -258,6 +271,7 @@ void threeplus3right() {
   // set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
   chassis.drive_set(-50, -50); 
+  set_rollers(OUTTAKE);
   pros::delay(200);
   set_rollers(SCORE);
   pros::delay(1000);
@@ -278,22 +292,24 @@ void threeplus3right() {
   chassis.pid_wait_quick_chain();
 
 
-  chassis.pid_drive_set(1_in, 70, true);
+  chassis.pid_drive_set(5.5_in, 70, true);
   chassis.pid_wait_quick_chain();
   set_rollers(OUTTAKE);
   pros::delay(1600);
-  chassis.pid_drive_set(-23.5_in, 100, true);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(-33_in, 100, true);
+  chassis.pid_wait();
   set_piston(wing_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
   chassis.pid_wait();
   set_piston(wing_p,false);
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
-  chassis.pid_drive_set(-17_in, 127, true,true);
+
+  chassis.pid_drive_set(-17_in, 127, true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(115_deg, 127,false);
-  chassis.pid_wait_quick_chain();
+
+  chassis.drive_set(-100,127);
+  wait(5000);
 
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
@@ -318,13 +334,14 @@ void right6() {
   chassis.pid_wait_quick_chain();
 
   chassis.drive_set(40, 40); 
-  pros::delay(600);
+  pros::delay(545);
   chassis.drive_set(0, 0);
   
   chassis.pid_drive_set(-24_in, 80, true);
   chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(-50, -50); 
+  chassis.drive_set(-50, -50);
+  set_rollers(OUTTAKE);
   pros::delay(200);
   set_rollers(SCORE);
   pros::delay(2300);
@@ -335,6 +352,7 @@ void right6() {
   chassis.pid_turn_set(135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   set_piston(wing_p,false);
+  set_piston(loader_p,false);
   chassis.pid_drive_set(-9_in, 80, true);
   chassis.pid_wait_quick_chain();
 
@@ -343,10 +361,14 @@ void right6() {
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
-  chassis.pid_drive_set(-18_in, 127, true);
+  chassis.pid_drive_set(-15_in, 127, true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(115_deg, 127,false);
-  chassis.pid_wait_quick_chain();
+
+  chassis.drive_set(-100,127);
+  wait(5000);
+
+  // chassis.pid_turn_set(115_deg, 127,false);
+  // chassis.pid_wait_quick_chain();
 
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
@@ -403,52 +425,58 @@ void left6() {
 }
 
 
+//weak wings
 
 
 
-void Redright() { //Redright1qiqiuzhanling
-  set_piston(wing_p,true);      // wings up
-  set_piston(wing2_p,true);
-  set_rollers(INTAKE);     // intake
-  chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 70, 40, true);     // 第一个弧线吃球
-  chassis.pid_wait_quick_chain();     // 快速响应
-  pros::delay(200);     // 等待200毫秒
-  set_piston(loader_p,true);     // match loader down
-  chassis.pid_drive_set(0.5_in, 127, true);  // 吸前三个球
-  chassis.pid_wait_quick_chain();     
-  chassis.pid_turn_set(140_deg, TURN_SPEED, true);     // 转到140度
-  chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(21_in, 127, true);     // 直行121英寸  127的速度
-  chassis.pid_wait_quick_chain();     
-  chassis.pid_turn_set(180_deg, TURN_SPEED, true);     // 转到180度
-  chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(12_in, 70, true);  // 进导入
-  chassis.pid_wait_quick_chain();
-  chassis.drive_set(60, 60);     // 底盘速度60.60
-  pros::delay(800);  // 等待吸球800毫秒
-  chassis.drive_set(0, 0);
-  chassis.pid_drive_set(-10.5_in, 80, true);  // 后退贴长桥第一段
-  chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(183_deg, TURN_SPEED, true);     // 转到183度
-  chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(-10_in, 80, true);     // 后退贴长桥第二段
-  chassis.pid_wait_quick_chain();
-  chassis.drive_set(-50, -50);
-  pros::delay(200);     // 等待200毫秒
-  set_rollers(SCORE);
-  pros::delay(2300);     // 等待2.3秒
-  chassis.pid_drive_set(8_in, 80, true);  // 钩子进占领  离开长桥
-  chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(132_deg, TURN_SPEED, true);     // 底盘跑到132度
-  chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(-5.5_in, 80, true);     // 底盘后退
-  chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(180_deg, TURN_SPEED, true);     // 底盘跑到180度
-  chassis.pid_wait_quick_chain();
-  set_piston(wing_p, false);
-  chassis.pid_drive_set(-20_in, 60, true);     // 后退钩
-  chassis.pid_wait_quick_chain();
-}
+
+
+
+
+
+// void Redright() { //Redright1qiqiuzhanling
+//   set_piston(wing_p,true);      // wings up
+//   set_piston(wing2_p,true);
+//   set_rollers(INTAKE);     // intake
+//   chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 70, 40, true);     // 第一个弧线吃球
+//   chassis.pid_wait_quick_chain();     // 快速响应
+//   pros::delay(200);     // 等待200毫秒
+//   set_piston(loader_p,true);     // match loader down
+//   chassis.pid_drive_set(0.5_in, 127, true);  // 吸前三个球
+//   chassis.pid_wait_quick_chain();     
+//   chassis.pid_turn_set(140_deg, TURN_SPEED, true);     // 转到140度
+//   chassis.pid_wait_quick_chain();
+//   chassis.pid_drive_set(21_in, 127, true);     // 直行121英寸  127的速度
+//   chassis.pid_wait_quick_chain();     
+//   chassis.pid_turn_set(180_deg, TURN_SPEED, true);     // 转到180度
+//   chassis.pid_wait_quick_chain();
+//   chassis.pid_drive_set(12_in, 70, true);  // 进导入
+//   chassis.pid_wait_quick_chain();
+//   chassis.drive_set(60, 60);     // 底盘速度60.60
+//   pros::delay(800);  // 等待吸球800毫秒
+//   chassis.drive_set(0, 0);
+//   chassis.pid_drive_set(-10.5_in, 80, true);  // 后退贴长桥第一段
+//   chassis.pid_wait_quick_chain();
+//   chassis.pid_turn_set(183_deg, TURN_SPEED, true);     // 转到183度
+//   chassis.pid_wait_quick_chain();
+//   chassis.pid_drive_set(-10_in, 80, true);     // 后退贴长桥第二段
+//   chassis.pid_wait_quick_chain();
+//   chassis.drive_set(-50, -50);
+//   pros::delay(200);     // 等待200毫秒
+//   set_rollers(SCORE);
+//   pros::delay(2300);     // 等待2.3秒
+//   chassis.pid_drive_set(8_in, 80, true);  // 钩子进占领  离开长桥
+//   chassis.pid_wait_quick_chain();
+//   chassis.pid_turn_set(132_deg, TURN_SPEED, true);     // 底盘跑到132度
+//   chassis.pid_wait_quick_chain();
+//   chassis.pid_drive_set(-5.5_in, 80, true);     // 底盘后退
+//   chassis.pid_wait_quick_chain();
+//   chassis.pid_turn_set(180_deg, TURN_SPEED, true);     // 底盘跑到180度
+//   chassis.pid_wait_quick_chain();
+//   set_piston(wing_p, false);
+//   chassis.pid_drive_set(-20_in, 60, true);     // 后退钩
+//   chassis.pid_wait_quick_chain();
+// }
 
 // void Redleft1qiqiuzhanling() {
 //   qiang2.set(true);// 抬钩子
