@@ -1,505 +1,536 @@
-// ============================================================================
-//  particle_filter_mcl.cpp
-//  Implementation of MCL particle filter + helper functions
-// ============================================================================
+/**
+ * ============================================================================
+ * particle_filter_mcl.cpp
+ * Monte Carlo Localization Implementation - SENSOR ONLY (No Odometry)
+ * ============================================================================
+ * 
+ * This file implements MCL using ONLY distance sensors for weighting particles.
+ * No odometry movement is applied. Particles are:
+ * 1. Initialized around a known position
+ * 2. Weighted based on how well they predict actual sensor readings
+ * 3. Resampled via systematic sampling to concentrate particles where likely
+ * 
+ * KEY INSIGHT: Distance sensors provide ABSOLUTE ground truth. When actual
+ * sensor readings match a particle's predicted readings, that particle gets
+ * high weight. Over multiple iterations, particles converge to the true position.
+ */
 
 #include "particle_filter_mcl.hpp"
+#include <numeric>
 
-// ════════════════════════════════════════════════════════════════════════════
-//  Xorshift64 PRNG
-// ════════════════════════════════════════════════════════════════════════════
+// ============================================================================
+// HELPER FUNCTIONS - UTILITIES
+// ============================================================================
 
-Xorshift64::Xorshift64(uint64_t seed) : s(seed ? seed : 1ULL) {}
-
-uint64_t Xorshift64::next() {
-    s ^= s << 13;
-    s ^= s >> 7;
-    s ^= s << 17;
-    return s;
+float ParticleFilterMCL::clamp(float v, float min_v, float max_v) {
+    if (v < min_v) return min_v;
+    if (v > max_v) return max_v;
+    return v;
 }
 
-double Xorshift64::uniform() {
-    return (next() >> 11) * (1.0 / 9007199254740992.0);
-}
-
-double Xorshift64::uniform(double lo, double hi) {
-    return lo + (hi - lo) * uniform();
-}
-
-double Xorshift64::gaussian(double mean, double stddev) {
-    double u1 = uniform(), u2 = uniform();
-    if (u1 < 1e-15) u1 = 1e-15;
-    return mean + stddev * sqrt(-2.0 * log(u1)) * cos(2.0 * M_PI * u2);
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  ParticleFilterMCL — private helpers
-// ════════════════════════════════════════════════════════════════════════════
-
-double ParticleFilterMCL::clamp(double v, double lo, double hi) {
-    return (v < lo) ? lo : (v > hi) ? hi : v;
-}
-
-double ParticleFilterMCL::gaussian_likelihood(double measured, double expected, double sigma) {
-    double d = measured - expected;
-    return exp(-0.5 * (d * d) / (sigma * sigma));
-}
-
-double ParticleFilterMCL::ray_to_wall(double ox, double oy, double dx, double dy) {
-    double best = 1e9;
-    if (fabs(dx) > 1e-12) {
-        double t = (WALL_POS_X - ox) / dx;  if (t > 0 && t < best) best = t;
-               t = (WALL_NEG_X - ox) / dx;  if (t > 0 && t < best) best = t;
+// ============================================================================
+// RAYCASTING - Core MCL Function
+// ============================================================================
+/**
+ * RAYCAST_TO_WALL: The heart of MCL weighting
+ * 
+ * Given a position (particle_x, particle_y) and a direction (angle_rad),
+ * this function casts a ray and finds where it hits the field boundary.
+ * 
+ * The field is a square with walls at ±70.21 inches in X and Y.
+ * We compute parametric ray: (x, y) = (px, py) + t * (cos(θ), sin(θ))
+ * and find the minimum t > 0 where we hit a boundary.
+ * 
+ * Returns the distance along the ray (or -1 if no intersection).
+ * This is what the sensor SHOULD read if at this particle location.
+ */
+float ParticleFilterMCL::raycast_to_wall(float particle_x, float particle_y, 
+                                         float angle_rad, float max_dist) const {
+    float cos_a = std::cos(angle_rad);
+    float sin_a = std::sin(angle_rad);
+    
+    float best_dist = max_dist + 1.0f;  // Start beyond max
+    
+    // Check all 4 walls
+    // Right wall: x = FIELD_MAX_X
+    if (std::abs(cos_a) > 1e-6f) {
+        float t = (FIELD_MAX_X - particle_x) / cos_a;
+        if (t > 0.0f && t < best_dist) {
+            float y_at_wall = particle_y + t * sin_a;
+            if (y_at_wall >= FIELD_MIN_Y && y_at_wall <= FIELD_MAX_Y) {
+                best_dist = t;
+            }
+        }
     }
-    if (fabs(dy) > 1e-12) {
-        double t = (WALL_POS_Y - oy) / dy;  if (t > 0 && t < best) best = t;
-               t = (WALL_NEG_Y - oy) / dy;  if (t > 0 && t < best) best = t;
+    
+    // Left wall: x = FIELD_MIN_X
+    if (std::abs(cos_a) > 1e-6f) {
+        float t = (FIELD_MIN_X - particle_x) / cos_a;
+        if (t > 0.0f && t < best_dist) {
+            float y_at_wall = particle_y + t * sin_a;
+            if (y_at_wall >= FIELD_MIN_Y && y_at_wall <= FIELD_MAX_Y) {
+                best_dist = t;
+            }
+        }
     }
-    return best;
+    
+    // Top wall: y = FIELD_MAX_Y
+    if (std::abs(sin_a) > 1e-6f) {
+        float t = (FIELD_MAX_Y - particle_y) / sin_a;
+        if (t > 0.0f && t < best_dist) {
+            float x_at_wall = particle_x + t * cos_a;
+            if (x_at_wall >= FIELD_MIN_X && x_at_wall <= FIELD_MAX_X) {
+                best_dist = t;
+            }
+        }
+    }
+    
+    // Bottom wall: y = FIELD_MIN_Y
+    if (std::abs(sin_a) > 1e-6f) {
+        float t = (FIELD_MIN_Y - particle_y) / sin_a;
+        if (t > 0.0f && t < best_dist) {
+            float x_at_wall = particle_x + t * cos_a;
+            if (x_at_wall >= FIELD_MIN_X && x_at_wall <= FIELD_MAX_X) {
+                best_dist = t;
+            }
+        }
+    }
+    
+    return (best_dist <= max_dist) ? best_dist : -1.0f;
 }
 
-void ParticleFilterMCL::estimate() {
-    double sx = 0, sy = 0;
+/**
+ * PREDICT_SENSOR_READING: Helper for weighting
+ * 
+ * Given a particle position and sensor pose (angle, world position),
+ * predict what that sensor would read.
+ * 
+ * Uses raycast_to_wall() to find distance to boundary.
+ */
+float ParticleFilterMCL::predict_sensor_reading(float particle_x, float particle_y,
+                                               float sensor_angle_world,
+                                               float sensor_x_world, float sensor_y_world) const {
+    // If sensor is far outside field, prediction is invalid
+    if (sensor_x_world < FIELD_MIN_X - 5.0f || sensor_x_world > FIELD_MAX_X + 5.0f ||
+        sensor_y_world < FIELD_MIN_Y - 5.0f || sensor_y_world > FIELD_MAX_Y + 5.0f) {
+        return -1.0f;
+    }
+    
+    return raycast_to_wall(sensor_x_world, sensor_y_world, sensor_angle_world, MAX_READING_IN);
+}
+
+// ============================================================================
+// PUBLIC METHODS - MAIN API
+// ============================================================================
+
+/**
+ * CONSTRUCTOR: Initialize empty MCL
+ */
+ParticleFilterMCL::ParticleFilterMCL()
+    : particles_(NUM_PARTICLES),
+      est_x_(0.0f), est_y_(0.0f),
+      spread_x_(999.0f), spread_y_(999.0f) {
+    // All particles start at origin with equal weight
     for (auto& p : particles_) {
-        sx += p.x * p.weight;
-        sy += p.y * p.weight;
+        p.x = 0.0f;
+        p.y = 0.0f;
+        p.weight = 1.0f / NUM_PARTICLES;
     }
-    est_x = sx;
-    est_y = sy;
+}
 
-    double vx = 0, vy = 0;
+/**
+ * INIT: Initialize particles around a known position
+ * 
+ * Use this at startup when you have a good idea where the robot is.
+ * Particles are randomly scattered within 'spread' inches.
+ * 
+ * spread = 3-5 inches: High confidence initial position
+ * spread = 10+ inches: Lower confidence
+ */
+void ParticleFilterMCL::init(float x0, float y0, float spread) {
     for (auto& p : particles_) {
-        vx += p.weight * (p.x - est_x) * (p.x - est_x);
-        vy += p.weight * (p.y - est_y) * (p.y - est_y);
+        // Gaussian distribution centered at (x0, y0)
+        float noise_x = rng_.gaussian(spread);
+        float noise_y = rng_.gaussian(spread);
+        
+        p.x = clamp(x0 + noise_x, FIELD_MIN_X + 1.0f, FIELD_MAX_X - 1.0f);
+        p.y = clamp(y0 + noise_y, FIELD_MIN_Y + 1.0f, FIELD_MAX_Y - 1.0f);
+        p.weight = 1.0f / NUM_PARTICLES;
     }
-    spread_x = sqrt(vx);
-    spread_y = sqrt(vy);
+    
+    estimate_position();
 }
 
-void ParticleFilterMCL::resample_if_needed() {
-    double sum_sq = 0;
-    for (auto& p : particles_) sum_sq += p.weight * p.weight;
-    double n_eff = 1.0 / sum_sq;
-    if (n_eff >= N_EFF_THRESHOLD * NUM_PARTICLES) return;
-
-    std::vector<Particle> next(NUM_PARTICLES);
-    double r = rng_.uniform() / NUM_PARTICLES;
-    double c = particles_[0].weight;
-    int i = 0;
-
-    for (int m = 0; m < NUM_PARTICLES; m++) {
-        double u = r + (double)m / NUM_PARTICLES;
-        while (u > c && i < NUM_PARTICLES - 1) { i++; c += particles_[i].weight; }
-        next[m] = particles_[i];
-        next[m].weight = 1.0 / NUM_PARTICLES;
-    }
-    particles_ = next;
-
-    for (auto& p : particles_) {
-        p.x = clamp(p.x + rng_.gaussian(0, RESAMPLE_JITTER),
-                     WALL_NEG_X + 0.5, WALL_POS_X - 0.5);
-        p.y = clamp(p.y + rng_.gaussian(0, RESAMPLE_JITTER),
-                     WALL_NEG_Y + 0.5, WALL_POS_Y - 0.5);
-    }
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  ParticleFilterMCL — public methods
-// ════════════════════════════════════════════════════════════════════════════
-
-ParticleFilterMCL::ParticleFilterMCL(SensorMount front, SensorMount back,
-                                     SensorMount left,  SensorMount right,
-                                     uint8_t enabled,   uint64_t seed)
-    : mount_front(front),
-      mount_back(back),
-      mount_left(left),
-      mount_right(right),
-      enabled_sensors(enabled),
-      est_x(0), est_y(0),
-      spread_x(999), spread_y(999),
-      rng_(seed)
-{
-    particles_.resize(NUM_PARTICLES);
-}
-
-void ParticleFilterMCL::init(double x0, double y0, double spread) {
-    for (auto& p : particles_) {
-        p.x = clamp(rng_.gaussian(x0, spread), WALL_NEG_X + 1, WALL_POS_X - 1);
-        p.y = clamp(rng_.gaussian(y0, spread), WALL_NEG_Y + 1, WALL_POS_Y - 1);
-        p.weight = 1.0 / NUM_PARTICLES;
-    }
-    est_x = x0;
-    est_y = y0;
-}
-
+/**
+ * INIT_UNIFORM: Initialize particles across entire field
+ * 
+ * Use this if robot position is completely unknown.
+ * Particles are uniformly distributed across the field.
+ */
 void ParticleFilterMCL::init_uniform() {
     for (auto& p : particles_) {
-        p.x = rng_.uniform(WALL_NEG_X + 2, WALL_POS_X - 2);
-        p.y = rng_.uniform(WALL_NEG_Y + 2, WALL_POS_Y - 2);
-        p.weight = 1.0 / NUM_PARTICLES;
+        p.x = rng_.uniform(FIELD_MIN_X + 2.0f, FIELD_MAX_X - 2.0f);
+        p.y = rng_.uniform(FIELD_MIN_Y + 2.0f, FIELD_MAX_Y - 2.0f);
+        p.weight = 1.0f / NUM_PARTICLES;
     }
-    estimate();
+    
+    estimate_position();
 }
 
-void ParticleFilterMCL::predict(double dx_field, double dy_field, double noise) {
-    for (auto& p : particles_) {
-        p.x += dx_field + rng_.gaussian(0, noise);
-        p.y += dy_field + rng_.gaussian(0, noise);
-        p.x = clamp(p.x, WALL_NEG_X + 0.5, WALL_POS_X - 0.5);
-        p.y = clamp(p.y, WALL_NEG_Y + 0.5, WALL_POS_Y - 0.5);
-    }
-}
-
-void ParticleFilterMCL::update(double heading_deg,
-                               double front_mm, double back_mm,
-                               double left_mm,  double right_mm)
-{
-    double h = heading_deg * M_PI / 180.0;
-    double sh = sin(h), ch = cos(h);
-
-    // ── Rotation from robot-local frame to field frame ──
-    //  field_x = local_x * cos(h) - local_y * sin(h)
-    //  field_y = local_x * sin(h) + local_y * cos(h)
-    //
-    // Sensor facing directions in field frame:
-    //  FRONT (local 0,+1) → (-sin h, cos h)
-    //  BACK  (local 0,-1) → ( sin h,-cos h)
-    //  LEFT  (local -1,0) → (-cos h,-sin h)
-    //  RIGHT (local +1,0) → ( cos h, sin h)
-
-    struct SensorInfo {
-        uint8_t      flag;
-        SensorMount  mount;       // robot-local position
-        double       dir_x, dir_y; // facing direction in field frame
-        double       reading_mm;
-    };
-
-    SensorInfo sensors[4] = {
-        { MCL_FRONT, mount_front, -sh,  ch, front_mm },
-        { MCL_BACK,  mount_back,   sh, -ch, back_mm  },
-        { MCL_LEFT,  mount_left,  -ch, -sh, left_mm  },
-        { MCL_RIGHT, mount_right,  ch,  sh, right_mm },
-    };
-
-    // Which sensors are usable this cycle?
-    bool any_used = false;
-    bool use[4];
-    double reading_in[4];
-
-    for (int s = 0; s < 4; s++) {
-        reading_in[s] = sensors[s].reading_mm * MM_TO_IN;
-        use[s] = (enabled_sensors & sensors[s].flag)
-              && (reading_in[s] > MIN_READING_IN)
-              && (reading_in[s] < MAX_READING_IN);
-        if (use[s]) any_used = true;
-    }
-
-    if (!any_used) return;
-
-    // ── Precompute sensor field-frame offsets (same for all particles) ──
-    //  sensor_field_offset = R(h) * (local_x, local_y)
-    double sensor_off_x[4], sensor_off_y[4];
-    for (int s = 0; s < 4; s++) {
-        if (!use[s]) continue;
-        double lx = sensors[s].mount.local_x;
-        double ly = sensors[s].mount.local_y;
-        sensor_off_x[s] = lx * ch - ly * sh;
-        sensor_off_y[s] = lx * sh + ly * ch;
-    }
-
-    // ── Weight each particle ──
-    double total_w = 0.0;
-    for (auto& p : particles_) {
-        double w = 1.0;
-
-        for (int s = 0; s < 4; s++) {
-            if (!use[s]) continue;
-
-            // Sensor position in field frame for this particle
-            double sx = p.x + sensor_off_x[s];
-            double sy = p.y + sensor_off_y[s];
-
-            // Ray from sensor position in sensor facing direction → wall
-            double expected = ray_to_wall(sx, sy,
-                                          sensors[s].dir_x, sensors[s].dir_y);
-
-            w *= (expected > 0.0)
-                ? gaussian_likelihood(reading_in[s], expected, SENSOR_SIGMA)
-                : WEIGHT_FLOOR;
+/**
+ * UPDATE_AND_RESAMPLE: Main MCL update with sensor readings
+ * 
+ * THIS IS THE KEY FUNCTION - Call this every ~20ms in your main loop.
+ * 
+ * Pass robot heading (from IMU) and distance sensor readings (in mm).
+ * Function will:
+ * 1. Build SensorReading array from inputs
+ * 2. Weight particles based on sensor predictions vs actual
+ * 3. Resample to concentrate particles
+ * 4. Estimate new position
+ * 
+ * NO ODOMETRY - particles don't move, only get reweighted and resampled.
+ */
+void ParticleFilterMCL::update_and_resample(float heading_deg,
+                                           float front_mm,
+                                           float rear_mm,
+                                           float left_mm,
+                                           float right_mm) {
+    // Convert heading to radians and precompute trig
+    float heading_rad = heading_deg * M_PI / 180.0f;
+    float cos_h = std::cos(heading_rad);
+    float sin_h = std::sin(heading_rad);
+    
+    // Build sensor reading array
+    std::vector<SensorReading> readings;
+    
+    // FRONT SENSOR
+    if (front_mm > 0) {
+        float dist_in = front_mm / 25.4f;  // mm to inches
+        if (dist_in >= MIN_READING_IN && dist_in <= MAX_READING_IN) {
+            SensorReading r;
+            r.distance_in = dist_in;
+            r.std_dev = SENSOR_STD_DEV;
+            r.sensor_angle_offset = front_sensor_angle_;
+            r.sensor_x_offset = front_sensor_x_offset_;
+            r.sensor_y_offset = front_sensor_y_offset_;
+            r.valid = true;
+            readings.push_back(r);
         }
-
-        if (w < WEIGHT_FLOOR) w = WEIGHT_FLOOR;
-        p.weight = w;
-        total_w += w;
     }
-
-    // Normalise
-    if (total_w > 1e-30) {
-        for (auto& p : particles_) p.weight /= total_w;
-    } else {
-        init(est_x, est_y, 12.0);
+    
+    // REAR SENSOR
+    if (rear_mm > 0) {
+        float dist_in = rear_mm / 25.4f;
+        if (dist_in >= MIN_READING_IN && dist_in <= MAX_READING_IN) {
+            SensorReading r;
+            r.distance_in = dist_in;
+            r.std_dev = SENSOR_STD_DEV;
+            r.sensor_angle_offset = rear_sensor_angle_;
+            r.sensor_x_offset = rear_sensor_x_offset_;
+            r.sensor_y_offset = rear_sensor_y_offset_;
+            r.valid = true;
+            readings.push_back(r);
+        }
+    }
+    
+    // LEFT SENSOR
+    if (left_mm > 0) {
+        float dist_in = left_mm / 25.4f;
+        if (dist_in >= MIN_READING_IN && dist_in <= MAX_READING_IN) {
+            SensorReading r;
+            r.distance_in = dist_in;
+            r.std_dev = SENSOR_STD_DEV;
+            r.sensor_angle_offset = left_sensor_angle_;
+            r.sensor_x_offset = left_sensor_x_offset_;
+            r.sensor_y_offset = left_sensor_y_offset_;
+            r.valid = true;
+            readings.push_back(r);
+        }
+    }
+    
+    // RIGHT SENSOR
+    if (right_mm > 0) {
+        float dist_in = right_mm / 25.4f;
+        if (dist_in >= MIN_READING_IN && dist_in <= MAX_READING_IN) {
+            SensorReading r;
+            r.distance_in = dist_in;
+            r.std_dev = SENSOR_STD_DEV;
+            r.sensor_angle_offset = right_sensor_angle_;
+            r.sensor_x_offset = right_sensor_x_offset_;
+            r.sensor_y_offset = right_sensor_y_offset_;
+            r.valid = true;
+            readings.push_back(r);
+        }
+    }
+    
+    // If no valid readings, don't update
+    if (readings.empty()) {
         return;
     }
-
-    estimate();
-    resample_if_needed();
-}
-
-void ParticleFilterMCL::localise(double heading_deg,
-                                 double front_mm, double back_mm,
-                                 double left_mm,  double right_mm,
-                                 double dx_field,  double dy_field)
-{
-    predict(dx_field, dy_field);
-    update(heading_deg, front_mm, back_mm, left_mm, right_mm);
-}
-
-void ParticleFilterMCL::converge_stationary(double heading_deg,
-                                            double front_mm, double back_mm,
-                                            double left_mm,  double right_mm,
-                                            int iterations)
-{
-    for (int i = 0; i < iterations; i++) {
-        predict(0.0, 0.0, (i < 5) ? 1.5 : 0.3);
-        update(heading_deg, front_mm, back_mm, left_mm, right_mm);
-    }
-}
-
-bool ParticleFilterMCL::is_converged(double threshold) const {
-    return (spread_x < threshold && spread_y < threshold);
-}
-
-const std::vector<Particle>& ParticleFilterMCL::particles() const {
-    return particles_;
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  Global MCL instance + helper state
-// ════════════════════════════════════════════════════════════════════════════
-
-//  !! CHANGE THESE TO MATCH YOUR ROBOT !!
-//  SensorMount { local_x, local_y }
-//    local_x: + = right of center,  - = left of center
-//    local_y: + = forward of center, - = backward of center
-//    (inches from robot center to sensor face)
-
-static ParticleFilterMCL mcl(
-    { -3.75,   7.25 },   // FRONT sensor mount (left 3.75, forward 7.25)
-    { -5.25,  -5.25 },   // BACK  sensor mount (left 5.25, backward 5.25)
-    { -3.00,  -4.75 },   // LEFT  sensor mount (left 3.00, backward 4.75)
-    {  3.00,  -4.75 },   // RIGHT sensor mount (right 3.00, backward 4.75)
-    MCL_ALL
-);
-
-static pros::Task* mcl_task_ptr = nullptr;
-
-static pros::Distance* mcl_front = nullptr;
-static pros::Distance* mcl_back  = nullptr;
-static pros::Distance* mcl_left  = nullptr;
-static pros::Distance* mcl_right = nullptr;
-
-// ════════════════════════════════════════════════════════════════════════════
-//  Safe-read
-// ════════════════════════════════════════════════════════════════════════════
-
-double mcl_safe_read(pros::Distance& sensor) {
-    double mm = sensor.get();
-    if (mm < BLOCKED_MIN_MM || sensor.get_confidence() < MIN_CONFIDENCE)
-        return 0;
-    return mm;
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  One-shot reset
-// ════════════════════════════════════════════════════════════════════════════
-
-bool mcl_one_shot_reset(double start_x_guess, double start_y_guess,
-                        pros::Distance* front, pros::Distance* back,
-                        pros::Distance* left,  pros::Distance* right)
-{
-    mcl.init(start_x_guess, start_y_guess, 12.0);
-
-    double heading = chassis.odom_theta_get();
-    double f_mm = front ? mcl_safe_read(*front) : 0;
-    double b_mm = back  ? mcl_safe_read(*back)  : 0;
-    double l_mm = left  ? mcl_safe_read(*left)  : 0;
-    double r_mm = right ? mcl_safe_read(*right) : 0;
-
-    mcl.converge_stationary(heading, f_mm, b_mm, l_mm, r_mm, 25);
-
-    if (!mcl.is_converged(4.0)) {
-        if (mcl.spread_x < 8.0 && mcl.spread_y < 8.0) {
-            chassis.odom_xyt_set(mcl.est_x, mcl.est_y, heading);
-            printf("MCL one-shot fallback → (%.1f, %.1f)\n", mcl.est_x, mcl.est_y);
-            return true;
+    
+    // OBSTACLE FILTER: drop readings that disagree with the median prediction
+    // The margin can be tuned via set_obstacle_margin(). A value of 0 disables
+    // the filter. This helps ignore occasional close readings from obstacles.
+    float margin = obstacle_margin_;
+    if (margin > 0.0f) {
+        for (auto &r : readings) {
+            if (!r.valid) continue;
+            std::vector<float> preds;
+            preds.reserve(particles_.size());
+            for (const auto &p : particles_) {
+                float sx = p.x + r.sensor_x_offset * cos(heading_rad) - r.sensor_y_offset * sin(heading_rad);
+                float sy = p.y + r.sensor_x_offset * sin(heading_rad) + r.sensor_y_offset * cos(heading_rad);
+                float ang = heading_rad + r.sensor_angle_offset;
+                float pred = raycast_to_wall(sx, sy, ang, MAX_READING_IN);
+                if (pred >= 0.0f) preds.push_back(pred);
+            }
+            if (!preds.empty()) {
+                std::sort(preds.begin(), preds.end());
+                float median = preds[preds.size()/2];
+                if (std::fabs(median - r.distance_in) > margin) {
+                    // drop this measurement - likely an obstacle or unexpected object
+                    r.valid = false;
+                }
+            }
         }
-        printf("MCL one-shot FAILED (spread %.1f, %.1f)\n",
-               mcl.spread_x, mcl.spread_y);
-        return false;
     }
-
-    chassis.odom_xyt_set(mcl.est_x, mcl.est_y, heading);
-    printf("MCL one-shot → (%.1f, %.1f)\n", mcl.est_x, mcl.est_y);
-    return true;
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-//  Continuous background task
-// ════════════════════════════════════════════════════════════════════════════
-
-static void mcl_task_fn(void*) {
-    double prev_x = chassis.odom_x_get();
-    double prev_y = chassis.odom_y_get();
-
-    while (true) {
-        double cur_x = chassis.odom_x_get();
-        double cur_y = chassis.odom_y_get();
-        double dx = cur_x - prev_x;
-        double dy = cur_y - prev_y;
-        prev_x = cur_x;
-        prev_y = cur_y;
-
-        double heading = chassis.odom_theta_get();
-
-        double f_mm = mcl_front ? mcl_safe_read(*mcl_front) : 0;
-        double b_mm = mcl_back  ? mcl_safe_read(*mcl_back)  : 0;
-        double l_mm = mcl_left  ? mcl_safe_read(*mcl_left)  : 0;
-        double r_mm = mcl_right ? mcl_safe_read(*mcl_right) : 0;
-
-        mcl.localise(heading, f_mm, b_mm, l_mm, r_mm, dx, dy);
-
-        pros::delay(20);
+    
+    // WEIGHT STEP: Update particle weights based on sensors
+    weight_particles(readings, heading_rad);
+    
+    // Check if we need to resample (degeneracy check)
+    float n_eff = effective_particle_count();
+    if (n_eff < RESAMPLE_THRESHOLD * NUM_PARTICLES) {
+        resample_particles();
     }
+    
+    // ESTIMATE: Calculate position from particles
+    estimate_position();
 }
 
-void mcl_start(double start_x, double start_y,
-               pros::Distance* front, pros::Distance* back,
-               pros::Distance* left,  pros::Distance* right)
-{
-    mcl_front = front;
-    mcl_back  = back;
-    mcl_left  = left;
-    mcl_right = right;
-
-    mcl.init(start_x, start_y, 6.0);
-
-    if (!mcl_task_ptr)
-        mcl_task_ptr = new pros::Task(mcl_task_fn, nullptr, "MCL");
+/**
+ * IS_CONVERGED: Check if particles have converged
+ * 
+ * Returns true if spread in both X and Y is below max_spread.
+ */
+bool ParticleFilterMCL::is_converged(float max_spread) const {
+    return (spread_x_ <= max_spread && spread_y_ <= max_spread);
 }
 
-void mcl_stop() {
-    if (mcl_task_ptr) {
-        mcl_task_ptr->remove();
-        delete mcl_task_ptr;
-        mcl_task_ptr = nullptr;
+// ============================================================================
+// WEIGHTING - Gaussian Weight Calculation
+// ============================================================================
+/**
+ * GAUSSIAN_WEIGHT: Calculate likelihood of sensor reading
+ * 
+ * Returns a weight in [0, 1] based on how close actual reading is to predicted.
+ * Uses normal distribution (Gaussian curve):
+ *   w = exp(-0.5 * (error / std_dev)^2)
+ * 
+ * Small error → weight ≈ 1.0 (good match)
+ * Large error → weight ≈ 0.0 (bad match)
+ * 
+ * The std_dev parameter controls the "width" of acceptance:
+ * - Small std_dev = strict (only near-perfect predictions get high weight)
+ * - Large std_dev = lenient (wider acceptance)
+ */
+float ParticleFilterMCL::gaussian_weight(float measured, float expected, float std_dev) {
+    float error = measured - expected;
+    float normalized_error = error / std_dev;
+    return std::exp(-0.5f * normalized_error * normalized_error);
+}
+
+// ============================================================================
+// WEIGHTING STEP
+// ============================================================================
+/**
+ * WEIGHT_PARTICLES: Update weight of each particle
+ * 
+ * For each particle:
+ * 1. For each sensor reading:
+ *    a. Calculate where sensor is in world frame (particle position + sensor offset)
+ *    b. Find what distance sensor SHOULD read (raycast)
+ *    c. Calculate weight as Gaussian of (actual - predicted)
+ *    d. Multiply into particle's weight
+ * 2. Normalize all weights to sum to 1.0
+ * 
+ * This concentration of particles where sensor predictions match reality.
+ */
+void ParticleFilterMCL::weight_particles(const std::vector<SensorReading>& readings, float heading_rad) {
+    float cos_h = std::cos(heading_rad);
+    float sin_h = std::sin(heading_rad);
+    
+    // Reset and weigh particles
+    float max_weight = 0.0f;
+    
+    for (size_t i = 0; i < particles_.size(); i++) {
+        float weight = 1.0f;
+        
+        for (const auto& reading : readings) {
+            if (!reading.valid) continue;
+            
+            // Transform sensor position from robot frame to world frame
+            float sensor_x_world = particles_[i].x + 
+                reading.sensor_x_offset * cos_h - reading.sensor_y_offset * sin_h;
+            float sensor_y_world = particles_[i].y + 
+                reading.sensor_x_offset * sin_h + reading.sensor_y_offset * cos_h;
+            
+            // Sensor angle in world frame
+            float sensor_angle_world = heading_rad + reading.sensor_angle_offset;
+            
+            // Predict what this sensor should read
+            float predicted = predict_sensor_reading(particles_[i].x, particles_[i].y,
+                                                     sensor_angle_world,
+                                                     sensor_x_world, sensor_y_world);
+            
+            // If raycast failed, low weight
+            if (predicted < 0.0f) {
+                weight *= 0.01f;
+            } else {
+                // Calculate Gaussian weight
+                float w = gaussian_weight(reading.distance_in, predicted, reading.std_dev);
+                weight *= w;
+            }
+            
+            // Early exit if weight becomes negligible
+            if (weight < 1e-10f) {
+                weight = 1e-10f;
+                break;
+            }
+        }
+        
+        particles_[i].weight = weight;
+        if (weight > max_weight) {
+            max_weight = weight;
+        }
     }
-}
-
-bool mcl_commit() {
-    if (!mcl.is_converged(5.0)) {
-        printf("MCL skip (spread %.1f, %.1f)\n", mcl.spread_x, mcl.spread_y);
-        return false;
-    }
-    double heading = chassis.odom_theta_get();
-    chassis.odom_xy_set(mcl.est_x, mcl.est_y);
-    printf("MCL commit → (%.1f, %.1f)\n", mcl.est_x, mcl.est_y);
-    return true;
-}
-
-void mcl_print_status() {
-    printf("MCL  est=(%.1f, %.1f)  spread=(%.1f, %.1f)  %s\n",
-           mcl.est_x, mcl.est_y,
-           mcl.spread_x, mcl.spread_y,
-           mcl.is_converged(4.0) ? "CONVERGED" : "---");
-}
-
-void reset_x_front(pros::Distance& front_sensor) {
-    double heading = chassis.odom_theta_get();
-    double h_rad   = heading * M_PI / 180.0;
-
-    double dist_in = front_sensor.get() * MM_TO_IN;
-    if (dist_in < 1.0 || dist_in > 60.0) return;  // bad reading
-
-    // Sensor face position in field frame (relative to robot center)
-    double sensor_fx = -3.75 * cos(h_rad) - 7.75 * sin(h_rad);
-
-    // Front sensor direction in field X
-    double dir_x = -sin(h_rad);
-
-    // Which wall is the sensor seeing?
-    double wall_x = (dir_x < 0) ? WALL_NEG_X : WALL_POS_X;
-
-    // robot_x + sensor_fx + dist_in * dir_x = wall_x
-    double robot_x = wall_x - sensor_fx - dist_in * dir_x;
-
-    if (robot_x > WALL_NEG_X + 5 && robot_x < WALL_POS_X - 5) {
-        chassis.odom_x_set(robot_x);
-        printf("X reset → %.1f\n", robot_x);
-    }
-}
-
-// One sensor
-void reset_y(pros::Distance& sensor) {
-    double heading = chassis.odom_theta_get();
-    double h_rad   = heading * M_PI / 180.0;
-
-    double dist_in = sensor.get() * MM_TO_IN;
-    if (dist_in < 1.0 || dist_in > 60.0) return;
-
-    // Figure out which sensor was passed by checking port
-    double lx, ly, dir_y;
-    if (&sensor == &right_distance) {
-        lx = 3.0;  ly = -4.75;  dir_y = sin(h_rad);
+    
+    // Normalize weights to sum to 1.0
+    if (max_weight > 1e-10f) {
+        float sum = 0.0f;
+        for (auto& p : particles_) {
+            p.weight /= max_weight;
+            sum += p.weight;
+        }
+        
+        if (sum > 1e-10f) {
+            for (auto& p : particles_) {
+                p.weight /= sum;
+            }
+        }
     } else {
-        lx = -3.0; ly = -4.75;  dir_y = -sin(h_rad);
-    }
-
-    double sensor_fy = lx * sin(h_rad) + ly * cos(h_rad);
-    double wall_y    = (dir_y < 0) ? WALL_NEG_Y : WALL_POS_Y;
-    double robot_y   = wall_y - sensor_fy - dist_in * dir_y;
-
-    if (robot_y > WALL_NEG_Y + 5 && robot_y < WALL_POS_Y - 5) {
-        chassis.odom_y_set(robot_y);
-        printf("Y reset → %.1f\n", robot_y);
+        // All weights are zero - reset to uniform
+        float uniform_w = 1.0f / NUM_PARTICLES;
+        for (auto& p : particles_) {
+            p.weight = uniform_w;
+        }
     }
 }
 
-// Two sensors — averages both
-void reset_y(pros::Distance& left_sensor, pros::Distance& right_sensor) {
-    double heading = chassis.odom_theta_get();
-    double h_rad   = heading * M_PI / 180.0;
-
-    double r_in = right_sensor.get() * MM_TO_IN;
-    double l_in = left_sensor.get()  * MM_TO_IN;
-
-    bool r_ok = (r_in > 1.0 && r_in < 60.0);
-    bool l_ok = (l_in > 1.0 && l_in < 60.0);
-
-    if (!r_ok && !l_ok) return;
-
-    double total = 0;
-    int count = 0;
-
-    if (r_ok) {
-        double sfy   = 3.0 * sin(h_rad) + (-4.75) * cos(h_rad);
-        double dir_y = sin(h_rad);
-        double wall  = (dir_y < 0) ? WALL_NEG_Y : WALL_POS_Y;
-        total += wall - sfy - r_in * dir_y;
-        count++;
+// ============================================================================
+// RESAMPLING - Systematic Sampling
+// ============================================================================
+/**
+ * RESAMPLE_PARTICLES: Concentrate particles where likely
+ * 
+ * Algorithm: Systematic resampling
+ * 1. Imagine a "pie" where each particle gets a slice proportional to weight
+ * 2. Divide pie into N equal segments
+ * 3. Pick one random offset
+ * 4. Sample at: offset, offset+1/N, offset+2/N, ..., offset+(N-1)/N
+ * 5. For each sample point, find which slice it falls into
+ * 6. Copy that particle to new generation
+ * 
+ * Result: High-weight particles duplicated, low-weight particles removed.
+ * Particles converge to high-probability regions.
+ * 
+ * Time complexity: O(N) instead of O(N log N) or O(N^2)
+ */
+void ParticleFilterMCL::resample_particles() {
+    std::vector<Particle> new_particles;
+    new_particles.reserve(NUM_PARTICLES);
+    
+    // Compute cumulative weights
+    float inv_n = 1.0f / NUM_PARTICLES;
+    float random_offset = rng_.uniform() * inv_n;
+    
+    float cumsum = 0.0f;
+    size_t j = 0;
+    
+    for (int i = 0; i < NUM_PARTICLES; i++) {
+        // Sample point
+        float sample = random_offset + i * inv_n;
+        
+        // Find particle whose cumulative weight includes this sample
+        while (cumsum < sample && j < particles_.size() - 1) {
+            j++;
+            cumsum += particles_[j].weight;
+        }
+        
+        // Copy selected particle (with equal weight after resampling)
+        Particle new_p = particles_[j];
+        new_p.weight = inv_n;
+        new_particles.push_back(new_p);
     }
-
-    if (l_ok) {
-        double sfy   = (-3.0) * sin(h_rad) + (-4.75) * cos(h_rad);
-        double dir_y = -sin(h_rad);
-        double wall  = (dir_y < 0) ? WALL_NEG_Y : WALL_POS_Y;
-        total += wall - sfy - l_in * dir_y;
-        count++;
-    }
-
-    double robot_y = total / count;
-
-    if (robot_y > WALL_NEG_Y + 5 && robot_y < WALL_POS_Y - 5) {
-        chassis.odom_y_set(robot_y);
-        printf("Y reset → %.1f\n", robot_y);
-    }
+    
+    particles_ = new_particles;
 }
+
+// ============================================================================
+// ESTIMATION - Calculate Position from Particles
+// ============================================================================
+/**
+ * ESTIMATE_POSITION: Compute weighted average of particles
+ * 
+ * Best estimate of robot position is weighted average of all particles.
+ * Also compute spread (standard deviation) to quantify uncertainty.
+ * 
+ * Small spread = particles clustered (high confidence)
+ * Large spread = particles dispersed (low confidence)
+ */
+void ParticleFilterMCL::estimate_position() {
+    // Weighted average
+    est_x_ = 0.0f;
+    est_y_ = 0.0f;
+    
+    for (const auto& p : particles_) {
+        est_x_ += p.x * p.weight;
+        est_y_ += p.y * p.weight;
+    }
+    
+    // Weighted standard deviation
+    float var_x = 0.0f, var_y = 0.0f;
+    for (const auto& p : particles_) {
+        float dx = p.x - est_x_;
+        float dy = p.y - est_y_;
+        var_x += p.weight * dx * dx;
+        var_y += p.weight * dy * dy;
+    }
+    
+    spread_x_ = std::sqrt(var_x);
+    spread_y_ = std::sqrt(var_y);
+}
+
+// ============================================================================
+// EFFECTIVE PARTICLE COUNT - Measure Degeneracy
+// ============================================================================
+/**
+ * EFFECTIVE_PARTICLE_COUNT: How many particles actually matter?
+ * 
+ * Particles can become "degenerate" where just a few have high weight
+ * and most have negligible weight. This function computes N_eff,
+ * which ranges from 1 (all weight on one particle) to N (uniform).
+ * 
+ * N_eff = 1 / sum(w_i^2)
+ * 
+ * If N_eff < threshold, it's time to resample.
+ */
+float ParticleFilterMCL::effective_particle_count() const {
+    float sum_sq = 0.0f;
+    for (const auto& p : particles_) {
+        sum_sq += p.weight * p.weight;
+    }
+    return (sum_sq > 1e-10f) ? (1.0f / sum_sq) : 1.0f;
+}
+

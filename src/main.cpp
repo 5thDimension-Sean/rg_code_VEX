@@ -10,6 +10,9 @@
 #include "pros/rtos.hpp"
 #include "screen.hpp"
 #include "subsystems.hpp"
+#include "particle_filter_mcl.hpp"
+#include "odom_reset.hpp"
+
 
 /////
 // For installation, upgrading, documentations, and tutorials, check out our website!
@@ -55,7 +58,7 @@ void initialize() {
  
       {sawp, "SAWP", orange},
       {loader, "Loader test", gray},
-      {mcltest, "MCL test", gray},
+      {perimeter_auton, "MCL test", gray},
       // {SAWP, "13 SAWP", black},
       // {sixThreeLeft, "6 + 3 Left", black},
       // {sixThreeRight, "6 + 3 Right", black},  
@@ -140,6 +143,12 @@ void autonomous() {
   You can do cool curved motions, but you have to give your robot the best chance
   to be consistent
   */
+    mcl_set_sensor_position(FRONT, -3.75f, 7.25f, 0.0f);      // X, Y_offset, angle
+    mcl_set_sensor_position(REAR, -5.25f, -5.25f, M_PI);
+    mcl_set_sensor_position(LEFT, -3.0f, -4.75f, M_PI_2);
+    mcl_set_sensor_position(RIGHT, 3.0f, -4.75f, -M_PI_2);
+    
+    mcl_converge_and_reset(0, 0, 30);
   matchState = AUTO;
   auton_sel.selector_callback();
   //ez::as::auton_selector.selected_auton_call();  
