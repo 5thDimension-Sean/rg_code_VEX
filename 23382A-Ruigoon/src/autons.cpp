@@ -500,17 +500,16 @@ void right7() {
   set_position(-49, -16,  103.5);
 
   set_rollers(INTAKE);
-  set_drive(33.5, 75);
+  set_drive(27.5, 75);
   wait(CHAIN);
   wait(300);
   //3 balls
   if(matchState == AUTO) {
-    set_piston(piston_loader,true);
     set_piston(piston_wing, true);
   }
   chassis.pid_swing_behavior_set(ez::shortest);
   chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 15_deg, 500_ms, 500_ms);
-  chassis.pid_swing_set(LEFT_SWING, 290, 127, 25);
+  chassis.pid_swing_set(LEFT_SWING, 290, 127, 20);
   chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   //swing to goal
   wait(CHAIN);
@@ -597,7 +596,7 @@ void right7() {
   wait();
   set_turn(270, 127);
   wait();
-  set_drive(-15.5,127);
+  set_drive(-5.5,127);
   wait(500);
 
   // chassis.drive_set(-100, -100);
@@ -679,7 +678,7 @@ void rightRushCode() {
   set_position(-47, -16,  103.5);
 
   set_rollers(INTAKE);
-  set_drive(33.5, 75);
+  set_drive(27.5, 75);
   wait(CHAIN);
   wait(300);
   //3 balls
@@ -688,7 +687,7 @@ void rightRushCode() {
   }
   chassis.pid_swing_behavior_set(ez::shortest);
   chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 15_deg, 500_ms, 500_ms);
-  chassis.pid_swing_set(LEFT_SWING, 290, 127, 23);
+  chassis.pid_swing_set(LEFT_SWING, 290, 127, 20);
   chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   //swing to goal
   wait(CHAIN);
@@ -710,7 +709,7 @@ void rightRushCode() {
   wait(CHAIN);
   set_turn(225,127);
   wait(CHAIN);
-  set_drive(-9, 127);
+  set_drive(-5, 127);
   wait(CHAIN);
   //wing
   set_turn(285, 127);
@@ -724,7 +723,7 @@ void rightRushCode() {
   wait();
   set_turn(270, 127);
   wait();
-  set_drive(-15.5,127);
+  set_drive(-5.5,127);
   wait(500);
 
 
