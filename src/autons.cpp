@@ -177,13 +177,14 @@ void swing_example() {
 void threeplus3left() {
   set_rollers(INTAKE);
   chassis.drive_angle_set(-90_deg); 
-  chassis.pid_drive_set(21_in, 80, true);
+  chassis.pid_drive_set(22_in, 80, true);
   chassis.pid_wait_quick_chain();
   set_piston(loader_p,true);
   chassis.pid_turn_set(-180_deg, 60);
   chassis.pid_wait();
+
   chassis.drive_set(40, 40); 
-  pros::delay(750);
+  pros::delay(800);
   chassis.drive_set(0, 0);
 
   chassis.pid_turn_set(-180_deg, 60);
@@ -196,29 +197,44 @@ void threeplus3left() {
   pros::delay(200);
   set_rollers(SCORE);
   pros::delay(1000);
+
   chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(12_in, 100, true);
+  chassis.pid_drive_set(18_in, 100, true);
   set_piston(loader_p,false);
   chassis.pid_wait();
   set_rollers(INTAKE);
+
   chassis.pid_turn_set(45_deg, TURN_SPEED,true);
   chassis.pid_wait();
-  chassis.pid_drive_set(30_in, 80, true);
-  chassis.pid_wait();
+  chassis.pid_drive_set(33_in, 70, true);
+  chassis.pid_wait_quick_chain();
   set_piston(loader_p,true);
  
   chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(-16_in, 70, true);
-  chassis.pid_wait_quick_chain();
+
+  chassis.pid_drive_set(-9_in, 50, false);
+  set_rollers(OUTTAKE);
+  wait(200);
+  set_rollers(STOP);
+  wait(CHAIN);
+  chassis.drive_set(10,10);
+  wait(50);
+  chassis.drive_set(0,0);
+
   set_rollers(SCORE_MID);
   pros::delay(1400);
-  chassis.pid_drive_set(25_in, 100, true);
+
+  set_piston(loader_p,false);
+
+
+  chassis.pid_drive_set(38_in, 100, true);
   chassis.pid_wait();
+  set_piston(wing2_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
   chassis.pid_wait();
-  set_piston(wing_p,false);
+  set_piston(wing2_p,false);
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
@@ -227,9 +243,11 @@ void threeplus3left() {
   chassis.pid_wait_quick_chain();
 
   chassis.drive_set(127,-100);
-  wait(5000);
+  wait(3000);
 
 
+  
+  set_piston(loader_p,false);
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
 
@@ -238,7 +256,7 @@ void threeplus3left() {
 void threeplus3right() {
   set_rollers(INTAKE);
   chassis.drive_angle_set(90_deg); 
-  chassis.pid_drive_set(21_in, 80, true);
+  chassis.pid_drive_set(22_in, 80, true);
   chassis.pid_wait_quick_chain();
 
 
@@ -281,8 +299,10 @@ void threeplus3right() {
 
   chassis.pid_turn_set(180_deg, 127,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(12_in, 100, true);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(2_in, 100, true);
+  chassis.pid_wait();
+
+
   chassis.pid_turn_set(-45_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   set_rollers(INTAKE);
@@ -294,6 +314,7 @@ void threeplus3right() {
 
   chassis.pid_drive_set(5.5_in, 70, true);
   chassis.pid_wait_quick_chain();
+
   set_rollers(OUTTAKE);
   pros::delay(1600);
   chassis.pid_drive_set(-33_in, 100, true);
@@ -361,16 +382,16 @@ void right6() {
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
-  chassis.pid_drive_set(-15_in, 127, true);
+  chassis.pid_drive_set(-15_in, 127, false);
   chassis.pid_wait_quick_chain();
 
   chassis.drive_set(-100,127);
-  wait(5000);
+  wait(3000);
 
   // chassis.pid_turn_set(115_deg, 127,false);
   // chassis.pid_wait_quick_chain();
 
-
+  set_piston(loader_p,false);
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
 }
@@ -388,8 +409,9 @@ void left6() {
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(13_in, 70, true);
+  chassis.pid_drive_set(10_in, 70, true);
   chassis.pid_wait_quick_chain();
+
   chassis.drive_set(30, 30); 
   pros::delay(500);
   chassis.drive_set(0, 0);
@@ -415,13 +437,27 @@ void left6() {
   chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   set_piston(wing2_p,false);
+  set_piston(loader_p,false);
   chassis.pid_drive_set(-10_in, 80, true);
   chassis.pid_wait_quick_chain();
 
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(-23_in, 60, true);
+
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+
+  chassis.pid_drive_set(-15_in, 127, false);
   chassis.pid_wait_quick_chain();
+
+  chassis.drive_set(127,-100);
+  wait(3000);
+
+  // chassis.pid_turn_set(115_deg, 127,false);
+  // chassis.pid_wait_quick_chain();
+
+  set_piston(loader_p,false);
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+
 }
 
 
