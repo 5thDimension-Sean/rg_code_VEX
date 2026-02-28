@@ -14,6 +14,7 @@
 #include "pros/optical.hpp"  // IWYU pragma: keep
 #include "pros/rtos.hpp"  // IWYU pragma: keep
 #include "subsystems.hpp"  // IWYU pragma: keep
+#include "drive.hpp"  // IWYU pragma: keep
 
 int vltg_intake = 0;
 bool jam_toggle = true;
@@ -62,6 +63,7 @@ void set_rollers(RollerStates state) {
             break;
         case SCORE_MID:
             set_piston(scorer_p, true);
+            wait(100);
             set_rollers(425, -450);
             break;
         case STOP:
@@ -72,6 +74,7 @@ void set_rollers(RollerStates state) {
             break;
         case SCORE_MID_SLOW:
             set_piston(scorer_p, true);
+            wait(50);
             set_rollers(200, -225);
             break;
     }
