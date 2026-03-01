@@ -22,6 +22,8 @@ inline float LEFT_DISTANCE_OFFSET = 4.75;
 inline float RIGHT_DISTANCE_OFFEST = 4.75;
 inline float BACK_DISTANCE_OFFSET = 5.25;
 
+inline float WEAKWINGSPEED = 70;
+
 extern Drive chassis;
 
 // Your motors, sensors, etc. should go here.  Below are examples

@@ -46,12 +46,16 @@ void initialize() {
       {doNothing, "23382A", blue},
       {skills, "Skills", red},
       {skills2, "Skills 2", red},
-      {threeplus3left, "3+3 left", pink},
-      {threeplus3right, "3+3 right", pink},
-      {right6, "right 6", green},
-      {left6, "left 6", green},
+      {[] { threeplus3left(false); }, "3+3 left", pink},
+      {[] { threeplus3right(false); }, "3+3 right", pink},
+      {[] { right6(false); }, "right 6", green},
+      {[] { left6(false); }, "left 6", green},
 
       {doNothing, "Weak wings", blue},
+      {[] { threeplus3left(true); }, "3+3 left weak", pink},
+      {[] { threeplus3right(true); }, "3+3 right weak", pink},
+      {[] { right6(true); }, "right 6 weak", green},
+      {[] { left6(true); }, "left 6 weak", green},
  
       {sawp, "SAWP", orange},
       {loader, "Loader test", gray},
@@ -72,7 +76,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = threeplus3left; //default code
+  auton_sel.selector_callback = doNothing; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);

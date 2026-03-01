@@ -174,7 +174,7 @@ void swing_example() {
 
 
 
-void threeplus3left() {
+void threeplus3left(bool weakwing) {
   set_rollers(INTAKE);
   chassis.drive_angle_set(-90_deg); 
   chassis.pid_drive_set(22_in, 80, true);
@@ -200,7 +200,7 @@ void threeplus3left() {
 
   chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(18_in, 100, true);
+  chassis.pid_drive_set(15_in, 100, true);
   set_piston(loader_p,false);
   chassis.pid_wait();
   set_rollers(INTAKE);
@@ -228,8 +228,9 @@ void threeplus3left() {
 
   set_piston(loader_p,false);
 
+  chassis.pid_drive_constants_set(10, 0.0, 10);
 
-  chassis.pid_drive_set(38_in, 100, true);
+  chassis.pid_drive_set(36_in, 100, true);
   chassis.pid_wait();
   set_piston(wing2_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
@@ -238,22 +239,26 @@ void threeplus3left() {
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
+  default_constants();
 
-  chassis.pid_drive_set(-17_in, 100, true);
-  chassis.pid_wait_quick_chain();
+  if(weakwing) {
+    chassis.pid_drive_set(-17_in, WEAKWINGSPEED, false);
+    chassis.pid_wait_quick_chain();
+  } else {
+    chassis.pid_drive_set(-17_in, 100, true);
+    chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(127,-100);
-  wait(3000);
+    chassis.drive_set(127,-30);
+    wait(3000);
+  }
 
-
-  
   set_piston(loader_p,false);
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
 
 }
 
-void threeplus3right() {
+void threeplus3right(bool weakwing) {
   set_rollers(INTAKE);
   chassis.drive_angle_set(90_deg); 
   chassis.pid_drive_set(22_in, 80, true);
@@ -299,7 +304,7 @@ void threeplus3right() {
 
   chassis.pid_turn_set(180_deg, 127,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(2_in, 100, true);
+  chassis.pid_drive_set(20_in, 100, true);
   chassis.pid_wait();
 
 
@@ -317,7 +322,7 @@ void threeplus3right() {
 
   set_rollers(OUTTAKE);
   pros::delay(1600);
-  chassis.pid_drive_set(-33_in, 100, true);
+  chassis.pid_drive_set(-32.5_in, 100, true);
   chassis.pid_wait();
   set_piston(wing_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
@@ -326,18 +331,22 @@ void threeplus3right() {
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
-  chassis.pid_drive_set(-17_in, 127, true);
-  chassis.pid_wait_quick_chain();
+  if(weakwing) {
+    chassis.pid_drive_set(-17_in, WEAKWINGSPEED, false);
+    chassis.pid_wait_quick_chain();
+  } else {
+    chassis.pid_drive_set(-17_in, 127, true);
+    chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(-100,127);
-  wait(5000);
-
+    chassis.drive_set(-30,127);
+    wait(3000);
+  }
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   
 }
 
-void right6() {
+void right6(bool weakwing) {
   set_rollers(INTAKE);
   chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 70, 40);
   chassis.pid_wait_quick_chain(); 
@@ -382,11 +391,16 @@ void right6() {
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
-  chassis.pid_drive_set(-15_in, 127, false);
-  chassis.pid_wait_quick_chain();
+  if(weakwing) {
+    chassis.pid_drive_set(-10_in, WEAKWINGSPEED, false);
+    chassis.pid_wait_quick_chain();
+  } else {
+    chassis.pid_drive_set(-13_in, 127, false);
+    chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(-100,127);
-  wait(3000);
+    chassis.drive_set(-30,127);
+    wait(3000);
+  }
 
   // chassis.pid_turn_set(115_deg, 127,false);
   // chassis.pid_wait_quick_chain();
@@ -396,7 +410,7 @@ void right6() {
 
 }
 
-void left6() {
+void left6(bool weakwing) {
   set_rollers(INTAKE);
   chassis.pid_swing_set(ez::RIGHT_SWING, -45_deg, 70, 40);
   chassis.pid_wait_quick_chain();
@@ -446,12 +460,16 @@ void left6() {
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
-  chassis.pid_drive_set(-15_in, 127, false);
-  chassis.pid_wait_quick_chain();
+  if(weakwing) {
+    chassis.pid_drive_set(-10_in, WEAKWINGSPEED, false);
+    chassis.pid_wait_quick_chain();
+  } else {
+    chassis.pid_drive_set(-13_in, 127, false);
+    chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(127,-100);
-  wait(3000);
-
+    chassis.drive_set(127,-30);
+    wait(3000);
+  }
   // chassis.pid_turn_set(115_deg, 127,false);
   // chassis.pid_wait_quick_chain();
 
@@ -461,7 +479,6 @@ void left6() {
 }
 
 
-//weak wings
 
 
 
