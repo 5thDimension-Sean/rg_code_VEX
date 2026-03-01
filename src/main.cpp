@@ -5,6 +5,7 @@
 #include "autons.hpp"
 #include "controls.hpp"
 #include "liblvgl/llemu.hpp"
+#include "particle_filter_mcl.hpp"
 #include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
@@ -44,20 +45,17 @@ void initialize() {
 
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", blue},
+      {[] { threeplus3left(); }, "3+3 left", pink},
+      {[] { threeplus3right(false); }, "3+3 right", pink},
+      {[] { right6(); }, "right 6", green},
+      {[] { left6(); }, "left 6", green},
+
+      {doNothing, "Use Distance", blue},
+      {[] { threeplus3right(true); }, "3+3 right distance", pink},
+
+      {sawp, "SAWP", orange},
       {skills, "Skills", red},
       {skills2, "Skills 2", red},
-      {[] { threeplus3left(false); }, "3+3 left", pink},
-      {[] { threeplus3right(false); }, "3+3 right", pink},
-      {[] { right6(false); }, "right 6", green},
-      {[] { left6(false); }, "left 6", green},
-
-      {doNothing, "Weak wings", blue},
-      {[] { threeplus3left(true); }, "3+3 left weak", pink},
-      {[] { threeplus3right(true); }, "3+3 right weak", pink},
-      {[] { right6(true); }, "right 6 weak", green},
-      {[] { left6(true); }, "left 6 weak", green},
- 
-      {sawp, "SAWP", orange},
       {loader, "Loader test", gray},
       {mcltest, "MCL test", gray},
       // {SAWP, "13 SAWP", black},
@@ -76,7 +74,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = doNothing; //default code
+  auton_sel.selector_callback = [] { threeplus3right(true); }; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -255,8 +253,10 @@ void ez_template_extras() {
 void opcontrol() {
   // This is preference to what you like to drive on
   chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+  mcl_start(-42, 0,&front_distance, &rear_distance, &left_distance, &right_distance);
 
   while (true) {
+
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
     //chassis.drive_set(controlla.get_analog(ANALOG_LEFT_Y), controlla.get_analog(ANALOG_RIGHT_X)*0.75);
@@ -268,7 +268,7 @@ void opcontrol() {
     if (abs(turn) < 10) turn = 0;
 
     // scale turning
-    turn = turn * 0.65;
+    turn = turn * 0.95;
 
     chassis.drive_set(forward + turn, forward - turn);
     //chassis.drive_set(controlla.get_analog(ANALOG_LEFT_Y) * 0.12, controlla.get_analog(ANALOG_RIGHT_Y) * 0.12);
@@ -278,7 +278,7 @@ void opcontrol() {
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
         set_rollers(INTAKE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-        set_rollers(OUTTAKE);
+        set_rollers(LOW_GOAL);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
         set_rollers(OP_SCORE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
@@ -321,7 +321,7 @@ void opcontrol() {
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(-135_deg, 127,true);
       chassis.pid_wait_quick_chain();
-      chassis.pid_drive_set(-8_in, 127, true);
+      chassis.pid_drive_set(-9_in, 127, true);
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(177_deg, 127,true);
       chassis.pid_wait_quick_chain();
@@ -330,7 +330,7 @@ void opcontrol() {
     }
     
 
-    
+    mcl_commit();
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
 }

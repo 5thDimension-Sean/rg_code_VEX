@@ -32,6 +32,8 @@ lv_obj_t* colorInd = lv_obj_create(autoSelector);
 lv_obj_t* colorOverlay = lv_img_create(autoSelector);
 lv_obj_t* allianceInd = lv_obj_create(autoSelector);
 lv_obj_t* allianceOverlay = lv_img_create(autoSelector);
+lv_obj_t* weakwingBtn = lv_obj_create(autoSelector);
+lv_obj_t* weakwingLabel = lv_label_create(weakwingBtn);
 
 lv_obj_t* autonTable = lv_list_create(autoSelector);
 lv_obj_t* autonUp = lv_label_create(autoSelector);
@@ -206,6 +208,9 @@ void colorSet(Alliances color, lv_obj_t* object) {
 // Main UI
 //
 
+static void weakwingEvent(lv_event_t* e);
+
+
 void uiInit() {
     // pushback style setup
     lv_style_init(&pushback);
@@ -263,6 +268,22 @@ void uiInit() {
     lv_obj_add_flag(allianceOverlay, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_move_foreground(allianceOverlay);
 
+    // weakwingBtn setup
+    lv_obj_clear_flag(weakwingBtn, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_style(weakwingBtn, &pushback, LV_PART_MAIN);
+    lv_obj_set_style_outline_width(weakwingBtn, 0, LV_PART_MAIN);
+    lv_obj_set_size(weakwingBtn, 51, 51);
+    lv_obj_set_pos(weakwingBtn, 185, 120);
+    lv_obj_add_flag(weakwingBtn, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(weakwingBtn, weakwingEvent, LV_EVENT_CLICKED, NULL);
+    lv_obj_set_style_bg_color(weakwingBtn, weakwing ? green : red, LV_PART_MAIN);
+    lv_obj_move_foreground(weakwingBtn);
+
+    // weakwingLabel setup
+    lv_label_set_text(weakwingLabel, weakwing ? "WW" : "ww");
+    lv_obj_set_style_text_font(weakwingLabel, &lv_font_montserrat_24, LV_PART_MAIN);
+    lv_obj_center(weakwingLabel);
+
     // Set color for allianceInd
     colorSet(allianceColor, allianceInd);
 
@@ -296,6 +317,13 @@ static void selectAuton(lv_event_t* e) {
     print(1, "Auton: " + getAuton->name);
     save_selected_auton_to_sd(getAuton->name);
 }
+
+static void weakwingEvent(lv_event_t* e) {
+    weakwing = !weakwing;
+    lv_obj_set_style_bg_color(weakwingBtn, weakwing ? green : red, LV_PART_MAIN);
+    print(2, std::string("Weakwing: ") + (weakwing ? "ON" : "OFF"));
+}
+
 
 static void autonUpEvent(lv_event_t* e) {
     lv_obj_scroll_by_bounded(autonTable, 0, lv_obj_get_height(autonTable), LV_ANIM_ON); 
@@ -522,6 +550,7 @@ void autoSelectorInit() {
     lv_obj_move_foreground(allianceInd);
     lv_obj_move_foreground(colorOverlay);
     lv_obj_move_foreground(allianceOverlay);
+    lv_obj_move_foreground(weakwingBtn);
 
     // Set color for allianceInd
     colorSet(allianceColor, allianceInd);

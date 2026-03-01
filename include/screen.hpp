@@ -5,7 +5,7 @@
 #include "autons.hpp"
 #include "controls.hpp"
 
-const lv_color32_t theme_color = lv_color_hex(0x01b1f0);
+const lv_color32_t theme_color = lv_color_hex(0x76d3f5);
 const lv_color32_t theme_accent = lv_color_hex(0xffffff);
 const lv_color32_t red = lv_color_hex(0xff3643);
 const lv_color32_t orange = lv_color_hex(0xffa500);

@@ -19,6 +19,7 @@
 int vltg_intake = 0;
 bool jam_toggle = true;
 bool jammed = false;
+bool weakwing = false;
 
 #pragma region motors
 
@@ -76,6 +77,9 @@ void set_rollers(RollerStates state) {
             set_piston(scorer_p, true);
             wait(50);
             set_rollers(200, -225);
+            break;
+        case LOW_GOAL:
+            set_rollers(-350, -50);
             break;
     }
 }

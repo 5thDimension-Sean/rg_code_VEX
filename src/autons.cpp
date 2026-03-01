@@ -174,17 +174,18 @@ void swing_example() {
 
 
 
-void threeplus3left(bool weakwing) {
+
+void threeplus3left() {
   set_rollers(INTAKE);
   chassis.drive_angle_set(-90_deg); 
-  chassis.pid_drive_set(22_in, 80, true);
+  chassis.pid_drive_set(21_in, 80, true);
   chassis.pid_wait_quick_chain();
   set_piston(loader_p,true);
   chassis.pid_turn_set(-180_deg, 60);
   chassis.pid_wait();
 
   chassis.drive_set(40, 40); 
-  pros::delay(800);
+  pros::delay(900);
   chassis.drive_set(0, 0);
 
   chassis.pid_turn_set(-180_deg, 60);
@@ -230,7 +231,7 @@ void threeplus3left(bool weakwing) {
 
   chassis.pid_drive_constants_set(10, 0.0, 10);
 
-  chassis.pid_drive_set(36_in, 100, true);
+  chassis.pid_drive_set(33.5_in, 100, true);
   chassis.pid_wait();
   set_piston(wing2_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
@@ -245,11 +246,12 @@ void threeplus3left(bool weakwing) {
     chassis.pid_drive_set(-17_in, WEAKWINGSPEED, false);
     chassis.pid_wait_quick_chain();
   } else {
-    chassis.pid_drive_set(-17_in, 100, true);
+    chassis.pid_drive_set(-17_in, 100, false);
     chassis.pid_wait_quick_chain();
-
-  chassis.drive_set(127,-30);
-  wait(3000);
+    
+    chassis.drive_set(127,-30);
+    wait(1000);
+  }
 
 
   
@@ -259,11 +261,36 @@ void threeplus3left(bool weakwing) {
 
 }
 
-void threeplus3right(bool weakwing) {
+void threeplus3right(bool usedistance) {
   set_rollers(INTAKE);
   chassis.drive_angle_set(90_deg); 
-  chassis.pid_drive_set(22_in, 80, true);
+
+  chassis.pid_drive_set(13_in, 80, true);
   chassis.pid_wait_quick_chain();
+
+  const int target_mm = 400;
+
+  // Phase 1: approach fast
+  chassis.drive_set(40, 40);
+  while (front_distance.get_distance() > 560) {  // "gate" distance
+    pros::delay(20);
+  }
+  chassis.drive_set(0, 0);
+  pros::delay(60); // let inertia die
+
+  // Phase 2: compute remaining and finish slowly with encoders
+  int d = front_distance.get_distance();              // current mm from wall
+  double remaining_in = (d - target_mm) / 25.4;       // inches to move forward
+
+  // subtract a small lead to cancel sensor lag + roll
+  remaining_in -= 1.5;  // tune 1.0–2.5 depending on your robot
+
+  // clamp so you don't do something crazy if sensor glitches
+  if (remaining_in < 0) remaining_in = 0;
+  if (remaining_in > 12) remaining_in = 12;
+
+  set_drive(remaining_in, 55, true, false);  // correction=true => your pid_odom_set
+  wait();
 
 
 
@@ -287,13 +314,14 @@ void threeplus3right(bool weakwing) {
 
   chassis.pid_turn_set(180_deg, 127);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(-24_in, 80, false);
+  chassis.pid_drive_set(-22_in, 80, true);
 
   //for color sensor only
   // set_rollers(OUTTAKE);
   // wait(210);
   // set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
+
   chassis.drive_set(-50, -50); 
   set_rollers(OUTTAKE);
   pros::delay(200);
@@ -303,51 +331,97 @@ void threeplus3right(bool weakwing) {
   set_piston(loader_p,false);
 
 
-  chassis.pid_turn_set(180_deg, 127,true);
-  chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(20_in, 100, true);
-  chassis.pid_wait();
-
-
-  chassis.pid_turn_set(-45_deg, TURN_SPEED,true);
-  chassis.pid_wait_quick_chain();
-  set_rollers(INTAKE);
-  chassis.pid_drive_set(29_in, 80, false);
-  chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(10_in, 60, true);
+  chassis.pid_turn_set(180_deg, 127,false);
   chassis.pid_wait_quick_chain();
 
+  if(usedistance) {
+    chassis.pid_drive_set(7_in, 127, true);
+    chassis.pid_wait();
 
-  chassis.pid_drive_set(5.5_in, 70, true);
-  chassis.pid_wait_quick_chain();
+    set_rollers(INTAKE);
 
-  set_rollers(OUTTAKE);
-  pros::delay(1600);
-  chassis.pid_drive_set(-32.5_in, 100, true);
-  chassis.pid_wait();
-  set_piston(wing_p,true);
-  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
-  chassis.pid_wait();
-  set_piston(wing_p,false);
 
-  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+    float front_raw = front_distance.get();
+    float left_raw  = left_distance.get();
 
-  if(weakwing) {
-    chassis.pid_drive_set(-17_in, WEAKWINGSPEED, false);
+    float x = -70.0 + ((front_raw / 25.4) + 7.25);
+    float y = -70.0 + ((left_raw / 25.4) + 3.0);
+
+    int targetx = -20;
+    int targety = -20;
+
+    float dx = targetx - x;
+    float dy = targety - y;
+    float thetaturn = atan2(-dx, dy) * (180.0 / M_PI);
+    if (thetaturn < 0) thetaturn += 360;
+
+    set_turn(thetaturn, 70);
+    wait();
+
+    float distForward = sqrt(dx * dx + dy * dy);
+    set_drive(distForward - 3.5, DRIVE_SPEED);
+    wait();
+
+      
+    chassis.pid_turn_set(-45_deg, TURN_SPEED,true);
     chassis.pid_wait_quick_chain();
+
+    chassis.pid_drive_set(9_in, 70, false);
+    chassis.pid_wait_quick_chain();
+    
+        
   } else {
-    chassis.pid_drive_set(-17_in, 127, true);
+    chassis.pid_drive_set(12_in, 100, true);
     chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(-30,127);
-  wait(5000);
+
+    chassis.pid_turn_set(-45_deg, TURN_SPEED,true);
+    chassis.pid_wait_quick_chain();
+    set_rollers(INTAKE);
+
+    chassis.pid_drive_constants_set(14, 0.0, 20);
+    chassis.pid_drive_exit_condition_set(80_ms, 2_in, 200_ms, 4_in, 400_ms, 400_ms);
+
+    chassis.pid_drive_set(39_in, 80, true);
+    chassis.pid_wait_until(30_in);
+
+
+    chassis.pid_drive_set(9_in, 70, false);
+    chassis.pid_wait_quick_chain();
+
+  }
+
+  set_rollers(LOW_GOAL);
+  pros::delay(1600);
+  // chassis.pid_drive_set(-22_in, 100, true);
+  // chassis.pid_wait_quick_chain();
+  // set_piston(wing_p,true);
+  // chassis.pid_turn_set(180_deg, TURN_SPEED,true);
+  // chassis.pid_wait_quick_chain();
+  // set_piston(wing_p,false);
+
+  // chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
+
+  // default_constants();
+
+  // if(weakwing) {
+  //   chassis.pid_drive_set(-17_in, WEAKWINGSPEED, false);
+  //   chassis.pid_wait_quick_chain();
+  // } else {
+  //   chassis.pid_drive_set(-17_in, 127, false);
+  //   chassis.pid_wait_quick_chain();
+
+  //   chassis.drive_set(-30,127);
+  //   wait(1000);
+  // }
 
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   
 }
 
-void right6(bool weakwing) {
+
+void right6() {
   set_rollers(INTAKE);
   chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 70, 40);
   chassis.pid_wait_quick_chain(); 
@@ -400,7 +474,7 @@ void right6(bool weakwing) {
     chassis.pid_wait_quick_chain();
 
     chassis.drive_set(-30,127);
-    wait(3000);
+    wait(1000);
   }
 
   // chassis.pid_turn_set(115_deg, 127,false);
@@ -411,7 +485,7 @@ void right6(bool weakwing) {
 
 }
 
-void left6(bool weakwing) {
+void left6() {
   set_rollers(INTAKE);
   chassis.pid_swing_set(ez::RIGHT_SWING, -45_deg, 70, 40);
   chassis.pid_wait_quick_chain();
@@ -420,7 +494,7 @@ void left6(bool weakwing) {
   // chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(21.5_in, 127, true);
+  chassis.pid_drive_set(19.5_in, 127, true);
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
@@ -447,13 +521,13 @@ void left6(bool weakwing) {
   // chassis.pid_wait_quick_chain();
 
   set_piston(wing2_p,true);
-  chassis.pid_drive_set(8_in, 80, true);
+  chassis.pid_drive_set(9_in, 80, true);
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   set_piston(wing2_p,false);
   set_piston(loader_p,false);
-  chassis.pid_drive_set(-10_in, 80, true);
+  chassis.pid_drive_set(-11_in, 80, true);
   chassis.pid_wait_quick_chain();
 
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
@@ -469,7 +543,7 @@ void left6(bool weakwing) {
     chassis.pid_wait_quick_chain();
 
     chassis.drive_set(127,-30);
-    wait(3000);
+    wait(1000);
   }
   // chassis.pid_turn_set(115_deg, 127,false);
   // chassis.pid_wait_quick_chain();
