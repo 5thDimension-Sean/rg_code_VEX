@@ -248,7 +248,7 @@ void threeplus3left(bool weakwing) {
     chassis.pid_drive_set(-17_in, 100, true);
     chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(127,-100);
+  chassis.drive_set(127,-30);
   wait(3000);
 
 
@@ -339,7 +339,7 @@ void threeplus3right(bool weakwing) {
     chassis.pid_drive_set(-17_in, 127, true);
     chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(-100,127);
+  chassis.drive_set(-30,127);
   wait(5000);
 
 
