@@ -237,7 +237,7 @@ void opcontrol() {
 
     // scale turning
     turn = turn * 0.95;
-
+ba
     chassis.drive_set(forward + turn, forward - turn);
     //chassis.drive_set(controlla.get_analog(ANALOG_LEFT_Y) * 0.12, controlla.get_analog(ANALOG_RIGHT_Y) * 0.12);
     //print(2, "Left: " + std::to_string(controlla.get_analog(ANALOG_LEFT_Y)));
