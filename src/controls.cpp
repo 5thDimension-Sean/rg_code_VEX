@@ -63,7 +63,7 @@ void set_rollers(RollerStates state) {
             break;
         case SCORE_MID:
             set_piston(scorer_p, true);
-            wait(100);
+            wait(150);
             set_rollers(425, -450);
             break;
         case STOP:

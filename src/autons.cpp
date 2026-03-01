@@ -200,7 +200,7 @@ void threeplus3left() {
 
   chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(18_in, 100, true);
+  chassis.pid_drive_set(15_in, 100, true);
   set_piston(loader_p,false);
   chassis.pid_wait();
   set_rollers(INTAKE);
@@ -228,8 +228,9 @@ void threeplus3left() {
 
   set_piston(loader_p,false);
 
+  chassis.pid_drive_constants_set(10, 0.0, 10);
 
-  chassis.pid_drive_set(38_in, 100, true);
+  chassis.pid_drive_set(36_in, 100, true);
   chassis.pid_wait();
   set_piston(wing2_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
@@ -238,6 +239,7 @@ void threeplus3left() {
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
+  default_constants();
 
   chassis.pid_drive_set(-17_in, 100, true);
   chassis.pid_wait_quick_chain();
@@ -245,8 +247,6 @@ void threeplus3left() {
   chassis.drive_set(127,-100);
   wait(3000);
 
-
-  
   set_piston(loader_p,false);
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
@@ -299,7 +299,7 @@ void threeplus3right() {
 
   chassis.pid_turn_set(180_deg, 127,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(2_in, 100, true);
+  chassis.pid_drive_set(20_in, 100, true);
   chassis.pid_wait();
 
 
@@ -317,7 +317,7 @@ void threeplus3right() {
 
   set_rollers(OUTTAKE);
   pros::delay(1600);
-  chassis.pid_drive_set(-33_in, 100, true);
+  chassis.pid_drive_set(-32.5_in, 100, true);
   chassis.pid_wait();
   set_piston(wing_p,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
@@ -330,7 +330,7 @@ void threeplus3right() {
   chassis.pid_wait_quick_chain();
 
   chassis.drive_set(-100,127);
-  wait(5000);
+  wait(3000);
 
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
