@@ -540,59 +540,111 @@ void drive_until_distance(
 
 
 
-// ---------- Your loaderdrive with filtering ----------
 void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
-	// --- Drive into match loader (sensor gate + encoder finish) ---
-	const int loader_target_mm = 160;   // distance when "in" the loader
+  const int loader_target_mm = 160;
+  const int PROX_THRESHOLD = 200;
+  const int EMPTY_TIMEOUT_MS = 200;
 
-	// turn optical light ON
-	loadercolor.set_led_pwm(100);
+  loadercolor.set_led_pwm(100);
 
-	// Phase 1: push in using loadSpeed until we're near the loader
-	chassis.drive_set(loadSpeed, loadSpeed);
-	uint32_t t0 = pros::millis();
-	while (front_distance.get_distance() > loader_target_mm && (pros::millis() - t0) < 1500) {
-	pros::delay(20);
-	}
+  // --- Phase 1: Drive in, detect color early ---
+  bool rejected = false;
+  chassis.drive_set(loadSpeed, loadSpeed);
+  uint32_t t0 = pros::millis();
 
-	// Phase 3: stay seated + hue check
-	chassis.drive_set(20, 20);
+  while (front_distance.get_distance() > loader_target_mm && (pros::millis() - t0) < 1500) {
+    int prox = loadercolor.get_proximity();
+    if (prox > PROX_THRESHOLD) {
+      double hue = loadercolor.get_hue();
+      bool isBlue = (hue > 180 && hue < 270);
+      bool isRed  = (hue < 30 || hue > 330);
 
-	const int PROX_THRESHOLD = 200; // tune this — confirms ball is actually present
+      if (mode == BallMode::BLUE_ONLY && isRed)  { rejected = true; break; }
+      if (mode == BallMode::RED_ONLY  && isBlue)  { rejected = true; break; }
+    }
+    pros::delay(10);
+  }
 
-	uint32_t tStart = pros::millis();
-	bool rejected = false;
+  if (rejected) {
+    chassis.drive_set(-127, -127);
+    set_piston(loader_p, false);
+    pros::delay(200);
+    chassis.drive_set(0, 0);
+    loadercolor.set_led_pwm(0);
+    return;
+  }
 
-	while ((int)(pros::millis() - tStart) < loadtime_ms) {
-		int prox = loadercolor.get_proximity();
+  // --- Phase 2: Stay seated, keep checking ---
+  chassis.drive_set(20, 20);
 
-		if (prox > PROX_THRESHOLD) {               // ball is actually in front of sensor
-			double hue = loadercolor.get_hue();
+  uint32_t tStart = pros::millis();
+  uint32_t lastBallSeen = pros::millis();
 
-			bool isBlue = (hue > 180 && hue < 270);
-			bool isRed  = (hue < 30 || hue > 330);
+  while ((int)(pros::millis() - tStart) < loadtime_ms) {
+    int prox = loadercolor.get_proximity();
+    double hue = loadercolor.get_hue();
 
-			if (mode == BallMode::BLUE_ONLY && isRed)  { rejected = true; break; }
-			if (mode == BallMode::RED_ONLY  && isBlue)  { rejected = true; break; }
-		}
+    bool ballPresent = (prox > PROX_THRESHOLD);
+    bool isBlue = (hue > 180 && hue < 270);
+    bool isRed  = (hue < 30 || hue > 330);
 
-		pros::delay(10);  // match sensor update rate, no point polling faster
-	}
+    if (ballPresent) {
+      lastBallSeen = pros::millis();
+    }
 
-	// react IMMEDIATELY on rejection
-	if (rejected) {
-		set_rollers(STOP);
-		chassis.drive_set(-80, -80);   // reverse hard to stop feeding
-		set_piston(loader_p, false);
-		pros::delay(150);              // give time to back off
-		chassis.drive_set(0, 0);
+    // BLUE_ONLY: reject red balls
+    if (mode == BallMode::BLUE_ONLY && ballPresent && isRed)  { rejected = true; break; }
+    // RED_ONLY: reject blue balls
+    if (mode == BallMode::RED_ONLY  && ballPresent && isBlue)  { rejected = true; break; }
+    // EMPTY: exit when no ball seen for a while
+    if (mode == BallMode::EMPTY) {
+      if ((pros::millis() - lastBallSeen) > EMPTY_TIMEOUT_MS) break;
+    }
+    // ALL: never breaks early, runs full timer
+
+    pros::delay(10);
+  }
+
+  if (rejected) {
+    chassis.drive_set(-127, -127);
+    set_piston(loader_p, false);
+    pros::delay(200);
+    chassis.drive_set(0, 0);
+  } else {
+    set_piston(loader_p, false);
+    chassis.drive_set(0, 0);
+  }
+
+  loadercolor.set_led_pwm(0);
+}
+
+void driveTowardsLoader(int distance, drive_directions direction) {
+	const int target_mm = distance;
+	int sign = (direction == 0) ? 1 : -1;
+
+	// Phase 1: approach fast
+	chassis.drive_set(40 * sign, 40 * sign);
+	if (direction == 0) {
+		while (front_distance.get_distance() > 560)
+			pros::delay(20);
 	} else {
-		set_rollers(STOP);
-		set_piston(loader_p, false);
-		chassis.drive_set(0, 0);
+		while (front_distance.get_distance() < 340)
+			pros::delay(20);
 	}
+	chassis.drive_set(0, 0);
+	pros::delay(60); // let inertia die
 
-	// turn optical light OFF
-	loadercolor.set_led_pwm(0);
+	// Phase 2: compute remaining and finish slowly with encoders
+	int d = front_distance.get_distance();
+	double remaining_in = abs(d - target_mm) / 25.4;
 
+	// subtract a small lead to cancel sensor lag + roll
+	remaining_in -= 1.5;
+
+	// clamp so you don't do something crazy if sensor glitches
+	if (remaining_in < 0) remaining_in = 0;
+	if (remaining_in > 12) remaining_in = 12;
+
+	set_drive(remaining_in * sign, 55, true, false);
+	wait();
 }
