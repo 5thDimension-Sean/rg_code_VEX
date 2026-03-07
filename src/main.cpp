@@ -45,6 +45,7 @@ void initialize() {
 
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", blue},
+      {drive_example, "Drive example", cyan},
       {[] { threeplus3left(); }, "3+3 left", pink},
       {[] { threeplus3right(false); }, "3+3 right", pink},
       {[] { right6(); }, "right 6", green},
@@ -121,6 +122,7 @@ void competition_initialize() {
  * from where it left off.
  */
 void autonomous() {
+  default_constants();
   chassis.pid_targets_reset();                // Resets PID targets to 0
   chassis.drive_imu_reset();                  // Reset gyro position to 0
   chassis.drive_sensor_reset();               // Reset drive sensors to 0
@@ -271,6 +273,7 @@ void opcontrol() {
     turn = turn * 0.95;
 
     chassis.drive_set(forward + turn, forward - turn);
+
     //chassis.drive_set(controlla.get_analog(ANALOG_LEFT_Y) * 0.12, controlla.get_analog(ANALOG_RIGHT_Y) * 0.12);
     //print(2, "Left: " + std::to_string(controlla.get_analog(ANALOG_LEFT_Y)));
     //print(3, "Right: " + std::to_string(controlla.get_analog(ANALOG_RIGHT_Y)));
@@ -299,6 +302,7 @@ void opcontrol() {
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
       set_piston(wing2_p,!wing2_p.get());
     }
+
     // if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
     //   set_piston(scorer_p,!scorer_p.get());
     // }

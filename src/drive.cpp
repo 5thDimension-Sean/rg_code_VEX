@@ -543,7 +543,7 @@ void drive_until_distance(
 void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   const int loader_target_mm = 160;
   const int PROX_THRESHOLD = 200;
-  const int EMPTY_TIMEOUT_MS = 200;
+  const int EMPTY_TIMEOUT_MS = 100;
 
   loadercolor.set_led_pwm(100);
 
@@ -622,29 +622,37 @@ void driveTowardsLoader(int distance, drive_directions direction) {
 	const int target_mm = distance;
 	int sign = (direction == 0) ? 1 : -1;
 
-	// Phase 1: approach fast
-	chassis.drive_set(40 * sign, 40 * sign);
-	if (direction == 0) {
-		while (front_distance.get_distance() > 560)
-			pros::delay(20);
-	} else {
-		while (front_distance.get_distance() < 340)
-			pros::delay(20);
+	const double kP = 0.15;        // tune this: higher = more aggressive
+	const int max_speed = 80;
+	const int min_speed = 15;      // minimum power to overcome friction
+	const int tolerance = 5;      // mm, close enough to stop
+	const int settle_count = 5;    // consecutive cycles within tolerance to confirm
+
+	int count = 0;
+
+	while (count < settle_count) {
+		int d = front_distance.get_distance();
+		int error = (d - target_mm) * sign;  // positive = still need to move
+
+		if (abs(d - target_mm) < tolerance) {
+			chassis.drive_set(0, 0);
+			count++;
+		} else {
+			count = 0;
+			int speed = (int)(kP * abs(d - target_mm));
+
+			if (speed > max_speed) speed = max_speed;
+			if (speed < min_speed) speed = min_speed;
+
+			if (error > 0)
+				chassis.drive_set(speed * sign, speed * sign);
+			else
+				chassis.drive_set(-speed * sign, -speed * sign);  // overshot, correct back
+
+			count = 0;
+		}
+		pros::delay(10);
 	}
+
 	chassis.drive_set(0, 0);
-	pros::delay(60); // let inertia die
-
-	// Phase 2: compute remaining and finish slowly with encoders
-	int d = front_distance.get_distance();
-	double remaining_in = abs(d - target_mm) / 25.4;
-
-	// subtract a small lead to cancel sensor lag + roll
-	remaining_in -= 1.5;
-
-	// clamp so you don't do something crazy if sensor glitches
-	if (remaining_in < 0) remaining_in = 0;
-	if (remaining_in > 12) remaining_in = 12;
-
-	set_drive(remaining_in * sign, 55, true, false);
-	wait();
 }
