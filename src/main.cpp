@@ -11,6 +11,9 @@
 #include "pros/rtos.hpp"
 #include "screen.hpp"
 #include "subsystems.hpp"
+#include <vector>
+#include <cstdlib>
+#include <string>
 
 /////
 // For installation, upgrading, documentations, and tutorials, check out our website!
@@ -75,7 +78,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = skills; //default code
+  auton_sel.selector_callback = [] { threeplus3right(true); }; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);

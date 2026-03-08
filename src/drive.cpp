@@ -643,40 +643,35 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   loadercolor.set_led_pwm(0);
 }
 
-void driveTowardsLoader(int distance, drive_directions direction) {
-	const int target_mm = distance;
-	int sign = (direction == 0) ? 1 : -1;
-
-	const double kP = 0.15;        // tune this: higher = more aggressive
+void driveTowardsLoader(int target_mm, pros::Distance& sensor) {
+	const double kP = 0.15;
 	const int max_speed = 80;
-	const int min_speed = 15;      // minimum power to overcome friction
-	const int tolerance = 5;      // mm, close enough to stop
-	const int settle_count = 5;    // consecutive cycles within tolerance to confirm
+	const int min_speed = 15;
+	const int tolerance = 5; //mm
+	const int settle_count = 5;
 
 	int count = 0;
 
 	while (count < settle_count) {
-		int d = front_distance.get_distance();
-		int error = (d - target_mm) * sign;  // positive = still need to move
+		int d = sensor.get_distance();
+		int error = d - target_mm;
 
-		if (abs(d - target_mm) < tolerance) {
+		if (abs(error) < tolerance) {
 			chassis.drive_set(0, 0);
 			count++;
 		} else {
 			count = 0;
-			int speed = (int)(kP * abs(d - target_mm));
+			int speed = (int)(kP * abs(error));
 
 			if (speed > max_speed) speed = max_speed;
 			if (speed < min_speed) speed = min_speed;
 
 			if (error > 0)
-				chassis.drive_set(speed * sign, speed * sign);
+				chassis.drive_set(speed, speed);
 			else
-				chassis.drive_set(-speed * sign, -speed * sign);  // overshot, correct back
-
-			count = 0;
+				chassis.drive_set(-speed, -speed);
 		}
-		pros::delay(10);
+		pros::delay(5);
 	}
 
 	chassis.drive_set(0, 0);
