@@ -1175,21 +1175,23 @@ void skills() {
   chassis.pid_drive_set(20_in, 110, true);
   chassis.pid_wait_quick_chain();
   
-  driveTowardsLoader(405,fwd);
+  driveTowardsLoader(410,fwd);
 
   chassis.pid_turn_set(-180_deg, 60);
   set_rollers(INTAKE);
   set_piston(loader_p, true);
   chassis.pid_wait_quick_chain();
   
-  chassis.pid_drive_set(5_in, 60, true);
+  chassis.pid_drive_set(6_in, 60, true);
   chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(15, 15); 
-  pros::delay(2000);
-  chassis.drive_set(0, 0);
+  // chassis.drive_set(40, 40); 
+  // pros::delay(2000);
+  // chassis.drive_set(0, 0);
+  loaderdrive(60, 2500, BallMode::EMPTY);
 
-  chassis.pid_drive_set(-4_in, 127, false);
+
+  chassis.pid_drive_set(-2_in, 127, false);
   chassis.pid_wait_quick_chain();
   set_piston(loader_p, false);
   set_rollers(STOP);
@@ -1225,7 +1227,7 @@ void skills() {
   chassis.pid_turn_set(-90, TURN_SPEED);
   chassis.pid_wait();
 
-  driveTowardsLoader(360,rev);
+  driveTowardsLoader(410,rev);
 
   chassis.pid_turn_set(0, 60);
   chassis.pid_wait();
@@ -1247,13 +1249,15 @@ void skills() {
   
   chassis.pid_turn_set(0_deg, 127);
   chassis.pid_wait();
+
   //////////////////////////////////////other side matchloader
   set_piston(loader_p, true);
   chassis.pid_drive_set(24_in, 60, true);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
-  chassis.drive_set(40,40); 
-  pros::delay(1500);
+  // chassis.drive_set(40,40); 
+  // pros::delay(1500);
+  loaderdrive(60, 2500, BallMode::EMPTY);
 
   //////////////////////////////////score the second match loader's balls
   chassis.pid_turn_set(0_deg, 127);
@@ -1276,7 +1280,7 @@ void skills() {
 
   //leave goal
   chassis.pid_turn_set(0_deg, 127);
-  chassis.pid_wait();
+  chassis.pid_wait_quick_chain();
   chassis.pid_drive_set(6_in, 127, true);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
@@ -1293,7 +1297,8 @@ void skills() {
   chassis.pid_turn_set(90_deg, 60);
   chassis.pid_wait();
   
-  driveTowardsLoader(415,fwd);
+  driveTowardsLoader(420,fwd);
+  wait(60);
 
   ///////////////////////////////////////////third loader
   chassis.pid_turn_set(0_deg, TURN_SPEED);
@@ -1302,11 +1307,14 @@ void skills() {
   chassis.pid_wait();
   chassis.pid_drive_set(16_in, 60, true);
   chassis.pid_wait_quick_chain();
-  chassis.drive_set(30, 30); 
-  pros::delay(1600);
-  chassis.drive_set(0, 0);
 
-  chassis.pid_drive_set(-4_in, 127, false);
+  loaderdrive(60, 2500, BallMode::EMPTY);
+
+  // chassis.drive_set(30, 30); 
+  // pros::delay(1600);
+  // chassis.drive_set(0, 0);
+
+  chassis.pid_drive_set(-2_in, 127, false);
   chassis.pid_wait_quick_chain();
   set_piston(loader_p, false);
   // chassis.pid_turn_set(90_deg, TURN_SPEED);
@@ -1363,15 +1371,20 @@ void skills() {
   chassis.drive_set(0, 0);
   //////////////////////////////////////last match loader
   set_piston(loader_p, true);
-  chassis.pid_turn_set(177_deg, TURN_SPEED);
+  chassis.pid_turn_set(175_deg, TURN_SPEED);
   wait();
   chassis.pid_drive_set(24_in, 60, true);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(177_deg, TURN_SPEED);
-  chassis.pid_wait();
-  chassis.drive_set(50, 50); 
-  pros::delay(2000);
+  chassis.pid_wait_quick_chain();
+
+  chassis.pid_drive_set(16_in, 60, true);
+  chassis.pid_wait_quick_chain();
+  // chassis.drive_set(50, 50); 
+  // pros::delay(2000);
+  loaderdrive(60, 2500, BallMode::EMPTY);
+
 
   //////////////////////////////////last score
   chassis.pid_turn_set(177_deg, TURN_SPEED);
@@ -1402,27 +1415,17 @@ void skills() {
   while(imu.get_heading() < 350) {
     pros::delay(20);
   }
-
-  chassis.pid_turn_set(-92_deg, 127,true);
-  wait();
-
-  chassis.drive_set(127,127);
-
-  wait(200);
-  
-  chassis.pid_turn_set(-92_deg, 127,true);
-  wait();
-
-  chassis.drive_set(127,127);
-
+  chassis.drive_set(0,0);
+ 
+  chassis.drive_set(80,90);
 
   while(parkcolor.get_hue() < 5 || parkcolor.get_hue() > 20) {
-    pros::delay(20);
+    pros::delay(10);
   }
   
   wait(100);
 
-  chassis.pid_turn_set(-87_deg, 127,true);
+  chassis.pid_turn_set(-87_deg, 100,true);
   wait();
 
   chassis.drive_set(-50,-50);
@@ -1476,18 +1479,10 @@ void loader() { //loader color sensor test
   set_rollers(INTAKE);
   
   //default to red alliance
-  if(allianceColor==BLUE) {
-    loaderdrive(50, 1500, BallMode::BLUE_ONLY);
-  } else {
-    loaderdrive(50, 1500, BallMode::RED_ONLY);
-  }
+  
+  loaderdrive(40, 2500, BallMode::EMPTY);
+
   set_rollers(STOP);
   set_piston(loader_p,false);
 
-
-  chassis.drive_set(-127,-127);
-  set_rollers(OUTTAKE);
-  pros::delay(200);
-  set_rollers(STOP);
-  chassis.drive_set(0,0);
 }

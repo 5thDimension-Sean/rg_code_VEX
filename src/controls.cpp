@@ -79,7 +79,7 @@ void set_rollers(RollerStates state) {
             set_rollers(200, -225);
             break;
         case LOW_GOAL:
-            set_rollers(-350, -50);
+            set_rollers(-350, -100,-100);
             break;
     }
 }

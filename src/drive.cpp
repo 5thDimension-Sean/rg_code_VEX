@@ -539,20 +539,33 @@ void drive_until_distance(
 }
 
 
-
 void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   const int loader_target_mm = 160;
   const int PROX_THRESHOLD = 200;
-  const int EMPTY_TIMEOUT_MS = 100;
+  const int EMPTY_TIMEOUT_MS = 200;
+  const int UNJAM_TIME_MS = 750;
+  const int UNJAM_DURATION_MS = 150;
+
+  const double kP = 0.15;
+  const int max_speed = loadSpeed;
+  const int min_speed = 40;
 
   loadercolor.set_led_pwm(100);
+  set_rollers(INTAKE);
 
-  // --- Phase 1: Drive in, detect color early ---
+  // --- Phase 1: Proportional drive in, detect color early ---
   bool rejected = false;
-  chassis.drive_set(loadSpeed, loadSpeed);
   uint32_t t0 = pros::millis();
 
   while (front_distance.get_distance() > loader_target_mm && (pros::millis() - t0) < 1500) {
+    int d = front_distance.get_distance();
+    int speed = (int)(kP * (d - loader_target_mm));
+
+    if (speed > max_speed) speed = max_speed;
+    if (speed < min_speed) speed = min_speed;
+
+    chassis.drive_set(speed, speed);
+
     int prox = loadercolor.get_proximity();
     if (prox > PROX_THRESHOLD) {
       double hue = loadercolor.get_hue();
@@ -566,8 +579,9 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   }
 
   if (rejected) {
-    chassis.drive_set(-127, -127);
+    set_rollers(0);
     set_piston(loader_p, false);
+    chassis.drive_set(-127, -127);
     pros::delay(200);
     chassis.drive_set(0, 0);
     loadercolor.set_led_pwm(0);
@@ -575,12 +589,24 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   }
 
   // --- Phase 2: Stay seated, keep checking ---
-  chassis.drive_set(20, 20);
+  chassis.drive_set(30, 30);
 
   uint32_t tStart = pros::millis();
   uint32_t lastBallSeen = pros::millis();
+  bool unjammed = false;
 
   while ((int)(pros::millis() - tStart) < loadtime_ms) {
+    int elapsed = (int)(pros::millis() - tStart);
+
+    if (!unjammed && elapsed >= UNJAM_TIME_MS) {
+      set_rollers(OUTTAKE);
+      pros::delay(UNJAM_DURATION_MS);
+      set_rollers(INTAKE);
+      unjammed = true;
+      lastBallSeen = pros::millis();
+      continue;
+    }
+
     int prox = loadercolor.get_proximity();
     double hue = loadercolor.get_hue();
 
@@ -592,26 +618,25 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
       lastBallSeen = pros::millis();
     }
 
-    // BLUE_ONLY: reject red balls
     if (mode == BallMode::BLUE_ONLY && ballPresent && isRed)  { rejected = true; break; }
-    // RED_ONLY: reject blue balls
     if (mode == BallMode::RED_ONLY  && ballPresent && isBlue)  { rejected = true; break; }
-    // EMPTY: exit when no ball seen for a while
     if (mode == BallMode::EMPTY) {
       if ((pros::millis() - lastBallSeen) > EMPTY_TIMEOUT_MS) break;
     }
-    // ALL: never breaks early, runs full timer
 
     pros::delay(10);
   }
 
+  set_rollers(0);
+  set_piston(loader_p, false);
+
   if (rejected) {
     chassis.drive_set(-127, -127);
-    set_piston(loader_p, false);
     pros::delay(200);
     chassis.drive_set(0, 0);
   } else {
-    set_piston(loader_p, false);
+    chassis.drive_set(-80, -80);
+    pros::delay(150);
     chassis.drive_set(0, 0);
   }
 
