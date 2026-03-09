@@ -1209,9 +1209,6 @@ void skills() {
 
   chassis.pid_drive_set(-2_in, 127, false);
   chassis.pid_wait_quick_chain();
-  set_piston(loader_p, false);
-  set_rollers(STOP);
-
   /////////////////////////////////////////////////wall reset
   // chassis.pid_turn_set(-90_deg, TURN_SPEED);
   // chassis.pid_wait();
@@ -1220,35 +1217,64 @@ void skills() {
 
 
 
-  chassis.pid_turn_set(-40_deg, 127);
+  chassis.pid_turn_set(150_deg, 127);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(15_in, 127, false);
-  chassis.pid_wait_quick_chain();
-  chassis.pid_swing_set(ez::LEFT_SWING, 0_deg, 70,60);
+  set_rollers(STOP);
+  chassis.pid_drive_set(-16_in, 127, false);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
 
   //go across field forward, to other end of left long goal
-  chassis.pid_drive_set(40, 127, true);
-  chassis.pid_wait_until(30);
-  chassis.pid_speed_max_set(40);
+  chassis.pid_drive_set(-46, 127, true);
+  chassis.pid_wait_until(42);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(0, TURN_SPEED);
-  chassis.pid_wait();
+  set_piston(loader_p, false);
 
-  driveTowardsLoader(400);
+
+  chassis.pid_turn_set(180, TURN_SPEED);
+  chassis.pid_wait();
   
 
-  //go away from wall
-  chassis.pid_turn_set(-90, TURN_SPEED);
-  chassis.pid_wait();
+  // driveTowardsLoader(400);
+  
 
-  driveTowardsLoader(420);
-  wait(60);
+  // //go away from wall
+  // chassis.pid_turn_set(-90, TURN_SPEED);
+  // chassis.pid_wait();
+
+  // driveTowardsLoader(420);
+  // wait(60);
+
+  float x = 70.0 - ((rear_distance.get_distance() / 25.4)+4.25);
+  float y = 70.0 - ((right_distance.get_distance() / 25.4)+4);
+  float t = imu.get_heading();
+  if(matchState == AUTO){
+    // Conversion from mm to inches: dist / 25.4
+    int targetx = 47;
+    int targety = 47;
+    //trig to solve for angle
+    float dx = targetx - x;
+    float dy = targety - y;
+    float thetaturn = atan2(dx, dy) * (180.0 / M_PI);
+    if (thetaturn < 0) thetaturn += 360;
+      std::string xyt_text = "XYT: " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
+      std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
+      pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
+      pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
+    wait(200); 
+    //turn towards target
+    set_turn(thetaturn+90, 70);
+    wait();
+    //pythagorean theorem to get distance
+    float distBack = -sqrt(dx * dx + dy * dy);
+    //offsets to account for robot dimensions
+    set_drive(distBack+3.5, DRIVE_SPEED);
+    wait();
+  }
 
   chassis.pid_turn_set(0, 60);
   chassis.pid_wait();
@@ -1350,35 +1376,72 @@ void skills() {
   
 
   ///////////////////////////////go across field back to starting side, right long goal
-  set_rollers(STOP);
 
-  chassis.pid_turn_set(140_deg, TURN_SPEED);
-  chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(15_in, 127, false);
-  chassis.pid_wait_quick_chain();
-
-  chassis.pid_swing_set(ez::LEFT_SWING, 180, 70,60);
-  chassis.pid_wait_quick_chain();
-
-  chassis.pid_turn_set(180_deg, TURN_SPEED);
+  chassis.pid_turn_set(-25_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
   
-  chassis.pid_drive_set(40_in, 117, false);
-  chassis.pid_wait_until(30_in);
+  set_rollers(STOP);
+
+  chassis.pid_drive_set(-16_in, 127, false);
+  chassis.pid_wait_quick_chain();
+
+  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_wait_quick_chain();
+  
+  chassis.pid_drive_set(-50_in, 117, false);
+  chassis.pid_wait_until(46_in);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(180_deg, TURN_SPEED);
+  chassis.pid_turn_set(0_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  driveTowardsLoader(415);
+  
+  float x3 = -70.0 + ((rear_distance.get_distance() / 25.4) + 4.25);
+  float y3 = -70.0 + ((right_distance.get_distance() / 25.4) + 4);
+  float t3 = imu.get_heading();
 
-  //wall reset
-  chassis.pid_turn_set(90_deg, TURN_SPEED);
-  chassis.pid_wait();
+  //fix this third quadrant.
+  if(matchState == AUTO){
+    // Set current position in the 3rd quadrant
+    
+    // Target points are now negative
+    int targetx = -47;
+    int targety = -47;
 
-  driveTowardsLoader(430);
-  wait(60);
+    // Trig to solve for angle (using atan)
+    float dx = targetx - x3;
+    float dy = targety - y3;
+    
+    // In Q3, to face "out" toward the target while reversing, 
+    float thetaturn = atan2(dx, dy) * (180.0 / M_PI) ;
+    if (thetaturn < 0) thetaturn += 360;
+
+    // Display angle on screen
+    std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
+    pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
+    wait(200);
+
+    // Turn towards target angle
+    set_turn(thetaturn+90, 60);
+    wait();
+
+    // Pythagorean theorem to get distance
+    float distBack = -sqrt(dx * dx + dy * dy);
+    
+    // Drive backwards to the goal
+    set_drive(distBack-3.5, DRIVE_SPEED);
+    wait();
+  }
+
+  // driveTowardsLoader(415);
+
+  // //wall reset
+  // chassis.pid_turn_set(90_deg, TURN_SPEED);
+  // chassis.pid_wait();
+
+  // driveTowardsLoader(430);
+  // wait(60);
 
   chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
@@ -1415,7 +1478,7 @@ void skills() {
 
 
   //////////////////////////////////last score
-  chassis.pid_turn_set(185_deg, TURN_SPEED);
+  chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
   chassis.pid_drive_set(-24_in, 70, true);
   chassis.pid_wait_quick_chain();
@@ -1441,7 +1504,7 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
   chassis.drive_set(127,127);
-  while(imu.get_heading() < 350) {
+  while(left_distance.get_distance()>100) {
     pros::delay(10);
   }
   
@@ -1463,7 +1526,7 @@ void skills() {
   wait(60);
 
 
-  chassis.pid_turn_set(-87_deg, 90,true);
+  chassis.pid_turn_set(-87_deg, 127,false);
   chassis.pid_wait_quick_chain();
 
 
