@@ -66,7 +66,10 @@ void doNothing() {
 
 }
 
-#pragma Examples
+
+
+
+#pragma region Examples
 
 ///
 // Drive Example
@@ -177,12 +180,11 @@ void swing_example() {
 #pragma endregion
 
 
-// . . .
-// Make your own autonomous functions here!
-// . . .
 
 
-#pragma region 15sec 
+
+
+#pragma region 15 sec 
 
 
 void threeplus3left() {
@@ -972,7 +974,10 @@ void sawp() {
 
 
 
-#pragma region skills 
+
+
+
+#pragma region Skills 
 
 void skills2() {
   chassis.drive_angle_set(270); //set to 270 at start
@@ -1175,6 +1180,7 @@ void skills() {
   chassis.drive_angle_set(-90_deg); //set to -90 at start
   chassis.pid_drive_exit_condition_set(80_ms, 2_in, 200_ms, 4_in, 400_ms, 400_ms);
   chassis.pid_drive_constants_set(14, 0.0, 20);
+  chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
   //start pointing: left of park zone
 
@@ -1185,6 +1191,7 @@ void skills() {
   chassis.pid_wait_quick_chain();
   
   driveTowardsLoader(410);
+  wait(60);
 
   chassis.pid_turn_set(-180_deg, 60);
   set_rollers(INTAKE);
@@ -1219,6 +1226,10 @@ void skills() {
   chassis.pid_wait_quick_chain();
   chassis.pid_swing_set(ez::LEFT_SWING, 0_deg, 70,60);
   chassis.pid_wait_quick_chain();
+
+  chassis.pid_turn_set(0_deg, TURN_SPEED);
+  chassis.pid_wait_quick_chain();
+
   //go across field forward, to other end of left long goal
   chassis.pid_drive_set(40, 127, true);
   chassis.pid_wait_until(30);
@@ -1232,11 +1243,11 @@ void skills() {
   driveTowardsLoader(400);
   
 
-  //wall reset
+  //go away from wall
   chassis.pid_turn_set(-90, TURN_SPEED);
   chassis.pid_wait();
 
-  driveTowardsLoader(395);
+  driveTowardsLoader(420);
   wait(60);
 
   chassis.pid_turn_set(0, 60);
@@ -1260,14 +1271,14 @@ void skills() {
   chassis.pid_turn_set(0_deg, 127);
   chassis.pid_wait();
 
-  //////////////////////////////////////other side matchloader
+  //////////////////////////////////////other side matchloader/ second matchloader
   set_piston(loader_p, true);
   chassis.pid_drive_set(24_in, 60, true);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
   // chassis.drive_set(40,40); 
   // pros::delay(1500);
-  loaderdrive(60, 2500, BallMode::EMPTY);
+  loaderdrive(55, 2500, BallMode::EMPTY);
 
   //////////////////////////////////score the second match loader's balls
   chassis.pid_turn_set(0_deg, 127);
@@ -1292,7 +1303,9 @@ void skills() {
   chassis.pid_turn_set(0_deg, 127);
   chassis.pid_wait_quick_chain();
 
-  driveTowardsLoader(550);
+  chassis.pid_drive_set(6_in, 127, true); //tune based on field
+  chassis.pid_wait_quick_chain();
+
 
   set_rollers(INTAKE);
   chassis.pid_turn_set(87_deg, 127);
@@ -1319,7 +1332,7 @@ void skills() {
   chassis.pid_drive_set(16_in, 60, true);
   chassis.pid_wait_quick_chain();
 
-  loaderdrive(60, 2500, BallMode::EMPTY);
+  loaderdrive(50, 2500, BallMode::EMPTY);
 
   // chassis.drive_set(30, 30); 
   // pros::delay(1600);
@@ -1344,7 +1357,10 @@ void skills() {
   chassis.pid_drive_set(15_in, 127, false);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_swing_set(ez::LEFT_SWING, 177, 70,60);
+  chassis.pid_swing_set(ez::LEFT_SWING, 180, 70,60);
+  chassis.pid_wait_quick_chain();
+
+  chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
   
   chassis.pid_drive_set(40_in, 117, false);
@@ -1352,7 +1368,7 @@ void skills() {
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(177_deg, TURN_SPEED);
+  chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
 
   driveTowardsLoader(415);
@@ -1361,7 +1377,7 @@ void skills() {
   chassis.pid_turn_set(90_deg, TURN_SPEED);
   chassis.pid_wait();
 
-  driveTowardsLoader(410);
+  driveTowardsLoader(430);
   wait(60);
 
   chassis.pid_turn_set(180_deg, TURN_SPEED);
@@ -1375,19 +1391,20 @@ void skills() {
   chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
   chassis.drive_set(-30, -30); 
-  set_rollers(UNJAM);
+  set_rollers(OUTTAKE);
   pros::delay(200);
   set_rollers(SCORE);
   pros::delay(1500);
   chassis.drive_set(0, 0);
-  //////////////////////////////////////last match loader
+
+  //////////////////////////////////////last match loader/fourth match loader
   set_piston(loader_p, true);
-  chassis.pid_turn_set(175_deg, TURN_SPEED);
+  chassis.pid_turn_set(180_deg, TURN_SPEED);
   wait();
   chassis.pid_drive_set(24_in, 60, true);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(177_deg, TURN_SPEED);
+  chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
 
   chassis.pid_drive_set(16_in, 60, true);
@@ -1398,15 +1415,16 @@ void skills() {
 
 
   //////////////////////////////////last score
-  chassis.pid_turn_set(177_deg, TURN_SPEED);
+  chassis.pid_turn_set(185_deg, TURN_SPEED);
   chassis.pid_wait();
   chassis.pid_drive_set(-24_in, 70, true);
   chassis.pid_wait_quick_chain();
   chassis.drive_set(-30, -30);
-  chassis.pid_turn_set(177_deg, TURN_SPEED);
+  chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
+  wait(60);
   chassis.drive_set(-30, -30);
-  set_rollers(UNJAM);
+  set_rollers(OUTTAKE);
   pros::delay(200); 
   set_rollers(SCORE);
   pros::delay(2000);
@@ -1432,13 +1450,13 @@ void skills() {
   parkcolor.set_led_pwm(50);
 
 
-  chassis.drive_set(80,90);
+  chassis.drive_set(70,80);
 
   while(parkcolor.get_hue() < 5 || parkcolor.get_hue() > 20) {
     pros::delay(10);
   }
   
-  wait(200);
+  wait(100);
   
   chassis.drive_set(0,0);
 
@@ -1446,13 +1464,11 @@ void skills() {
 
 
   chassis.pid_turn_set(-87_deg, 90,true);
-  chassis.pid_wait();
-
-  parkcolor.set_led_pwm(0);
+  chassis.pid_wait_quick_chain();
 
 
   chassis.drive_set(-50,-50);
-  pros::delay(300);
+  pros::delay(250);
   chassis.drive_set(0,0);
   
   chassis.pid_turn_set(-90_deg, 90,true);
@@ -1460,9 +1476,11 @@ void skills() {
 
   wait(1000);
 
+
+  parkcolor.set_led_pwm(0);
   set_piston(loader_p, false);
 
-  
+
 
 }
 
@@ -1470,7 +1488,9 @@ void skills() {
 
 
 
-#pragma region test 
+
+
+#pragma region Test 
 
 void mcltest() {
   chassis.drive_angle_set(270); //set to 270 at start

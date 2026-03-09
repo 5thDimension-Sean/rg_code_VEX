@@ -541,8 +541,8 @@ void drive_until_distance(
 
 void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   const int loader_target_mm = 160;
-  const int PROX_THRESHOLD = 200;
-  const int EMPTY_TIMEOUT_MS = 200;
+  const int PROX_THRESHOLD = 150;
+  const int EMPTY_TIMEOUT_MS = 75;
   const int UNJAM_TIME_MS = 750;
   const int UNJAM_DURATION_MS = 150;
 
@@ -579,7 +579,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   }
 
   if (rejected) {
-    set_rollers(0);
+    set_rollers(STOP);
     set_piston(loader_p, false);
     chassis.drive_set(-127, -127);
     pros::delay(200);
@@ -594,6 +594,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
   uint32_t tStart = pros::millis();
   uint32_t lastBallSeen = pros::millis();
   bool unjammed = false;
+  bool seenAtLeastOne = false;
 
   while ((int)(pros::millis() - tStart) < loadtime_ms) {
     int elapsed = (int)(pros::millis() - tStart);
@@ -616,43 +617,35 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
 
     if (ballPresent) {
       lastBallSeen = pros::millis();
+      seenAtLeastOne = true;
     }
 
     if (mode == BallMode::BLUE_ONLY && ballPresent && isRed)  { rejected = true; break; }
     if (mode == BallMode::RED_ONLY  && ballPresent && isBlue)  { rejected = true; break; }
-    if (mode == BallMode::EMPTY) {
+
+    if (mode == BallMode::EMPTY && seenAtLeastOne) {
       if ((pros::millis() - lastBallSeen) > EMPTY_TIMEOUT_MS) break;
     }
 
     pros::delay(10);
-  }
+	}
 
-  set_rollers(0);
-  set_piston(loader_p, false);
-
-  if (rejected) {
-    chassis.drive_set(-127, -127);
-    pros::delay(200);
-    chassis.drive_set(0, 0);
-  } else {
-    chassis.drive_set(-80, -80);
-    pros::delay(150);
-    chassis.drive_set(0, 0);
-  }
-
-  loadercolor.set_led_pwm(0);
+	loadercolor.set_led_pwm(0);
 }
-
+  
 void driveTowardsLoader(int target_mm, pros::Distance& sensor) {
 	const double kP = 0.15;
 	const int max_speed = 80;
 	const int min_speed = 15;
 	const int tolerance = 5; //mm
 	const int settle_count = 5;
+	const int max_direction_changes = 4;  // tune this
 
 	int count = 0;
+	int direction_changes = 0;
+	int last_sign = 0;  // 0 = hasn't moved yet
 
-	while (count < settle_count) {
+	while (count < settle_count && direction_changes <= max_direction_changes) {
 		int d = sensor.get_distance();
 		int error = d - target_mm;
 
@@ -661,6 +654,16 @@ void driveTowardsLoader(int target_mm, pros::Distance& sensor) {
 			count++;
 		} else {
 			count = 0;
+			int current_sign = (error > 0) ? 1 : -1;
+
+			if (last_sign != 0 && current_sign != last_sign)
+				direction_changes++;
+
+			last_sign = current_sign;
+
+			if (direction_changes > max_direction_changes)
+				break;
+
 			int speed = (int)(kP * abs(error));
 
 			if (speed > max_speed) speed = max_speed;
@@ -671,7 +674,7 @@ void driveTowardsLoader(int target_mm, pros::Distance& sensor) {
 			else
 				chassis.drive_set(-speed, -speed);
 		}
-		pros::delay(5);
+		pros::delay(10);
 	}
 
 	chassis.drive_set(0, 0);

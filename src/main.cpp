@@ -8,6 +8,7 @@
 #include "particle_filter_mcl.hpp"
 #include "pros/misc.h"
 #include "pros/motors.h"
+#include "pros/optical.h"
 #include "pros/rtos.hpp"
 #include "screen.hpp"
 #include "subsystems.hpp"
@@ -78,7 +79,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
-  auton_sel.selector_callback = [] { threeplus3right(true); }; //default code
+  auton_sel.selector_callback = skills; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -282,15 +283,19 @@ void opcontrol() {
     //print(3, "Right: " + std::to_string(controlla.get_analog(ANALOG_RIGHT_Y)));
 
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-        set_rollers(INTAKE);
+      set_rollers(INTAKE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-        set_rollers(LOW_GOAL);
+      set_rollers(OUTTAKE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-        set_rollers(OP_SCORE);
+      set_rollers(OP_SCORE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-        set_rollers(SCORE_MID);
+      set_rollers(SCORE_MID);
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
+      set_rollers(LOW_GOAL);
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
+      set_rollers(SCORE_MID_SLOW);
     } else {
-        set_rollers(STOP);
+      set_rollers(STOP);
     }
 
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
@@ -317,7 +322,7 @@ void opcontrol() {
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(135_deg, 127,true);
       chassis.pid_wait_quick_chain();
-      chassis.pid_drive_set(-8_in, 127, true);
+      chassis.pid_drive_set(-10_in, 127, true);
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(177_deg, 127,true);
       chassis.pid_wait_quick_chain();
@@ -328,7 +333,7 @@ void opcontrol() {
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(-135_deg, 127,true);
       chassis.pid_wait_quick_chain();
-      chassis.pid_drive_set(-9_in, 127, true);
+      chassis.pid_drive_set(-10_in, 127, true);
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(177_deg, 127,true);
       chassis.pid_wait_quick_chain();
