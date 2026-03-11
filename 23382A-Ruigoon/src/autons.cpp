@@ -33,6 +33,7 @@ void doNothing() {
   set_drive(0, 0);
   set_turn(0);
 }
+/*
 void skills() {
 
   int loadSpeed = 45; // change this to less if it goes into the loader too quickly
@@ -93,7 +94,6 @@ void skills() {
       pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
     }
   }
-    */
 
    //2nd part to score 7 on middle
   
@@ -393,8 +393,35 @@ void skills() {
     set_drive(15, DRIVE_SPEED);
     wait(CHAIN);
   }
+  */
 
 
+void skills(){
+  //start point at -49.25 13.25 90
+  chassis.odom_xyt_set(-49.25, 13.25, 90);
+  set_drive(17, DRIVE_SPEED, true);
+  set_rollers(INTAKE);
+  wait(CHAIN);
+  set_turn(45, TURN_SPEED);
+  wait();
+  set_drive(13.62, 60);
+  wait();
+  wait(100);
+  set_turn(315, TURN_SPEED);
+  wait();
+  set_drive(-15.22, 90);
+  wait();
+  set_piston(piston_loader, true);
+  wait(100);
+  set_rollers(OUTTAKE);
+  wait(200);
+  set_rollers(SCORE_MID_SLOW);
+  wait(1500);
+  set_drive(42, DRIVE_SPEED);
+  wait();
+  set_swing(ez::LEFT_SWING, 0, 127, 0);
+  wait(); 
+}
 
 
 

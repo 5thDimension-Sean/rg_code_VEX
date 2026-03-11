@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "23382A - Skills",
+    "project_name": "23382A - SkillsRisk",
     "target": "v5",
     "templates": {
       "EZ-Template": {

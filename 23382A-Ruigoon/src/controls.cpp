@@ -60,6 +60,10 @@ void set_rollers(RollerStates state) {
             set_piston(piston_scorer, true);
             set_rollers(80, -107);
             break;
+        case SCORE_MID_SLOW:
+            set_piston(piston_scorer, true);
+            set_rollers(50, -70);
+            break;
         case STOP:
             set_rollers(0);
             break;
