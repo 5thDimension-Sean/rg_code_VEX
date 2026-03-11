@@ -259,7 +259,7 @@ void ez_template_extras() {
 void opcontrol() {
   // This is preference to what you like to drive on
   chassis.drive_brake_set(MOTOR_BRAKE_COAST);
-  mcl_start(-42, 0,&front_distance, &rear_distance, &left_distance, &right_distance);
+  // mcl_start(-42, 0,&front_distance, &rear_distance, &left_distance, &right_distance);
 
   while (true) {
 
@@ -305,10 +305,10 @@ void opcontrol() {
       set_piston(loader_p,!loader_p.get());
     }
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-      set_piston(wing_p,!wing_p.get());
+      set_piston(left_wing,!left_wing.get());
     }
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
-      set_piston(wing2_p,!wing2_p.get());
+      set_piston(right_wing,!right_wing.get());
     }
 
     // if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
@@ -326,7 +326,7 @@ void opcontrol() {
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(177_deg, 127,true);
       chassis.pid_wait_quick_chain();
-      set_piston(wing_p,false);
+      set_piston(left_wing,false);
     }  else if (master.get_digital(DIGITAL_A)) {
       chassis.drive_angle_set(180_deg); 
       chassis.pid_drive_set(4_in, 127, true);
@@ -337,12 +337,11 @@ void opcontrol() {
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(177_deg, 127,true);
       chassis.pid_wait_quick_chain();
-      set_piston(wing2_p,false);
+      set_piston(right_wing,false);
 
     }
     
 
-    mcl_commit();
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
 }

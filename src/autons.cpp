@@ -4,6 +4,7 @@
 #include "EZ-Template/util.hpp"
 #include "controls.hpp"
 #include "main.h"
+#include <type_traits>
 #include <vector>
 #include <cstdlib>
 #include <string>
@@ -250,10 +251,10 @@ void threeplus3left() {
 
   chassis.pid_drive_set(33.5_in, 100, true);
   chassis.pid_wait();
-  set_piston(wing2_p,true);
+  set_piston(right_wing,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
   chassis.pid_wait();
-  set_piston(wing2_p,false);
+  set_piston(right_wing,false);
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
@@ -411,10 +412,10 @@ void threeplus3right(bool usedistance) {
 
   chassis.pid_drive_set(-24_in, 100, true);
   chassis.pid_wait_quick_chain();
-  set_piston(wing_p,true);
+  set_piston(left_wing,true);
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  set_piston(wing_p,false);
+  set_piston(left_wing,false);
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
@@ -467,12 +468,12 @@ void right6() {
   set_rollers(SCORE);
   pros::delay(2300);
 
-  set_piston(wing_p,true);
+  set_piston(left_wing,true);
   chassis.pid_drive_set(8_in, 80, true);
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  set_piston(wing_p,false);
+  set_piston(left_wing,false);
   set_piston(loader_p,false);
   chassis.pid_drive_set(-9_in, 80, true);
   chassis.pid_wait_quick_chain();
@@ -536,12 +537,12 @@ void left6() {
   // chassis.pid_drive_set(-8_in, 127, true);
   // chassis.pid_wait_quick_chain();
 
-  set_piston(wing2_p,true);
+  set_piston(right_wing,true);
   chassis.pid_drive_set(9_in, 80, true);
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  set_piston(wing2_p,false);
+  set_piston(right_wing,false);
   set_piston(loader_p,false);
   chassis.pid_drive_set(-11_in, 80, true);
   chassis.pid_wait_quick_chain();
@@ -745,7 +746,7 @@ void sawp() {
   chassis.drive_set(-40,-40);
   set_rollers(OUTTAKE);
   pros::delay(200);
-  set_rollers(SCORE_MID_SLOW);
+  set_rollers(SCORE_MID);
   pros::delay(800);
   chassis.drive_set(0,0);
 
@@ -757,25 +758,23 @@ void sawp() {
   chassis.pid_drive_set(43,127,false);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(-45,TURN_SPEED);
+  chassis.pid_turn_set(0,TURN_SPEED);
   chassis.pid_wait();
 
-
+  driveTowardsLoader(410);
+  wait(60);
 
 
 
   //reset odom
-  mcl_one_shot_reset(chassis.odom_x_get(), chassis.odom_y_get());  
-
   
   //drive into matchloader
   set_piston(loader_p,true);
-  chassis.pid_odom_boomerang_set({{-52,47,270},fwd,127},false);
-  chassis.pid_wait();
 
   chassis.pid_turn_set(270,90);
   chassis.pid_wait();
-  
+  wait(60);
+
   set_rollers(INTAKE);
 
   if(allianceColor==BLUE) {
@@ -787,11 +786,14 @@ void sawp() {
   set_rollers(STOP);
   set_piston(loader_p,false);
 
-  chassis.drive_set(-127,-127);
-  set_rollers(OUTTAKE);
-  pros::delay(200);
-  set_rollers(STOP);
-  chassis.drive_set(0,0);
+  // chassis.pid_turn_set(270,90);
+  // chassis.pid_wait();
+
+  // chassis.drive_set(-127,-127);
+  // set_rollers(OUTTAKE);
+  // pros::delay(200);
+  // set_rollers(STOP);
+  // chassis.drive_set(0,0);
 
   chassis.pid_turn_set(270,TURN_SPEED);
   chassis.pid_wait();
@@ -799,7 +801,7 @@ void sawp() {
   
   //go to goal
   
-  chassis.pid_drive_set(-8,100,false);
+  chassis.pid_drive_set(-18,60,false);
   chassis.pid_wait_quick_chain();
   
   //score
@@ -817,7 +819,7 @@ void sawp() {
 
   //drive away from goal at last second
 
-  chassis.pid_drive_set(4,127,false);
+  chassis.pid_drive_set(3,127,false);
   chassis.pid_wait_quick_chain();
 
  
@@ -829,8 +831,8 @@ void sawp() {
 
 
 // void Redright() { //Redright1qiqiuzhanling
-//   set_piston(wing_p,true);      // wings up
-//   set_piston(wing2_p,true);
+//   set_piston(left_wing,true);      // wings up
+//   set_piston(right_wing,true);
 //   set_rollers(INTAKE);     // intake
 //   chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 70, 40, true);     // 第一个弧线吃球
 //   chassis.pid_wait_quick_chain();     // 快速响应
@@ -867,7 +869,7 @@ void sawp() {
 //   chassis.pid_wait_quick_chain();
 //   chassis.pid_turn_set(180_deg, TURN_SPEED, true);     // 底盘跑到180度
 //   chassis.pid_wait_quick_chain();
-//   set_piston(wing_p, false);
+//   set_piston(left_wing, false);
 //   chassis.pid_drive_set(-20_in, 60, true);     // 后退钩
 //   chassis.pid_wait_quick_chain();
 // }
@@ -987,8 +989,8 @@ void skills2() {
   mcl_start(-56, -2,&front_distance, &rear_distance, &left_distance, &right_distance);
 
   set_rollers(INTAKE);
-  set_piston(wing_p, false);
-  set_piston(wing2_p, false);
+  set_piston(left_wing, false);
+  set_piston(right_wing, false);
   set_piston(loader_p,false);
   set_piston(scorer_p,false);
   
@@ -1093,26 +1095,30 @@ void skills2() {
   //resets heading/position
   // Get the distance from the appropriate sensor
   set_position(0, 0, 270);
+
   float sensorDistance;
   if (matchState == AUTO) {
     if (left_distance.get_distance() < 2000) {
       // If left is out of range, use the right sensor distance
       sensorDistance = right_distance.get_distance();
       // Formula for right sensor: y = TopWall - distance - 5 (front sensor offset)
-      float y = 70.0 - ((sensorDistance / 25.4) + 3.5);
-      float x = -70.25 + (front_distance.get_distance() / 25.4) + 8.25;
+      float y = 70.0 - ((sensorDistance / 25.4) + 4);
+      float x = -70.25 + (front_distance.get_distance() / 25.4) + 7.25;
       float t = imu.get_heading();
       set_position(x, y, 270);
+      chassis.odom_xy_set(x,y);
+
       std::string xyt_text = "XYT(l): " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
       pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
     } else {
       // Use the left sensor distance
       sensorDistance = left_distance.get_distance();
       // Formula for left sensor: y = BottomWall + distance
-      float y = -70.0 + ((sensorDistance / 25.4)+1);
-      float x = -70.25 + (front_distance.get_distance() / 25.4) + 8.25;
+      float y = -70.0 + ((sensorDistance / 25.4)+4);
+      float x = -70.25 + (front_distance.get_distance() / 25.4) + 7.25;
       float t = imu.get_heading();
       set_position(x, y, 270);
+      chassis.odom_xy_set(x,y);
       std::string xyt_text = "XYT(r): " + std::to_string(static_cast<int>(x * 100) / 100.0) + ", " + std::to_string(static_cast<int>(y * 100) / 100.0);
       pros::screen::print(pros::E_TEXT_LARGE, 0, xyt_text.c_str());
     }
@@ -1209,7 +1215,8 @@ void skills() {
 
   chassis.pid_drive_set(-2_in, 127, false);
   chassis.pid_wait_quick_chain();
-  /////////////////////////////////////////////////wall reset
+
+  /////////////////////////////////////////////////go to top half of the field/second loader
   // chassis.pid_turn_set(-90_deg, TURN_SPEED);
   // chassis.pid_wait();
   // chassis.pid_drive_set(12_in, 70, true);
@@ -1220,7 +1227,7 @@ void skills() {
   chassis.pid_turn_set(150_deg, 127);
   chassis.pid_wait_quick_chain();
   set_rollers(STOP);
-  chassis.pid_drive_set(-16_in, 127, false);
+  chassis.pid_drive_set(-15_in, 127, false);
   chassis.pid_wait_quick_chain();
 
   chassis.pid_turn_set(180_deg, TURN_SPEED);
@@ -1276,7 +1283,7 @@ void skills() {
     wait();
   }
 
-  chassis.pid_turn_set(0, 60);
+  chassis.pid_turn_set(0, 50,true);
   chassis.pid_wait();
 
   //////////////////////////////////////////////////////first score
@@ -1347,8 +1354,8 @@ void skills() {
   chassis.pid_turn_set(90_deg, 60);
   chassis.pid_wait();
   
-  driveTowardsLoader(420);
-  wait(60);
+  driveTowardsLoader(440);
+  wait(100);
 
   ///////////////////////////////////////////third loader
   chassis.pid_turn_set(0_deg, TURN_SPEED);
@@ -1382,68 +1389,72 @@ void skills() {
   
   set_rollers(STOP);
 
-  chassis.pid_drive_set(-16_in, 127, false);
+  chassis.pid_drive_set(-19_in, 127, false);
   chassis.pid_wait_quick_chain();
 
   chassis.pid_turn_set(0_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
   
-  chassis.pid_drive_set(-50_in, 117, false);
-  chassis.pid_wait_until(46_in);
+  chassis.pid_drive_set(-60_in, 117, false);
+  chassis.pid_wait_until(56_in);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(0_deg, TURN_SPEED);
-  chassis.pid_wait();
 
   
-  float x3 = -70.0 + ((rear_distance.get_distance() / 25.4) + 4.25);
-  float y3 = -70.0 + ((right_distance.get_distance() / 25.4) + 4);
-  float t3 = imu.get_heading();
+  // float x3 = -70.0 + ((rear_distance.get_distance() / 25.4) + 4.25);
+  // float y3 = -70.0 + ((right_distance.get_distance() / 25.4) + 4);
+  // float t3 = imu.get_heading();
 
-  //fix this third quadrant.
-  if(matchState == AUTO){
-    // Set current position in the 3rd quadrant
+  // //fix this third quadrant.
+  // if(matchState == AUTO){
+  //   // Set current position in the 3rd quadrant
     
-    // Target points are now negative
-    int targetx = -47;
-    int targety = -47;
+  //   // Target points are now negative
+  //   int targetx = -47;
+  //   int targety = -47;
 
-    // Trig to solve for angle (using atan)
-    float dx = targetx - x3;
-    float dy = targety - y3;
+  //   // Trig to solve for angle (using atan)
+  //   float dx = targetx - x3;
+  //   float dy = targety - y3;
     
-    // In Q3, to face "out" toward the target while reversing, 
-    float thetaturn = atan2(dx, dy) * (180.0 / M_PI) ;
-    if (thetaturn < 0) thetaturn += 360;
+  //   // In Q3, to face "out" toward the target while reversing, 
+  //   float thetaturn = atan2(dx, dy) * (180.0 / M_PI) ;
+  //   if (thetaturn < 0) thetaturn += 360;
 
-    // Display angle on screen
-    std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
-    pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
-    wait(200);
+  //   // Display angle on screen
+  //   std::string angle_text = "Angle: " + std::to_string(static_cast<int>(thetaturn * 100) / 100.0);
+  //   pros::screen::print(pros::E_TEXT_LARGE, 1, angle_text.c_str());
+  //   wait(200);
 
-    // Turn towards target angle
-    set_turn(thetaturn+90, 60);
-    wait();
+  //   // Turn towards target angle
+  //   set_turn(thetaturn+90, 60);
+  //   wait();
 
-    // Pythagorean theorem to get distance
-    float distBack = -sqrt(dx * dx + dy * dy);
+  //   // Pythagorean theorem to get distance
+  //   float distBack = -sqrt(dx * dx + dy * dy);
     
-    // Drive backwards to the goal
-    set_drive(distBack-3.5, DRIVE_SPEED);
-    wait();
-  }
+  //   // Drive backwards to the goal
+  //   set_drive(distBack, DRIVE_SPEED);
+  //   wait();
+  // }
 
-  // driveTowardsLoader(415);
 
-  // //wall reset
-  // chassis.pid_turn_set(90_deg, TURN_SPEED);
-  // chassis.pid_wait();
+  //wall reset
+  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_wait_quick_chain();
 
-  // driveTowardsLoader(430);
-  // wait(60);
+  chassis.drive_set(-100,-100);
+  wait(300);
+  chassis.drive_set(0,0);
+  chassis.drive_angle_set(-90_deg); //set to -90, it wall reseted
 
-  chassis.pid_turn_set(180_deg, TURN_SPEED);
+
+
+  driveTowardsLoader(455,rear_distance,false);
+  wait(60);
+
+  chassis.pid_turn_set(180_deg, 50,true);
   chassis.pid_wait();
 
   ////////////////////////////////////////score third match loader's balls
@@ -1488,7 +1499,7 @@ void skills() {
   wait(60);
   chassis.drive_set(-30, -30);
   set_rollers(OUTTAKE);
-  pros::delay(200); 
+  pros::delay(200);
   set_rollers(SCORE);
   pros::delay(2000);
   chassis.drive_set(0, 0); 

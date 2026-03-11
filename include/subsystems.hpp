@@ -50,8 +50,8 @@ inline pros::Distance right_distance    (17);
 
 inline ez::Piston scorer_p('C');
 inline ez::Piston loader_p('A');
-inline ez::Piston wing_p('D');
-inline ez::Piston wing2_p('E');
+inline ez::Piston left_wing('D');
+inline ez::Piston right_wing('E');
 inline ez::Piston park_p('B');
 
 // inline pros::Motor intake(1);

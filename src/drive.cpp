@@ -549,8 +549,12 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
 	const double kP = 0.15;
 	const int max_speed = loadSpeed;
 	const int min_speed = 40;
+	if(mode == BallMode::EMPTY){
+		loadercolor.set_led_pwm(75);
+	} else {
+		loadercolor.set_led_pwm(100);
+	}
 
-	loadercolor.set_led_pwm(100);
 	set_rollers(INTAKE);
 
 	// --- Phase 1: Proportional drive in, detect color early ---
@@ -630,18 +634,19 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
 
 	loadercolor.set_led_pwm(0);
 }
-  
-void driveTowardsLoader(int target_mm, pros::Distance& sensor) {
+
+void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing) {
 	const double kP = 0.15;
 	const int max_speed = 80;
 	const int min_speed = 15;
 	const int tolerance = 5; //mm
 	const int settle_count = 5;
-	const int max_direction_changes = 4;  // tune this
+	const int max_direction_changes = 4;
 
+	int dir = front_facing ? 1 : -1;  // flips drive direction for back sensor
 	int count = 0;
 	int direction_changes = 0;
-	int last_sign = 0;  // 0 = hasn't moved yet
+	int last_sign = 0;
 
 	while (count < settle_count && direction_changes <= max_direction_changes) {
 		int d = sensor.get_distance();
@@ -667,10 +672,8 @@ void driveTowardsLoader(int target_mm, pros::Distance& sensor) {
 			if (speed > max_speed) speed = max_speed;
 			if (speed < min_speed) speed = min_speed;
 
-			if (error > 0)
-				chassis.drive_set(speed, speed);
-			else
-				chassis.drive_set(-speed, -speed);
+			int drive_speed = speed * dir * current_sign;
+			chassis.drive_set(drive_speed, drive_speed);
 		}
 		pros::delay(10);
 	}

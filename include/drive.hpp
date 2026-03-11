@@ -100,4 +100,4 @@ void drive_until_distance(
 );
 
 void loaderdrive(int loadSpeed, int loadtime, BallMode mode);
-void driveTowardsLoader(int distance = 400, pros::Distance& sensor = front_distance);
+void driveTowardsLoader(int distance = 400, pros::Distance& sensor = front_distance,bool front_facing=true);

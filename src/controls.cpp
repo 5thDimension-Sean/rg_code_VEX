@@ -57,8 +57,8 @@ void set_rollers(RollerStates state) {
             set_piston(scorer_p, false);
             break;
         case OP_SCORE:
-            set_piston(wing_p, true);
-            set_piston(wing2_p, true);
+            set_piston(left_wing, true);
+            set_piston(right_wing, true);
             set_rollers(600);
             set_piston(scorer_p, false);
             break;
