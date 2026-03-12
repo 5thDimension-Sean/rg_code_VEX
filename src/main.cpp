@@ -50,13 +50,15 @@ void initialize() {
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", blue},
       {drive_example, "Drive example", cyan},
-      {[] { threeplus3left(); }, "3+3 left", pink},
-      {[] { threeplus3right(false); }, "3+3 right", pink},
-      {[] { right6(); }, "right 6", green},
-      {[] { left6(); }, "left 6", green},
+      {[] { threeplus3left(false); }, "3+3 left", green},
+      {[] { threeplus3right(false); }, "3+3 right", green},
+      {[] { right6(); }, "right 6", yellow},
+      {[] { left6(); }, "left 6", yellow},
 
       {doNothing, "Use Distance", blue},
-      {[] { threeplus3right(true); }, "3+3 right distance", pink},
+      {[] { threeplus3right(true); }, "3+3 right distance", green},
+      {[] { threeplus3left(true); }, "3+3 left distance", green},
+
 
       {sawp, "SAWP", orange},
       {skills, "Skills", red},
@@ -79,6 +81,7 @@ void initialize() {
   chassis.drive_sensor_reset();
   //ez::as::initialize();
   uiInit();
+  
   auton_sel.selector_callback = skills; //default code
   //ez::as::auton_selector_initialize();
 

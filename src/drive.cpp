@@ -539,7 +539,7 @@ void drive_until_distance(
 }
 
 
-void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
+void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	const int loader_target_mm = 160;
 	const int PROX_THRESHOLD = 200;
 	const int EMPTY_TIMEOUT_MS = 250;
@@ -549,7 +549,8 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
 	const double kP = 0.15;
 	const int max_speed = loadSpeed;
 	const int min_speed = 40;
-	if(mode == BallMode::EMPTY){
+
+	if (mode == BallMode::EMPTY) {
 		loadercolor.set_led_pwm(75);
 	} else {
 		loadercolor.set_led_pwm(100);
@@ -562,41 +563,41 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
 	uint32_t t0 = pros::millis();
 
 	while (front_distance.get_distance() > loader_target_mm && (pros::millis() - t0) < 1500) {
-	int d = front_distance.get_distance();
-	int speed = (int)(kP * (d - loader_target_mm));
+		int d = front_distance.get_distance();
+		int speed = (int)(kP * (d - loader_target_mm));
 
-	if (speed > max_speed) speed = max_speed;
-	if (speed < min_speed) speed = min_speed;
+		if (speed > max_speed) speed = max_speed;
+		if (speed < min_speed) speed = min_speed;
 
-	chassis.drive_set(speed, speed);
+		chassis.drive_set(speed, speed);
 
-	int prox = loadercolor.get_proximity();
-	if (prox > PROX_THRESHOLD) {
-		double hue = loadercolor.get_hue();
-		bool isBlue = (hue > 180 && hue < 270);
-		bool isRed  = (hue < 30 || hue > 330);
+		int prox = loadercolor.get_proximity();
+		if (prox > PROX_THRESHOLD) {
+			double hue = loadercolor.get_hue();
+			bool isBlue = (hue > 180 && hue < 270);
+			bool isRed  = (hue < 30 || hue > 330);
 
-		if (mode == BallMode::BLUE_ONLY && isRed)  { rejected = true; break; }
-		if (mode == BallMode::RED_ONLY  && isBlue)  { rejected = true; break; }
-	}
-	pros::delay(10);
+			if (mode == BallMode::BLUE_ONLY && isRed)  { rejected = true; break; }
+			if (mode == BallMode::RED_ONLY  && isBlue)  { rejected = true; break; }
+		}
+		pros::delay(10);
 	}
 
 	if (rejected) {
-	set_rollers(STOP);
-	set_piston(loader_p, false);
-	chassis.drive_set(-127, -127);
-	pros::delay(200);
-	chassis.drive_set(0, 0);
-	loadercolor.set_led_pwm(0);
-	return;
+		set_rollers(STOP);
+		set_piston(loader_p, false);
+		chassis.drive_set(-127, -127);
+		pros::delay(200);
+		chassis.drive_set(0, 0);
+		loadercolor.set_led_pwm(0);
+		return;
 	}
 
 	// --- Phase 2: Stay seated, keep checking ---
 	chassis.drive_set(31, 31);
 
 	uint32_t tStart = pros::millis();
-	uint32_t lastBallSeen = pros::millis();
+	uint32_t lastBallSeen = 0;        // don't seed with current time
 	bool unjammed = false;
 	bool seenAtLeastOne = false;
 
@@ -608,16 +609,19 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
 			pros::delay(UNJAM_DURATION_MS);
 			set_rollers(INTAKE);
 			unjammed = true;
-			lastBallSeen = pros::millis();
 			continue;
 		}
 
 		double hue = loadercolor.get_hue();
+		int prox = loadercolor.get_proximity();   // actually read prox in phase 2
 
 		bool isBlue = (hue > 180 && hue < 270);
 		bool isRed  = (hue < 30 || hue > 330);
-		bool ballPresent = (isBlue || isRed);
-
+		bool ballPresent = (isBlue || isRed) && (prox > 5);
+		
+		// debug — remove later
+		pros::screen::print(pros::E_TEXT_SMALL, 3, "h:%d p:%d b:%d s:%d", (int)hue, prox, (int)ballPresent, (int)seenAtLeastOne);
+		
 		if (ballPresent) {
 			lastBallSeen = pros::millis();
 			seenAtLeastOne = true;
@@ -626,14 +630,27 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode) {
 		if (mode == BallMode::BLUE_ONLY && ballPresent && isRed)  { rejected = true; break; }
 		if (mode == BallMode::RED_ONLY  && ballPresent && isBlue)  { rejected = true; break; }
 		if (mode == BallMode::EMPTY && seenAtLeastOne) {
-		if ((pros::millis() - lastBallSeen) > EMPTY_TIMEOUT_MS) break;
+			if ((pros::millis() - lastBallSeen) > EMPTY_TIMEOUT_MS) break;
 		}
 
 		pros::delay(10);
 	}
 
-	loadercolor.set_led_pwm(0);
+	set_rollers(STOP);
+
+	if (rejected) {
+		set_piston(loader_p, false);
+		chassis.drive_set(-127, -127);
+		pros::delay(200);
+		chassis.drive_set(0, 0);
+	} else {
+		wait(extrawait);
+		chassis.drive_set(-80, -80);
+		pros::delay(150);
+		chassis.drive_set(0, 0);
+	}
 }
+
 
 void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing) {
 	const double kP = 0.15;

@@ -10,7 +10,7 @@ void loader();
 void doNothing();
 void skills2();
 void mcltest();
-void threeplus3left();
+void threeplus3left(bool usedistance = false);
 void right6();
 void left6();
 void threeplus3right(bool usedistance = false);
