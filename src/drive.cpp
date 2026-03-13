@@ -644,7 +644,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 		pros::delay(200);
 		chassis.drive_set(0, 0);
 	} else {
-		wait(extrawait);
+		pros::delay(extrawait);
 		chassis.drive_set(-80, -80);
 		pros::delay(150);
 		chassis.drive_set(0, 0);

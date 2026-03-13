@@ -64,7 +64,6 @@ void set_rollers(RollerStates state) {
             break;
         case SCORE_MID:
             set_piston(scorer_p, true);
-            wait(150);
             set_rollers(425, -450);
             break;
         case STOP:
@@ -75,8 +74,7 @@ void set_rollers(RollerStates state) {
             break;
         case SCORE_MID_SLOW:
             set_piston(scorer_p, true);
-            wait(50);
-            set_rollers(200, -225);
+            set_rollers(236, -331);
             break;
         case LOW_GOAL:
             set_rollers(-350, -100,-100);

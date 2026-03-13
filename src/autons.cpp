@@ -1251,7 +1251,7 @@ void skills() {
   // chassis.drive_set(40, 40); 
   // pros::delay(2000);
   // chassis.drive_set(0, 0);
-  loaderdrive(60, 2500, BallMode::EMPTY,200);
+  loaderdrive(60, 2500, BallMode::EMPTY,400);
 
 
   chassis.pid_drive_set(-2_in, 127, false);
@@ -1355,7 +1355,7 @@ void skills() {
 
   //////////////////////////////////////other side matchloader/ second matchloader
   set_piston(loader_p, true);
-  chassis.pid_drive_set(24_in, 60, true);
+  chassis.pid_drive_set(16_in, 60, true);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
 
@@ -1404,7 +1404,7 @@ void skills() {
   chassis.pid_drive_set(75_in, 127, true); //tune based on field
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_turn_set(90_deg, 60,true);
+  chassis.pid_turn_set(90_deg, 127,true);
   chassis.pid_wait();
   
   driveTowardsLoader(440);
@@ -1415,7 +1415,7 @@ void skills() {
   set_rollers(INTAKE);
   chassis.pid_wait();
   set_piston(loader_p, true);
-  chassis.pid_drive_set(16_in, 60, true);
+  chassis.pid_drive_set(6_in, 60, true);
   chassis.pid_wait_quick_chain();
 
   chassis.pid_turn_set(0,60);
@@ -1575,7 +1575,7 @@ void skills() {
   chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(-130_deg, 127);
   chassis.pid_wait_quick_chain();
-  set_rollers(SCORE);
+  set_rollers(INTAKE);
   chassis.pid_drive_set(20_in, 127, true);
   chassis.pid_wait_quick_chain();
 

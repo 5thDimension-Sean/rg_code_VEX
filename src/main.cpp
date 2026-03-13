@@ -49,22 +49,7 @@ void initialize() {
 
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", blue},
-      {drive_example, "Drive example", cyan},
-      {[] { threeplus3left(false); }, "3+3 left", green},
-      {[] { threeplus3right(false); }, "3+3 right", green},
-      {[] { right6(); }, "right 6", yellow},
-      {[] { left6(); }, "left 6", yellow},
 
-      {doNothing, "Use Distance", blue},
-      {[] { threeplus3right(true); }, "3+3 right distance", green},
-      {[] { threeplus3left(true); }, "3+3 left distance", green},
-
-
-      {sawp, "SAWP", orange},
-      {skills, "Skills", red},
-      {skills2, "Skills 2", red},
-      {loader, "Loader test", gray},
-      {mcltest, "MCL test", gray},
       // {SAWP, "13 SAWP", black},
       // {sixThreeLeft, "6 + 3 Left", black},
       // {sixThreeRight, "6 + 3 Right", black},  
@@ -82,7 +67,7 @@ void initialize() {
   //ez::as::initialize();
   uiInit();
   
-  auton_sel.selector_callback = skills; //default code
+  auton_sel.selector_callback = doNothing; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -295,7 +280,7 @@ void opcontrol() {
       set_rollers(SCORE_MID);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_UP)) {
       set_rollers(LOW_GOAL);
-    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_X)) {
+    } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
       set_rollers(SCORE_MID_SLOW);
     } else {
       set_rollers(STOP);
@@ -307,9 +292,8 @@ void opcontrol() {
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
       set_piston(loader_p,!loader_p.get());
     }
-    if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
-      set_piston(left_wing,!left_wing.get());
-    }
+
+    
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)) {
       set_piston(right_wing,!right_wing.get());
     }
@@ -319,30 +303,7 @@ void opcontrol() {
     // }
 
 
-    if (master.get_digital(DIGITAL_LEFT)) {
-      chassis.drive_angle_set(180_deg); 
-      chassis.pid_drive_set(4_in, 127, true);
-      chassis.pid_wait_quick_chain();
-      chassis.pid_turn_set(135_deg, 127,true);
-      chassis.pid_wait_quick_chain();
-      chassis.pid_drive_set(-10_in, 127, true);
-      chassis.pid_wait_quick_chain();
-      chassis.pid_turn_set(177_deg, 127,true);
-      chassis.pid_wait_quick_chain();
-      set_piston(left_wing,false);
-    }  else if (master.get_digital(DIGITAL_A)) {
-      chassis.drive_angle_set(180_deg); 
-      chassis.pid_drive_set(4_in, 127, true);
-      chassis.pid_wait_quick_chain();
-      chassis.pid_turn_set(-135_deg, 127,true);
-      chassis.pid_wait_quick_chain();
-      chassis.pid_drive_set(-10_in, 127, true);
-      chassis.pid_wait_quick_chain();
-      chassis.pid_turn_set(177_deg, 127,true);
-      chassis.pid_wait_quick_chain();
-      set_piston(right_wing,false);
-
-    }
+    
     
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME

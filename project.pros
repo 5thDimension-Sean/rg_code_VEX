@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "23382A - Better Code",
+    "project_name": "23382A - Skills tele",
     "target": "v5",
     "templates": {
       "EZ-Template": {
@@ -424,7 +424,7 @@
       }
     },
     "upload_options": {
-      "description": "better autos",
+      "description": "skills tele with slow mid score",
       "slot": 2,
       "icon": "power"
     },
