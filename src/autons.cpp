@@ -185,6 +185,8 @@ void swing_example() {
 
 
 
+
+
 #pragma region 15 sec 
 
 
@@ -192,12 +194,12 @@ void threeplus3left(bool usedistance) {
   set_rollers(INTAKE);
   chassis.drive_angle_set(-90_deg); 
 
-  chassis.pid_drive_set(20_in, 110, true);
+  chassis.pid_drive_set(20_in, 127, true);
   chassis.pid_wait_quick_chain();
   
   driveTowardsLoader(410);
 
-  chassis.pid_turn_set(-180_deg, 60);
+  chassis.pid_turn_set(-180_deg, 127,true);
   set_rollers(INTAKE);
   set_piston(loader_p, true);
   chassis.pid_wait();
@@ -206,41 +208,42 @@ void threeplus3left(bool usedistance) {
   pros::delay(900);
   chassis.drive_set(0, 0);
 
-  chassis.pid_turn_set(-180_deg, 60);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_turn_set(-180_deg, 127,true);
+  chassis.pid_wait();
 
-  chassis.pid_drive_set(-24_in, 80, true);
+  chassis.pid_drive_set(-16_in, 127, true);
   chassis.pid_wait_quick_chain();
-  chassis.drive_set(-50, -50); 
+  chassis.pid_turn_set(-180_deg, 127,true);
+  chassis.pid_wait();
+  chassis.drive_set(-30, -30); 
   set_rollers(OUTTAKE);
-  pros::delay(200);
+  pros::delay(150);
   set_rollers(SCORE);
-  pros::delay(1000);
+  pros::delay(300);
 
-  chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
+  chassis.pid_turn_set(-180_deg, 127,true);
   chassis.pid_wait_quick_chain();
 
   if (usedistance){
-    chassis.pid_drive_set(15_in, 100, true);
+    chassis.pid_drive_set(10_in, 100, true);
     set_piston(loader_p,false);
     chassis.pid_wait_quick_chain();
 
+    set_rollers(INTAKE);
+
+    driveTowardsLoader(280);
 
     chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
     chassis.pid_wait();
-
-
-    driveTowardsLoader(360);
-    wait(60);
 
     float front_raw = front_distance.get_distance();
     float right_raw  = right_distance.get_distance();
 
     float x = -70.0 + ((front_raw / 25.4) + 7.25);
-    float y = 70.0 + ((right_raw / 25.4) + 3.0);
+    float y = 70.0 - ((right_raw / 25.4) + 4);
 
-    int targetx = -20;
-    int targety = 20;
+    int targetx = -23;
+    int targety = 23;
 
     /*
 (-20,20)      
@@ -264,11 +267,13 @@ dx  |        ／
   
     float distForward = sqrt((dx * dx) + (dy * dy));
 
-    chassis.pid_turn_set(thetaturn-90, 70,true);
-    wait();
+    chassis.pid_turn_set(thetaturn, 70,true);
+    wait(CHAIN);
 
     chassis.pid_drive_set(distForward, 70,true);
     wait(CHAIN);
+
+    set_piston(loader_p,true);
 
     std::string line1 = "x:" + std::to_string((int)x) + " y:" + std::to_string((int)y);
     std::string line2 = "turn:" + std::to_string((int)thetaturn) + " dist:" + std::to_string((int)distForward);
@@ -283,42 +288,56 @@ dx  |        ／
     
 
   } else{
-    chassis.pid_drive_set(15_in, 100, true);
+    chassis.pid_drive_set(11_in, 127, true);
     set_piston(loader_p,false);
     chassis.pid_wait();
     set_rollers(INTAKE);
 
-    chassis.pid_turn_set(45_deg, TURN_SPEED,true);
-    chassis.pid_wait();
-    chassis.pid_drive_set(33_in, 70, true);
-    chassis.pid_wait_quick_chain();
-    set_piston(loader_p,true);
-  
-    chassis.pid_turn_set(-135_deg, TURN_SPEED,true);
+    chassis.pid_turn_set(45_deg, 127,true);
     chassis.pid_wait_quick_chain();
 
-    chassis.pid_drive_set(-9_in, 50, false);
+    chassis.pid_drive_exit_condition_set(80_ms, 2_in, 200_ms, 4_in, 400_ms, 400_ms);
+
+    chassis.pid_drive_set(33_in, 80, true);
+    chassis.pid_wait_quick_chain();
+    set_piston(loader_p,true);
+
+    default_constants();
+  
+    chassis.pid_turn_set(-135_deg, 127,true);
+    chassis.pid_wait_quick_chain();
+
+    chassis.pid_drive_set(-8_in, 80, true);
+    set_rollers(OUTTAKE);
+    wait(150);
+    set_rollers(STOP);
+
+    // Wait until the drive stalls (hit the goal)
+    int timeout = 0;
+    while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1000) {
+        pros::delay(10);
+        timeout += 10;
+    }
+    chassis.drive_set(0, 0);
 
   }
 
-  set_rollers(OUTTAKE);
-  wait(150);
   chassis.drive_set(10,10);
   wait(50);
   chassis.drive_set(0,0);
 
   set_rollers(SCORE_MID);
-  pros::delay(1400);
+  pros::delay(900);
 
   set_piston(loader_p,false);
 
-  chassis.pid_drive_constants_set(10, 0.0, 10);
+  chassis.pid_drive_exit_condition_set(80_ms, 2_in, 200_ms, 4_in, 400_ms, 400_ms);
 
-  chassis.pid_drive_set(33.5_in, 100, true);
-  chassis.pid_wait();
+  chassis.pid_drive_set(24_in, 70, true);
+  chassis.pid_wait_quick_chain();
   set_piston(right_wing,true);
-  chassis.pid_turn_set(180_deg, TURN_SPEED,true);
-  chassis.pid_wait();
+  chassis.pid_turn_set(180_deg, 127,true);
+  chassis.pid_wait_quick_chain();
   set_piston(right_wing,false);
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
@@ -329,7 +348,7 @@ dx  |        ／
     chassis.pid_drive_set(-17_in, WEAKWINGSPEED, false);
     chassis.pid_wait_quick_chain();
   } else {
-    chassis.pid_drive_set(-17_in, 100, false);
+    chassis.pid_drive_set(-17_in, 127, true);
     chassis.pid_wait_quick_chain();
     
     chassis.drive_set(127,-30);
@@ -392,11 +411,10 @@ void threeplus3right(bool usedistance) {
 
     set_rollers(INTAKE);
 
+    driveTowardsLoader(360);
+    
     chassis.pid_turn_set(180_deg, 127,false);
     chassis.pid_wait();
-
-    driveTowardsLoader(360);
-    wait(60);
 
 
 
@@ -404,7 +422,7 @@ void threeplus3right(bool usedistance) {
     float left_raw  = left_distance.get_distance();
 
     float x = -70.0 + ((front_raw / 25.4) + 7.25);
-    float y = -70.0 + ((left_raw / 25.4) + 3.0);
+    float y = -70.0 + ((left_raw / 25.4) + 4);
 
     int targetx = -20;
     int targety = -20;
@@ -461,8 +479,6 @@ void threeplus3right(bool usedistance) {
     chassis.pid_wait_quick_chain();
     set_rollers(INTAKE);
 
-    chassis.pid_drive_constants_set(14, 0.0, 20);
-    chassis.pid_drive_exit_condition_set(80_ms, 2_in, 200_ms, 4_in, 400_ms, 400_ms);
 
     chassis.pid_drive_set(39_in, 80, true);
     chassis.pid_wait_until(30_in);
@@ -498,7 +514,6 @@ void threeplus3right(bool usedistance) {
     chassis.drive_set(-30,127);
     wait(1000);
   }
-
 
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
   

@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "23382A - Better Code",
+    "project_name": "Better Code",
     "target": "v5",
     "templates": {
       "EZ-Template": {
