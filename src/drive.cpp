@@ -542,7 +542,7 @@ void drive_until_distance(
 void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	const int loader_target_mm = 160;
 	const int PROX_THRESHOLD = 200;
-	const int EMPTY_TIMEOUT_MS = 250;
+	const int EMPTY_TIMEOUT_MS = 300;
 	const int UNJAM_TIME_MS = 750;
 	const int UNJAM_DURATION_MS = 150;
 

@@ -82,7 +82,7 @@ void initialize() {
   //ez::as::initialize();
   uiInit();
   
-  auton_sel.selector_callback = [] { threeplus3left(false); }; //default code
+  auton_sel.selector_callback = right6; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
