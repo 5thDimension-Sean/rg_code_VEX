@@ -56,3 +56,5 @@ inline ez::Piston park_p('B');
 
 // inline pros::Motor intake(1);
 // inline pros::adi::DigitalIn limit_switch('A');
+
+inline pros::v5::AIVision ai_vision(AI_VISION_PORT);

@@ -818,35 +818,17 @@ void sawp() {
   chassis.pid_turn_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 200_ms, 300_ms);
   chassis.pid_turn_chain_constant_set(5_deg);
   chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 200_ms, 300_ms);
-  chassis.pid_turn_set(-45, 100,false);
-  chassis.pid_wait_quick_chain();
-  
 
-  //back up into mid goal
-  chassis.pid_drive_set(-5,127,true);
-  set_rollers(OUTTAKE);
-  pros::delay(200);
-  set_rollers(STOP);
+  chassis.pid_swing_set(ez::LEFT_SWING,270,127,30);
+  chassis.pid_wait_quick_chain();
+  chassis.pid_swing_set(ez::RIGHT_SWING,0,127,30);
   chassis.pid_wait_quick_chain();
 
-  //score mid goal
-  chassis.drive_set(-40,-40);
-  set_piston(scorer_p,true);
-  set_rollers(OUTTAKE);
-  pros::delay(300);
-  set_rollers(SCORE_MID);
-  pros::delay(400);
-  chassis.drive_set(0,0);
+ 
 
   //last loader and goal ===========
   //drive to loader
-  chassis.pid_turn_set(-45, 127,false);
-  chassis.pid_wait_quick_chain();
-  
-  chassis.pid_drive_constants_set(10, 0.5, 20);
-  chassis.pid_drive_set(39,100,false);
-  set_rollers(INTAKE);
-  chassis.pid_wait_quick();
+
 
 
   //reset odom
