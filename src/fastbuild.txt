@@ -1,0 +1,3 @@
+Paste this in pros terminal to reducing build time:
+
+$env:MAKEFLAGS = "-j4"
