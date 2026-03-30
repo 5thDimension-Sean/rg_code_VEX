@@ -651,77 +651,34 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	}
 }
 
-
-// void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing) {
-// 	const double kP = 0.15;
-// 	const int max_speed = 80;
-// 	const int min_speed = 15;
-// 	const int tolerance = 5; //mm
-// 	const int settle_count = 5;
-// 	const int max_direction_changes = 4;
-
-// 	int dir = front_facing ? 1 : -1;  // flips drive direction for back sensor
-// 	int count = 0;
-// 	int direction_changes = 0;
-// 	int last_sign = 0;
-
-// 	while (count < settle_count && direction_changes <= max_direction_changes) {
-// 		int d = sensor.get_distance();
-// 		int error = d - target_mm;
-
-// 		if (abs(error) < tolerance) {
-// 			chassis.drive_set(0, 0);
-// 			count++;
-// 		} else {
-// 			count = 0;
-// 			int current_sign = (error > 0) ? 1 : -1;
-
-// 			if (last_sign != 0 && current_sign != last_sign)
-// 				direction_changes++;
-
-// 			last_sign = current_sign;
-
-// 			if (direction_changes > max_direction_changes)
-// 				break;
-
-// 			int speed = (int)(kP * abs(error));
-
-// 			if (speed > max_speed) speed = max_speed;
-// 			if (speed < min_speed) speed = min_speed;
-
-// 			int drive_speed = speed * dir * current_sign;
-// 			chassis.drive_set(drive_speed, drive_speed);
-// 		}
-// 		pros::delay(10);
-// 	}
-
-// 	chassis.drive_set(0, 0);
-// }
-
-
+/*
 void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing) {
 	const int tolerance = 3;
 	const int settle_count = 5;
-	const int max_direction_changes = 3;
+	const int max_direction_changes = 2;
 
-	ez::PID sensorPID{0.20, 0.002, 0.8, 0, "loader"};
+	ez::PID sensorPID{0.15, 0.001, 1.5, 0, "loader"};
 	sensorPID.target_set(target_mm);
 
-	int dir = front_facing ? -1 : 1;
+	int dir = front_facing ? 1 : -1;
 	int count = 0;
 	int direction_changes = 0;
 	int last_sign = 0;
 
 	while (count < settle_count && direction_changes <= max_direction_changes) {
 		int d = sensor.get_distance();
-		int output = sensorPID.compute(d);
+		sensorPID.compute(d);
 
-		if (abs(d - target_mm) < tolerance) {
+		int error = d - target_mm;
+
+		if (abs(error) < tolerance) {
 			chassis.drive_set(0, 0);
 			count++;
 		} else {
 			count = 0;
-			int current_sign = (output > 0) ? 1 : -1;
+
+			// direction based on actual error, not PID output
+			int current_sign = (error > 0) ? 1 : -1;
 
 			if (last_sign != 0 && current_sign != last_sign)
 				direction_changes++;
@@ -730,11 +687,63 @@ void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing
 			if (direction_changes > max_direction_changes)
 				break;
 
-			if (abs(output) < 15)
-				output = 15 * current_sign;
+			int speed = abs((int)sensorPID.output);
+			if (speed > 80) speed = 80;
+			if (speed < 15) speed = 15;
 
-			int speed = output * dir;
-			chassis.drive_set(speed, speed);
+			int drive_speed = speed * current_sign * dir;
+			chassis.drive_set(drive_speed, drive_speed);
+		}
+		pros::delay(10);
+	}
+
+	chassis.drive_set(0, 0);
+}
+
+*/
+
+void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing, bool correct_overshoot,int slow_zone) {
+	const int tolerance = 4;
+	const int settle_count = 5;
+	const int max_direction_changes = correct_overshoot ? 2 : 0;
+	// const int slow_zone = 150;
+
+	int dir = front_facing ? 1 : -1;
+
+	// Phase 1: use chassis PID to cover most of the distance (stays straight)
+	int d = sensor.get_distance();
+	if (abs(d - target_mm) > slow_zone) {
+		double rough_inches = (abs(d - target_mm) - slow_zone) / 25.4;
+		int drive_sign = (d > target_mm) ? 1 : -1;
+		chassis.pid_drive_set(rough_inches * drive_sign * dir, 80, true);
+		chassis.pid_wait();
+	}
+
+	// Phase 2: tiny sensor-based corrections with drive_set
+	int count = 0;
+	int direction_changes = 0;
+	int last_sign = 0;
+
+	while (count < settle_count && direction_changes <= max_direction_changes) {
+		d = sensor.get_distance();
+		int error = d - target_mm;
+
+		if (abs(error) < tolerance) {
+			chassis.drive_set(0, 0);
+			count++;
+		} else {
+			count = 0;
+			int current_sign = (error > 0) ? 1 : -1;
+
+			if (last_sign != 0 && current_sign != last_sign)
+				direction_changes++;
+			last_sign = current_sign;
+
+			if (direction_changes > max_direction_changes)
+				break;
+
+			int speed = 20;
+			chassis.drive_set(speed * current_sign * dir, speed * current_sign * dir);
 		}
 		pros::delay(10);
 	}

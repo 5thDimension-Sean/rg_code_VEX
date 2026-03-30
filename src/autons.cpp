@@ -693,14 +693,15 @@ void sawp() {
   }
 
   //drive to loader
-  // chassis.pid_drive_set(15_in, 127, true);
-  // chassis.pid_wait_quick_chain();
+  chassis.pid_drive_set(20_in, 110, true);
+  chassis.pid_wait_quick_chain();
   
-  driveTowardsLoader(440);
+  // driveTowardsLoader(405);
 
 
 
   //turn towards match loader
+  chassis.pid_turn_constants_set(5.0, 0.0, 20.0, 15.0);  // higher P, no I
   chassis.pid_turn_set(270,90,true);
   set_piston(loader_p,true);
   chassis.pid_wait();
@@ -719,7 +720,7 @@ void sawp() {
   //go to goal
   chassis.pid_turn_set(270_deg, 127,false);
   chassis.pid_wait_quick();
-  chassis.pid_drive_set(-25_in, 100, true);
+  chassis.pid_drive_set(-25_in, 127, true);
 
   set_rollers(OUTTAKE);
   wait(150);
@@ -735,10 +736,8 @@ void sawp() {
   chassis.pid_turn_set(270_deg, 127,false);
   chassis.pid_wait_quick();
   chassis.drive_set(-50, -50);
-  set_rollers(OUTTAKE);
-  pros::delay(150);
   set_rollers(SCORE);
-  pros::delay(400);
+  wait(500);
   chassis.drive_set(0, 0); 
   set_piston(loader_p, false);
 
@@ -748,12 +747,6 @@ void sawp() {
 
 
   //get right 3 stack ===========
-  // chassis.drive_brake_set(pros::E_MOTOR_BRAKE_COAST);
-  // chassis.pid_swing_set(ez::RIGHT_SWING,-40,127,10);
-  // set_rollers(INTAKE);
-  // chassis.pid_wait_quick_chain();
-  // chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
-
   default_constants();
   chassis.pid_drive_exit_condition_set(80_ms, 3_in, 200_ms, 5_in, 300_ms, 300_ms);
   chassis.pid_drive_chain_constant_set(5_in);
@@ -765,14 +758,13 @@ void sawp() {
   chassis.pid_drive_set(4,127,true);
   chassis.pid_wait_quick_chain();
 
-  set_rollers(INTAKE);
-
   //turn towards stack
-  chassis.pid_turn_set(30,100,true);
+  chassis.pid_turn_set(30,90,true);
   chassis.pid_wait_quick_chain();
 
   //go to stack
   chassis.pid_drive_set(19,127,true);
+  set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
   set_piston(loader_p, true);
 
@@ -794,16 +786,16 @@ void sawp() {
   chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 200_ms, 300_ms);
 
   //swing infront of goal
-  chassis.pid_turn_set(270,100,true);
+  chassis.pid_turn_set(-60,90,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_swing_set(ez::LEFT_SWING,0,127,25);
+  chassis.pid_drive_set(10,127,true);
   chassis.pid_wait_quick_chain();
-  
-  chassis.pid_turn_set(0,100,false);
+  set_piston(loader_p, false);
+
+  chassis.pid_turn_set(0,90,true);
   chassis.pid_wait();
 
-  driveTowardsLoader(410);
-
+  driveTowardsLoader(403,front_distance,true,true,70);
 
   //turn into goal
   chassis.pid_turn_set(270,90,true);
@@ -814,7 +806,7 @@ void sawp() {
   set_rollers(INTAKE);
 
   //score
-  chassis.pid_drive_set(-10_in, 100, true);
+  chassis.pid_drive_set(-11_in, 127, true);
   set_rollers(OUTTAKE);
   wait(150);
   set_rollers(STOP);
@@ -830,21 +822,19 @@ void sawp() {
   chassis.pid_turn_set(270_deg, 127,false);
   chassis.pid_wait_quick();
   chassis.drive_set(-50, -50);
-  set_rollers(OUTTAKE);
-  pros::delay(150);
   set_rollers(SCORE);
   pros::delay(400);
   set_rollers(OUTTAKE);
   pros::delay(150);
   set_rollers(SCORE);
-  pros::delay(300);
+  pros::delay(400);
   chassis.drive_set(0, 0); 
   set_piston(loader_p, true);
 
 
   chassis.pid_turn_set(270_deg, 127,false);
   chassis.pid_wait_quick();
-  chassis.pid_drive_set(14,90,true);
+  chassis.pid_drive_set(14,127,true);
   set_rollers(OUTTAKE);
   pros::delay(150);
   set_rollers(INTAKE);
@@ -859,7 +849,7 @@ void sawp() {
 
   
   chassis.drive_set(40, 40); 
-  pros::delay(700);
+  pros::delay(650);
   chassis.drive_set(0, 0);
   
   set_piston(loader_p,false);
@@ -867,16 +857,48 @@ void sawp() {
 
   chassis.pid_turn_set(270_deg, 127,false);
   chassis.pid_wait_quick();
-  chassis.pid_drive_set(-4,127,false);
-  chassis.pid_wait_quick();
 
-  driveTowardsLoader(436);
+  driveTowardsLoader(430,front_distance,true,false);
 
   chassis.pid_turn_set(-45,100,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(-38,127,true);
+  set_piston(loader_p,true);
+  chassis.pid_drive_set(-55,127,true);
+  set_rollers(OUTTAKE);
+  pros::delay(250);
+  set_rollers(STOP);
+  
+  // Wait until the drive stalls (hit the goal)
+  timeout = 0;
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1000) {
+      pros::delay(10);
+      timeout += 10;
+  }
+  chassis.drive_set(0, 0);
+
+  set_piston(scorer_p,true);
+  wait(150);
+  set_rollers(SCORE_MID);
+
+  std::string timeleft = std::to_string(pros::millis() - auto_start_time);
+  if((pros::millis() - auto_start_time) > 14000) {
+    pros::screen::print(pros::E_TEXT_LARGE, 2, "no time");
+    pros::screen::print(pros::E_TEXT_LARGE, 4, timeleft.c_str());
+  }
+
+  while((pros::millis() - auto_start_time) < 14000) {
+    pros::delay(10);
+  }
+
+  chassis.pid_drive_set(2,127,false);
+  chassis.pid_wait_quick_chain();
+  set_piston(scorer_p,false);
+  chassis.pid_drive_set(-3,127,false);
   chassis.pid_wait_quick();
- 
+  set_piston(loader_p,false);
+  set_rollers(STOP);
+
+
 }
 
 #pragma endregion
