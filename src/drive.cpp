@@ -651,8 +651,8 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	}
 }
 
-/*
-void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing) {
+
+void driveTowardsLoader2(int target_mm, pros::Distance& sensor, bool front_facing) {
 	const int tolerance = 3;
 	const int settle_count = 5;
 	const int max_direction_changes = 2;
@@ -700,7 +700,7 @@ void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing
 	chassis.drive_set(0, 0);
 }
 
-*/
+
 
 void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing, bool correct_overshoot,int slow_zone) {
 	const int tolerance = 4;
@@ -749,4 +749,106 @@ void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing
 	}
 
 	chassis.drive_set(0, 0);
+}
+
+
+/**
+ * Aligns the robot's back to the goal using distance + inertial sensor.
+ *
+ * @param use_left       true = left distance sensor, false = right
+ * @param target_heading 0 or 180 depending on orientation
+ */
+void alignToGoal(bool use_left, double target_heading) {
+    const int TARGET_DIST = 455;
+    const int DIST_TOLERANCE = 5;
+    const double HEADING_TOLERANCE = 3.5;
+
+    const int align_drive_speed = 127;
+    const int align_turn_speed = 127;
+    const int BUMP_TIME = 200;
+    const int MAX_ATTEMPTS = 10;
+
+    int attempts = 0;
+    int heading_direction = 0;  // 0 = not set, 1 = positive, -1 = negative
+
+    while (attempts < MAX_ATTEMPTS) {
+        int current_dist = use_left ? left_distance.get() : right_distance.get();
+        double current_heading = imu.get_heading();
+
+        double heading_diff = fabs(current_heading - target_heading);
+        if (heading_diff > 180) heading_diff = 360 - heading_diff;
+
+        bool dist_good = abs(current_dist - TARGET_DIST) <= DIST_TOLERANCE;
+        bool heading_good = heading_diff <= HEADING_TOLERANCE;
+
+        pros::screen::print(pros::E_TEXT_SMALL, 3, "dist:%d head:%.1f dOK:%d hOK:%d a:%d",
+                            current_dist, current_heading, (int)dist_good, (int)heading_good, attempts);
+
+        if (dist_good && heading_good) break;
+
+        attempts++;
+
+        // ALWAYS fix heading first
+        if (!heading_good) {
+            double heading_error = target_heading - current_heading;
+            if (heading_error > 180) heading_error -= 360;
+            if (heading_error < -180) heading_error += 360;
+
+            // Lock in the initial correction direction
+            if (heading_direction == 0) {
+                heading_direction = (heading_error > 0) ? 1 : -1;
+            }
+
+            // If error is now opposite to initial direction, it overshot — skip
+            if ((heading_error > 0 && heading_direction < 0) ||
+                (heading_error < 0 && heading_direction > 0)) {
+                heading_good = true;  // treat as good enough
+                // Fall through to distance check below
+            } else {
+                chassis.drive_set(-align_drive_speed, -align_drive_speed);
+                pros::delay(BUMP_TIME);
+                chassis.drive_set(0, 0);
+
+                heading_diff = fabs(imu.get_heading() - target_heading);
+                if (heading_diff > 180) heading_diff = 360 - heading_diff;
+                if (heading_diff <= HEADING_TOLERANCE) continue;
+
+                int turn_time = std::clamp((int)(fabs(heading_error) * 5), 60, 120);
+
+                if (heading_error > 0) {
+                    chassis.drive_set(align_turn_speed, -align_turn_speed);
+                } else {
+                    chassis.drive_set(-align_turn_speed, align_turn_speed);
+                }
+                pros::delay(turn_time);
+                chassis.drive_set(0, 0);
+
+                continue;
+            }
+        }
+
+        // Only reach here if heading is confirmed good — fix distance
+        if (!dist_good) {
+            int error = current_dist - TARGET_DIST;
+            int shift_turn_time = std::clamp(abs(error) * 5, 100, 250);
+
+            if ((use_left && error > 0) || (!use_left && error < 0)) {
+                chassis.drive_set(align_turn_speed, -align_turn_speed);
+            } else {
+                chassis.drive_set(-align_turn_speed, align_turn_speed);
+            }
+            pros::delay(shift_turn_time);
+            chassis.drive_set(0, 0);
+
+            chassis.drive_set(-align_drive_speed, -align_drive_speed);
+            pros::delay(BUMP_TIME);
+            chassis.drive_set(0, 0);
+
+            heading_direction = 0;  // reset after shift since heading may change
+        }
+
+        pros::delay(10);
+    }
+
+    chassis.drive_set(0, 0);
 }

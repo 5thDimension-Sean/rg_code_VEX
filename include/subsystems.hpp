@@ -38,7 +38,7 @@ inline pros::Motor motor_intake3  (-6, pros::v5::MotorGears::blue);
 
 // smartwire device constructors
 inline pros::Imu      imu               (14);
-inline pros::Optical  loadercolor       (8);
+inline pros::Optical  loadercolor       (9);
 inline pros::Optical  parkcolor         (7);
 // inline pros::Optical  optical_2         (PORT_OPTICAL_2);
 inline pros::Distance front_distance    (3);

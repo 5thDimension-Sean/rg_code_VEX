@@ -14,4 +14,4 @@ void threeplus3left(bool usedistance = false);
 void right6();
 void left6();
 void threeplus3right(bool usedistance = false);
-
+void alignment();

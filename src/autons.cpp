@@ -1148,13 +1148,6 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
   /////////////////////////////////////////////////go to top half of the field/second loader
-  // chassis.pid_turn_set(-90_deg, TURN_SPEED);
-  // chassis.pid_wait();
-  // chassis.pid_drive_set(12_in, 70, true);
-  // chassis.pid_wait();
-
-
-
   chassis.pid_turn_set(150_deg, 127);
   chassis.pid_wait_quick_chain();
   set_rollers(STOP);
@@ -1165,32 +1158,35 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
   //go across field forward, to other end of left long goal
-  chassis.pid_drive_set(-50, 127, true);
-  wait(650);
+  chassis.pid_drive_set(-65, 127, true);
+  wait(550);
   set_rollers(OUTTAKE);
   wait(150);
   set_rollers(INTAKE);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_wait_quick();
   
 
   set_piston(loader_p, false);
   set_rollers(INTAKE);
+  
+  //wall reset
+  chassis.pid_turn_set(90_deg, TURN_SPEED);
+  chassis.pid_wait_quick_chain();
+
+  chassis.drive_set(-100,-100);
+  wait(300);
+  chassis.drive_set(0,0);
+  chassis.drive_angle_set(90_deg); //set to 90, it wall reseted
 
 
-  chassis.pid_turn_set(180, 127,false);
+
+  driveTowardsLoader(460,rear_distance,false);
+  wait(60);
+
+  chassis.pid_turn_set(0_deg, 50,true);
   chassis.pid_wait();
-  
 
-  // driveTowardsLoader(400);
-  
-
-  // //go away from wall
-  // chassis.pid_turn_set(-90, TURN_SPEED);
-  // chassis.pid_wait();
-
-  // driveTowardsLoader(420);
-  // wait(60);
-
+  /*
   float x = 70.0 - ((rear_distance.get_distance() / 25.4)+4.25);
   float y = 70.0 - ((right_distance.get_distance() / 25.4)+4);
   float t = imu.get_heading();
@@ -1217,22 +1213,28 @@ void skills() {
     set_drive(distBack+4.5, DRIVE_SPEED);
     wait();
   }
-
-  chassis.pid_turn_set(0, 50,true);
-  chassis.pid_wait();
+  */
 
   //////////////////////////////////////////////////////first score
-  chassis.pid_drive_set(-16_in, 70, true);
-  chassis.pid_wait_quick_chain();
-
-  set_piston(loader_p, true);
-  chassis.pid_turn_set(0_deg, 127);
-  chassis.pid_wait();
-  chassis.drive_set(-40, -40);
+  chassis.pid_drive_set(-17_in, 70, true);
+  
   set_rollers(OUTTAKE);
   pros::delay(150);
+  set_rollers(STOP);
+
+  // Wait until the drive stalls (hit the goal)
+  int timeout = 0;
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1000) {
+      pros::delay(10);
+      timeout += 10;
+  }
+
+  set_piston(loader_p, true);
+  alignToGoal(true,0);
+
+  chassis.drive_set(-40, -40);
   set_rollers(SCORE);
-  pros::delay(600);
+  pros::delay(750);
   set_rollers(OUTTAKE);
   pros::delay(150);
   set_rollers(SCORE);
@@ -1259,19 +1261,28 @@ void skills() {
   //////////////////////////////////score the second match loader's balls
   chassis.pid_turn_set(3_deg, 127,true);
   chassis.pid_wait();
-  chassis.pid_drive_set(-16_in, 70, true);
-  chassis.pid_wait_quick_chain();
-  chassis.pid_turn_set(5_deg, 127);
-  chassis.pid_wait();
+  chassis.pid_drive_set(-20_in, 70, true);
+  
+  set_rollers(OUTTAKE);
+  pros::delay(150);
+  set_rollers(STOP);
+
+  // Wait until the drive stalls (hit the goal)
+  timeout = 0;
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1500) {
+      pros::delay(10);
+      timeout += 10;
+  }
+
+  alignToGoal(true,0);
+
   chassis.drive_set(-30, -30);
-  set_rollers(OUTTAKE);
-  pros::delay(150);
-  set_rollers(SCORE);
-  pros::delay(900);
-  set_rollers(OUTTAKE);
-  pros::delay(150);
   set_rollers(SCORE);
   pros::delay(950);
+  set_rollers(OUTTAKE);
+  pros::delay(150);
+  set_rollers(SCORE);
+  pros::delay(1000);
   chassis.drive_set(0, 0);
   set_piston(loader_p, false);
 
@@ -1287,12 +1298,12 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
 
-  chassis.pid_turn_set(87_deg, 127);
+  chassis.pid_turn_set(87_deg, 90,true);
   chassis.pid_wait_quick_chain();
 
   //drive across
   chassis.pid_drive_set(75_in, 127, true); //tune based on field
-  chassis.pid_wait_quick_chain();
+  chassis.pid_wait_quick();
 
   chassis.pid_turn_set(90_deg, 127,false);
   chassis.pid_wait();
@@ -1342,7 +1353,7 @@ void skills() {
   chassis.pid_wait_quick_chain();
   
   chassis.pid_drive_set(-56_in, 127, true);
-  chassis.pid_wait_quick_chain();
+  chassis.pid_wait_quick();
 
   set_rollers(INTAKE);
   set_piston(loader_p, false);
@@ -1408,18 +1419,27 @@ void skills() {
   set_piston(loader_p, true);
 
   chassis.drive_set(-50, -50); 
-  pros::delay(500);
-  chassis.pid_turn_set(180_deg, TURN_SPEED);
-  chassis.pid_wait();
-  chassis.drive_set(-30, -30); 
+  
   set_rollers(OUTTAKE);
   pros::delay(150);
+  set_rollers(STOP);
+
+  // Wait until the drive stalls (hit the goal)
+  timeout = 0;
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 600) {
+      pros::delay(10);
+      timeout += 10;
+  }
+
+  alignToGoal(true,180);
+
+  chassis.drive_set(-30, -30); 
   set_rollers(SCORE);
   pros::delay(650);
   set_rollers(OUTTAKE);
   pros::delay(150);
   set_rollers(SCORE);
-  pros::delay(800);
+  pros::delay(900);
 
   chassis.drive_set(0, 0);
 
@@ -1443,20 +1463,28 @@ void skills() {
   chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
   chassis.pid_drive_set(-20_in, 70, true);
-  chassis.pid_wait_quick_chain();
+  
+  set_rollers(OUTTAKE);
+  pros::delay(150);
+  set_rollers(STOP);
+
+  // Wait until the drive stalls (hit the goal)
+  timeout = 0;
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1500) {
+      pros::delay(10);
+      timeout += 10;
+  }
+
+
+  alignToGoal(true,180);
+
   chassis.drive_set(-30, -30);
-  chassis.pid_turn_set(180_deg, TURN_SPEED);
-  chassis.pid_wait();
-  wait(60);
-  chassis.drive_set(-30, -30);
+  set_rollers(SCORE);
+  pros::delay(950);
   set_rollers(OUTTAKE);
   pros::delay(150);
   set_rollers(SCORE);
-  pros::delay(900);
-  set_rollers(OUTTAKE);
-  pros::delay(150);
-  set_rollers(SCORE);
-  pros::delay(1000);
+  pros::delay(1500);
   chassis.drive_set(0, 0); 
   set_piston(loader_p, false);
 
@@ -1479,7 +1507,7 @@ void skills() {
   parkcolor.set_led_pwm(50);
 
 
-  chassis.drive_set(70,80);
+  chassis.drive_set(80,90);
 
   while(parkcolor.get_hue() < 5 || parkcolor.get_hue() > 20) {
     pros::delay(10);
@@ -1565,6 +1593,21 @@ void loader() { //loader color sensor test
 
   set_rollers(STOP);
   set_piston(loader_p,false);
+
+}
+
+void alignment() { //alignment test
+  chassis.drive_angle_set(270); //set to 270 at start
+  chassis.odom_xy_set(-56,-2);
+  imu.set_heading(270);
+
+  while (true) {
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+      alignToGoal(true,270);
+
+      break;
+    }
+  }
 
 }
 
