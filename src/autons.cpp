@@ -1111,9 +1111,8 @@ void skills2() {
 }
 
 void skills() {
+  imu.set_rotation(270);
   chassis.drive_angle_set(-90_deg); //set to -90 at start
-  chassis.pid_drive_exit_condition_set(80_ms, 2_in, 200_ms, 4_in, 400_ms, 400_ms);
-  chassis.pid_drive_constants_set(10, 0.5, 20);
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
   //start pointing: left of park zone
@@ -1141,7 +1140,7 @@ void skills() {
   // chassis.drive_set(40, 40); 
   // pros::delay(2000);
   // chassis.drive_set(0, 0);
-  loaderdrive(60, 2500, BallMode::EMPTY,400);
+  loaderdrive(70, 2500, BallMode::EMPTY,400);
 
 
   chassis.pid_drive_set(-2_in, 127, false);
@@ -1163,7 +1162,7 @@ void skills() {
   set_rollers(OUTTAKE);
   wait(150);
   set_rollers(INTAKE);
-  chassis.pid_wait_quick();
+  chassis.pid_wait_until(-60);
   
 
   set_piston(loader_p, false);
@@ -1177,6 +1176,7 @@ void skills() {
   wait(300);
   chassis.drive_set(0,0);
   chassis.drive_angle_set(90_deg); //set to 90, it wall reseted
+  imu.set_heading(90);
 
 
 
@@ -1294,7 +1294,7 @@ void skills() {
   chassis.pid_turn_set(0_deg, 127);
   chassis.pid_wait_quick_chain();
 
-  chassis.pid_drive_set(6_in, 127, true); //tune based on field
+  chassis.pid_drive_set(6_in, 127, true);
   chassis.pid_wait_quick_chain();
 
 
@@ -1302,8 +1302,8 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
   //drive across
-  chassis.pid_drive_set(75_in, 127, true); //tune based on field
-  chassis.pid_wait_quick();
+  chassis.pid_drive_set(75_in, 127, true);
+  chassis.pid_wait_until(69);
 
   chassis.pid_turn_set(90_deg, 127,false);
   chassis.pid_wait();
@@ -1353,7 +1353,7 @@ void skills() {
   chassis.pid_wait_quick_chain();
   
   chassis.pid_drive_set(-56_in, 127, true);
-  chassis.pid_wait_quick();
+  chassis.pid_wait_until(-51);
 
   set_rollers(INTAKE);
   set_piston(loader_p, false);
@@ -1406,6 +1406,7 @@ void skills() {
   wait(300);
   chassis.drive_set(0,0);
   chassis.drive_angle_set(-90_deg); //set to -90, it wall reseted
+  imu.set_heading(270);
 
 
 
@@ -1597,13 +1598,12 @@ void loader() { //loader color sensor test
 }
 
 void alignment() { //alignment test
-  chassis.drive_angle_set(270); //set to 270 at start
-  chassis.odom_xy_set(-56,-2);
-  imu.set_heading(270);
+  chassis.drive_angle_set(0); //set to 270 at start
+  imu.set_heading(0);
 
   while (true) {
     if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-      alignToGoal(true,270);
+      alignToGoal(true,0);
 
       break;
     }
