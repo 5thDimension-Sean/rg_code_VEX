@@ -1157,12 +1157,12 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
   //go across field forward, to other end of left long goal
-  chassis.pid_drive_set(-65, 127, true);
+  chassis.pid_drive_set(-55, 127, true);
   wait(550);
   set_rollers(OUTTAKE);
   wait(150);
   set_rollers(INTAKE);
-  chassis.pid_wait_until(-60);
+  chassis.pid_wait_until(-50);
   
 
   set_piston(loader_p, false);
@@ -1303,9 +1303,9 @@ void skills() {
 
   //drive across
   chassis.pid_drive_set(75_in, 127, true);
-  chassis.pid_wait_until(69);
+  chassis.pid_wait_until(65);
 
-  chassis.pid_turn_set(90_deg, 127,false);
+  chassis.pid_turn_set(90_deg, 100,false);
   chassis.pid_wait();
   
   driveTowardsLoader(440);
@@ -1322,7 +1322,7 @@ void skills() {
   chassis.pid_turn_set(0,127,true);
   chassis.pid_wait();
 
-  loaderdrive(50, 2500, BallMode::EMPTY);
+  loaderdrive(70, 2500, BallMode::EMPTY);
 
   // chassis.drive_set(30, 30); 
   // pros::delay(1600);
@@ -1409,7 +1409,6 @@ void skills() {
   imu.set_heading(270);
 
 
-
   driveTowardsLoader(460,rear_distance,false);
   wait(60);
 
@@ -1463,7 +1462,7 @@ void skills() {
   //////////////////////////////////last score
   chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
-  chassis.pid_drive_set(-20_in, 70, true);
+  chassis.pid_drive_set(-22_in, 70, true);
   
   set_rollers(OUTTAKE);
   pros::delay(150);

@@ -755,6 +755,14 @@ void driveTowardsLoader(int target_mm, pros::Distance& sensor, bool front_facing
  * @param use_left       true = left distance sensor, false = right
  * @param target_heading 0 or 180 depending on orientation
  */
+// Returns shortest angle error from current to target, handles all wrapping
+double angleError(double target, double current) {
+    double error = fmod(target - current, 360.0);
+    if (error > 180) error -= 360;
+    if (error < -180) error += 360;
+    return error;
+}
+
 void alignToGoal(bool use_left, double target_heading) {
     const int TARGET_DIST = 455;
     const int DIST_TOLERANCE = 6;
@@ -772,49 +780,64 @@ void alignToGoal(bool use_left, double target_heading) {
         int current_dist = use_left ? left_distance.get() : right_distance.get();
         double current_heading = imu.get_rotation();
 
-        double heading_diff = fabs(current_heading - target_heading);
+        double heading_error = target_heading - current_heading;
+        double heading_diff = fabs(heading_error);
 
         bool dist_good = abs(current_dist - TARGET_DIST) <= DIST_TOLERANCE;
         bool heading_good = heading_diff <= HEADING_TOLERANCE;
 
-        pros::screen::print(pros::E_TEXT_SMALL, 3, "dist:%d head:%.1f dOK:%d hOK:%d a:%d",
-                            current_dist, current_heading, (int)dist_good, (int)heading_good, attempts);
+        pros::screen::print(pros::E_TEXT_SMALL, 3, "dist:%d head:%.1f err:%.1f dOK:%d hOK:%d",
+                            current_dist, current_heading, heading_error, (int)dist_good, (int)heading_good);
+		pros::screen::print(pros::E_TEXT_SMALL, 4, "dist:%d rot:%.1f err:%.1f",
+                    current_dist, current_heading, heading_error);
 
         if (dist_good && heading_good) break;
 
+        if (heading_direction == 0 && !heading_good) {
+            heading_direction = (heading_error > 0) ? 1 : -1;
+        }
+        if (heading_direction != 0 &&
+            ((heading_error > 0 && heading_direction < 0) ||
+             (heading_error < 0 && heading_direction > 0))) {
+            break;
+        }
+
         attempts++;
 
-        if (!heading_good) {
-            double heading_error = target_heading - current_heading;
+		if (!heading_good) {
+			chassis.drive_set(-align_drive_speed, -align_drive_speed);
+			pros::delay(BUMP_TIME);
+			chassis.drive_set(0, 0);
 
-            if (heading_direction == 0) {
-                heading_direction = (heading_error > 0) ? 1 : -1;
-            }
+			heading_error = target_heading - imu.get_rotation();
+			heading_diff = fabs(heading_error);
 
-            if ((heading_error > 0 && heading_direction < 0) ||
-                (heading_error < 0 && heading_direction > 0)) {
-                continue;
-            }
+			if (heading_diff <= HEADING_TOLERANCE) continue;
 
-            chassis.drive_set(-align_drive_speed, -align_drive_speed);
-            pros::delay(BUMP_TIME);
-            chassis.drive_set(0, 0);
+			// Check if error flipped direction — overshot, stop
+			if (heading_direction != 0 &&
+				((heading_error > 0 && heading_direction < 0) ||
+				(heading_error < 0 && heading_direction > 0))) {
+				break;
+			}
 
-            heading_diff = fabs(imu.get_rotation() - target_heading);
-            if (heading_diff <= HEADING_TOLERANCE) continue;
+			int turn_time = std::clamp((int)(heading_diff * 5), 80, 120);
 
-            int turn_time = std::clamp((int)(fabs(heading_error) * 5), 80, 120);
+			// If turning left, shorten the pulse
+			if (heading_error < 0) {  // or > 0, whichever is left for you
+				turn_time = turn_time * 2 / 3;
+			}
 
-            if (heading_error > 0) {
-                chassis.drive_set(align_turn_speed, -align_turn_speed);
-            } else {
-                chassis.drive_set(-align_turn_speed, align_turn_speed);
-            }
-            pros::delay(turn_time);
-            chassis.drive_set(0, 0);
+			if (heading_error > 0) {
+				chassis.drive_set(align_turn_speed, -align_turn_speed);
+			} else {
+				chassis.drive_set(-align_turn_speed, align_turn_speed);
+			}
+			pros::delay(turn_time);
+			chassis.drive_set(0, 0);
 
-            continue;
-        }
+			continue;
+		}
 
         if (!dist_good) {
             int error = current_dist - TARGET_DIST;
