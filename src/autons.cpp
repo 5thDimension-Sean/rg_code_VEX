@@ -194,10 +194,10 @@ void threeplus3left(bool usedistance) {
   set_rollers(INTAKE);
   chassis.drive_angle_set(-90_deg); 
 
-  chassis.pid_drive_set(20_in, 127, true);
-  chassis.pid_wait_quick_chain();
+  // chassis.pid_drive_set(20_in, 127, true);
+  // chassis.pid_wait_quick_chain();
   
-  driveTowardsLoader(405);
+  driveTowardsLoader(410);
 
   chassis.pid_turn_set(-180_deg, 127,true);
   set_rollers(INTAKE);
@@ -296,8 +296,8 @@ dx  |        ／
     chassis.pid_turn_set(45_deg, 100,true);
     chassis.pid_wait_quick_chain();
 
-    chassis.pid_drive_constants_set(10, 0.0, 20);
-    chassis.pid_drive_exit_condition_set(80_ms, 3_in, 200_ms, 5_in, 300_ms, 300_ms);
+    // chassis.pid_drive_constants_set(10, 0.0, 20);
+    // chassis.pid_drive_exit_condition_set(80_ms, 3_in, 200_ms, 5_in, 300_ms, 300_ms);
     chassis.pid_drive_set(33_in, 80, true);
     chassis.pid_wait_quick_chain();
     set_piston(loader_p,true);
@@ -326,6 +326,8 @@ dx  |        ／
   wait(50);
   chassis.drive_set(0,0);
 
+  set_piston(scorer_p, true);
+  wait(100);
   set_rollers(SCORE_MID);
   pros::delay(900);
 
@@ -367,8 +369,8 @@ void threeplus3right(bool usedistance) {
   set_rollers(INTAKE);
   chassis.drive_angle_set(90_deg); 
 
-  chassis.pid_drive_set(19_in, 110, true);
-  chassis.pid_wait_quick_chain();
+  // chassis.pid_drive_set(19_in, 110, true);
+  // chassis.pid_wait_quick_chain();
   
   driveTowardsLoader(410);
 
@@ -1140,7 +1142,7 @@ void skills() {
   // chassis.drive_set(40, 40); 
   // pros::delay(2000);
   // chassis.drive_set(0, 0);
-  loaderdrive(70, 2500, BallMode::EMPTY,400);
+  loaderdrive(60, 2500, BallMode::EMPTY,400);
 
 
   chassis.pid_drive_set(-2_in, 127, false);
@@ -1157,12 +1159,12 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
   //go across field forward, to other end of left long goal
-  chassis.pid_drive_set(-55, 127, true);
+  chassis.pid_drive_set(-60_in, 127, true);
   wait(550);
   set_rollers(OUTTAKE);
   wait(150);
   set_rollers(INTAKE);
-  chassis.pid_wait_until(-50);
+  chassis.pid_wait_until(-53);
   
 
   set_piston(loader_p, false);
@@ -1256,12 +1258,12 @@ void skills() {
 
   // chassis.drive_set(40,40); 
   // pros::delay(1500);
-  loaderdrive(70, 2500, BallMode::EMPTY);
+  loaderdrive(60, 2500, BallMode::EMPTY);
 
   //////////////////////////////////score the second match loader's balls
   chassis.pid_turn_set(3_deg, 127,true);
   chassis.pid_wait();
-  chassis.pid_drive_set(-20_in, 70, true);
+  chassis.pid_drive_set(-22_in, 70, true);
   
   set_rollers(OUTTAKE);
   pros::delay(150);
@@ -1308,7 +1310,7 @@ void skills() {
   chassis.pid_turn_set(90_deg, 100,false);
   chassis.pid_wait();
   
-  driveTowardsLoader(440);
+  driveTowardsLoader(435);
   wait(100);
 
   ///////////////////////////////////////////third loader
@@ -1322,7 +1324,7 @@ void skills() {
   chassis.pid_turn_set(0,127,true);
   chassis.pid_wait();
 
-  loaderdrive(70, 2500, BallMode::EMPTY);
+  loaderdrive(60, 2500, BallMode::EMPTY);
 
   // chassis.drive_set(30, 30); 
   // pros::delay(1600);
@@ -1359,7 +1361,7 @@ void skills() {
   set_piston(loader_p, false);
 
 
-  
+  /*
   // float x3 = -70.0 + ((rear_distance.get_distance() / 25.4) + 4.25);
   // float y3 = -70.0 + ((right_distance.get_distance() / 25.4) + 4);
   // float t3 = imu.get_heading();
@@ -1396,7 +1398,7 @@ void skills() {
   //   set_drive(distBack, DRIVE_SPEED);
   //   wait();
   // }
-
+  */
 
   //wall reset
   chassis.pid_turn_set(-90_deg, TURN_SPEED);
@@ -1405,9 +1407,8 @@ void skills() {
   chassis.drive_set(-100,-100);
   wait(300);
   chassis.drive_set(0,0);
+  imu.set_rotation(270);
   chassis.drive_angle_set(-90_deg); //set to -90, it wall reseted
-  imu.set_heading(270);
-
 
   driveTowardsLoader(460,rear_distance,false);
   wait(60);
@@ -1432,7 +1433,7 @@ void skills() {
   }
 
   alignToGoal(true,180);
-
+  
   chassis.drive_set(-30, -30); 
   set_rollers(SCORE);
   pros::delay(650);
@@ -1456,7 +1457,7 @@ void skills() {
 
   // chassis.drive_set(50, 50); 
   // pros::delay(2000);
-  loaderdrive(70, 2500, BallMode::EMPTY);
+  loaderdrive(60, 2500, BallMode::EMPTY);
 
 
   //////////////////////////////////last score
@@ -1477,7 +1478,7 @@ void skills() {
 
 
   alignToGoal(true,180);
-
+  
   chassis.drive_set(-30, -30);
   set_rollers(SCORE);
   pros::delay(950);
@@ -1597,12 +1598,19 @@ void loader() { //loader color sensor test
 }
 
 void alignment() { //alignment test
-  chassis.drive_angle_set(0); //set to 270 at start
-  imu.set_heading(0);
+  imu.set_rotation(180);
+  chassis.drive_angle_set(180); //set to 180 at start
+
+  double before = imu.get_rotation();
+  chassis.drive_set(127, -127);
+  pros::delay(500);
+  chassis.drive_set(0, 0);
+  double after = imu.get_rotation();
+  pros::screen::print(pros::E_TEXT_SMALL, 3, "before:%.1f after:%.1f", before, after);
 
   while (true) {
     if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-      alignToGoal(true,0);
+      alignToGoal(true,180);
 
       break;
     }

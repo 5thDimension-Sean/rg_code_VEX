@@ -23,6 +23,7 @@
 
 // Autonomous stopwatch
 uint32_t auto_start_time = 0;
+uint32_t op_start_time = 0;
 
 // Chassis constructor
 ez::Drive chassis(
@@ -33,6 +34,48 @@ ez::Drive chassis(
     14,      // IMU Port
     3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
     450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
+
+
+void self_check() {
+    std::string missing = "";
+
+    // Intake motors
+    if (!motor_intake1.is_installed()) missing += "In1 ";
+    if (!motor_intake2.is_installed()) missing += "In2 ";
+    if (!motor_intake3.is_installed()) missing += "In3 ";
+
+    // Chassis motors (create temp Motor objects to check each port)
+    int left_ports[] = {11, 12, 13};
+    int right_ports[] = {20, 19, 18};
+    for (int i = 0; i < 3; i++) {
+        pros::Motor temp(left_ports[i]);
+        if (!temp.is_installed()) missing += "L" + std::to_string(i + 1) + " ";
+    }
+    for (int i = 0; i < 3; i++) {
+        pros::Motor temp(right_ports[i]);
+        if (!temp.is_installed()) missing += "R" + std::to_string(i + 1) + " ";
+    }
+
+    // Sensors
+    if (!imu.is_installed())            missing += "IMU ";
+    if (!loadercolor.is_installed())     missing += "LdC ";
+    if (!parkcolor.is_installed())       missing += "PkC ";
+    if (!front_distance.is_installed())  missing += "FDs ";
+    if (!rear_distance.is_installed())   missing += "BDs ";
+    if (!left_distance.is_installed())   missing += "LDs ";
+    if (!right_distance.is_installed())  missing += "RDs ";
+
+
+    controller.clear_line(2);
+    pros::delay(50); 
+
+    // Print result on controller line 3
+    if (missing.empty()) {
+        controller.print(3, 0, "Self Check Pass");
+    } else {
+        controller.print(3, 0, "%s", missing.substr(0, 19).c_str());
+    }
+}
 
 void initialize() {
 
@@ -89,11 +132,17 @@ void initialize() {
   pros::Task pathViewer(pathViewerTask);
   pros::Task angleChecker(angleCheckTask);
 
+  master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
+
+
+
+  //self check
+  self_check();
+
+
   motor_intake1.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
   motor_intake2.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
   motor_intake3.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-
-  master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
 }
 
 /**
@@ -102,7 +151,14 @@ void initialize() {
  * the robot is enabled, this task will exit.
  */
 void disabled() {
-  // . . .
+  if(pros::millis()-op_start_time > 104000){ //after 1:44
+    if(auton_sel.selector_name!="skills" || auton_sel.selector_name!="skills2") {
+      park_p.set(true);
+      left_wing.set(false);
+      right_wing.set(false);
+
+    }
+  }
 }
 
 /**
@@ -263,6 +319,7 @@ void ez_template_extras() {
 void opcontrol() {
   // This is preference to what you like to drive on
   chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+  op_start_time = pros::millis();
   // mcl_start(-42, 0,&front_distance, &rear_distance, &left_distance, &right_distance);
 
   while (true) {
