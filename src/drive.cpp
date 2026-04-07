@@ -765,31 +765,59 @@ double angleError(double target, double current) {
 
 void alignToGoal(bool use_left, double target_heading) {
     const int TARGET_DIST = 455;
-    const int DIST_TOLERANCE = 6;
+    const int DIST_TOLERANCE = 4;
     const double HEADING_TOLERANCE = 5;
+
+    // Wider tolerances for early exit
+    const int EARLY_DIST_TOLERANCE = 7;
+    const double EARLY_HEADING_TOLERANCE = 5;
 
     const int align_drive_speed = 127;
     const int align_turn_speed = 127;
     const int BUMP_TIME = 200;
     const int MAX_ATTEMPTS = 10;
 
+    auto getError = [&]() {
+        double err = target_heading - imu.get_heading();
+        if (err > 180) err -= 360;
+        if (err < -180) err += 360;
+        return err;
+    };
+
+    // EARLY EXIT: already close enough, skip alignment
+    int early_dist = use_left ? left_distance.get() : right_distance.get();
+    double early_heading_err = getError();
+    if (abs(early_dist - TARGET_DIST) <= EARLY_DIST_TOLERANCE && fabs(early_heading_err) <= EARLY_HEADING_TOLERANCE) {
+        pros::screen::print(pros::E_TEXT_SMALL, 4, "pre aligned: early exit d:%d h:%.1f", early_dist, early_heading_err);
+        return;
+    }
+
     // STEP 1: If heading is roughly straight but shifted, one turn + drive back
-    double heading_error = target_heading - imu.get_rotation();
+    double heading_error = getError();
 
     if (fabs(heading_error) <= HEADING_TOLERANCE + 2) {
         int current_dist = use_left ? left_distance.get() : right_distance.get();
         int error = current_dist - TARGET_DIST;
 
         if (abs(error) > DIST_TOLERANCE) {
-            int shift_turn_time = std::clamp(abs(error) * 5, 100, 250);
+            int shift_turn_time = std::clamp(abs(error) * 8, 120, 300);
+
+            pros::screen::print(pros::E_TEXT_SMALL, 4, "s1 dist:%d err:%d left:%d tgt:%.0f",
+                                current_dist, error, (int)use_left, target_heading);
 
             bool turn_right;
-            if ((use_left && error > 0) || (!use_left && error < 0))
-                turn_right = true;
-            else
-                turn_right = false;
 
-            if (target_heading == 180) turn_right = !turn_right;
+            if (target_heading == 0) {
+                if ((use_left && error > 0) || (!use_left && error < 0))
+                    turn_right = true;
+                else
+                    turn_right = false;
+            } else {
+                if ((use_left && error > 0) || (!use_left && error < 0))
+                    turn_right = true;
+                else
+                    turn_right = false;
+            }
 
             if (turn_right) {
                 chassis.drive_set(align_turn_speed, -align_turn_speed);
@@ -810,41 +838,29 @@ void alignToGoal(bool use_left, double target_heading) {
     pros::delay(BUMP_TIME);
     chassis.drive_set(0, 0);
 
-    heading_error = target_heading - imu.get_rotation();
     int attempts = 0;
 
-	pros::screen::print(pros::E_TEXT_SMALL, 5, "rot:%.1f herr:%.1f", imu.get_rotation(), heading_error);
+    while (attempts < MAX_ATTEMPTS) {
+        double err = getError();
 
-    if (fabs(heading_error) > HEADING_TOLERANCE) {
-        if (heading_error > 0) {
-            while (imu.get_rotation() < (target_heading - HEADING_TOLERANCE) && attempts < MAX_ATTEMPTS) {
-                attempts++;
-                double err = fabs(target_heading - imu.get_rotation());
-                int turn_time = std::clamp((int)(err * 5), 100, 150);
+        if (fabs(err) <= HEADING_TOLERANCE) break;
 
-                chassis.drive_set(align_turn_speed, -align_turn_speed);
-                pros::delay(turn_time);
-                chassis.drive_set(0, 0);
+        attempts++;
+        int turn_time = std::clamp((int)(fabs(err) * 5), 100, 150);
 
-                chassis.drive_set(-align_drive_speed, -align_drive_speed);
-                pros::delay(BUMP_TIME);
-                chassis.drive_set(0, 0);
-            }
+        pros::screen::print(pros::E_TEXT_SMALL, 5, "s2 head:%.1f err:%.1f tt:%d", imu.get_heading(), err, turn_time);
+
+        if (err > 0) {
+            chassis.drive_set(align_turn_speed, -align_turn_speed);
         } else {
-            while (imu.get_rotation() > (target_heading + HEADING_TOLERANCE) && attempts < MAX_ATTEMPTS) {
-                attempts++;
-                double err = fabs(target_heading - imu.get_rotation());
-                int turn_time = std::clamp((int)(err * 5), 100, 150);
-
-                chassis.drive_set(-align_turn_speed, align_turn_speed);
-                pros::delay(turn_time);
-                chassis.drive_set(0, 0);
-
-                chassis.drive_set(-align_drive_speed, -align_drive_speed);
-                pros::delay(BUMP_TIME);
-                chassis.drive_set(0, 0);
-            }
+            chassis.drive_set(-align_turn_speed, align_turn_speed);
         }
+        pros::delay(turn_time);
+        chassis.drive_set(0, 0);
+
+        chassis.drive_set(-align_drive_speed, -align_drive_speed);
+        pros::delay(BUMP_TIME);
+        chassis.drive_set(0, 0);
     }
 
     chassis.drive_set(0, 0);

@@ -8,6 +8,7 @@
 #include <vector>
 #include <cstdlib>
 #include <string>
+#include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
 #include "subsystems.hpp"
@@ -1113,7 +1114,7 @@ void skills2() {
 }
 
 void skills() {
-  imu.set_rotation(270);
+  imu.set_heading(270);
   chassis.drive_angle_set(-90_deg); //set to -90 at start
   chassis.drive_brake_set(pros::E_MOTOR_BRAKE_HOLD);
 
@@ -1164,7 +1165,7 @@ void skills() {
   set_rollers(OUTTAKE);
   wait(150);
   set_rollers(INTAKE);
-  chassis.pid_wait_until(-53);
+  chassis.pid_wait_until(-57_in);
   
 
   set_piston(loader_p, false);
@@ -1173,9 +1174,15 @@ void skills() {
   //wall reset
   chassis.pid_turn_set(90_deg, TURN_SPEED);
   chassis.pid_wait_quick_chain();
-
+  
   chassis.drive_set(-100,-100);
-  wait(300);
+  // Wait until the drive stalls (hit the wall)
+  wait(100); //begin moivng
+  int timeout = 0;
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1000) {
+      pros::delay(10);
+      timeout += 10;
+  }
   chassis.drive_set(0,0);
   chassis.drive_angle_set(90_deg); //set to 90, it wall reseted
   imu.set_heading(90);
@@ -1225,11 +1232,13 @@ void skills() {
   set_rollers(STOP);
 
   // Wait until the drive stalls (hit the goal)
-  int timeout = 0;
+  timeout = 0;
   while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1000) {
       pros::delay(10);
       timeout += 10;
   }
+
+  chassis.drive_set(0, 0);
 
   set_piston(loader_p, true);
   alignToGoal(true,0);
@@ -1405,9 +1414,16 @@ void skills() {
   chassis.pid_wait_quick_chain();
 
   chassis.drive_set(-100,-100);
-  wait(300);
+  // Wait until the drive stalls (hit the wall)
+  wait(100); //begin moivng
+  timeout = 0;
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1500) {
+      pros::delay(10);
+      timeout += 10;
+  }  
   chassis.drive_set(0,0);
-  imu.set_rotation(270);
+
+  imu.set_heading(270);
   chassis.drive_angle_set(-90_deg); //set to -90, it wall reseted
 
   driveTowardsLoader(460,rear_distance,false);
@@ -1419,7 +1435,7 @@ void skills() {
   ////////////////////////////////////////score third match loader's balls
   set_piston(loader_p, true);
 
-  chassis.drive_set(-50, -50); 
+  chassis.pid_drive_set(-17_in, 70, true);
   
   set_rollers(OUTTAKE);
   pros::delay(150);
@@ -1427,10 +1443,12 @@ void skills() {
 
   // Wait until the drive stalls (hit the goal)
   timeout = 0;
-  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 600) {
+  while (abs(chassis.drive_velocity_left()) + abs(chassis.drive_velocity_right()) > 10 && timeout < 1500) {
       pros::delay(10);
       timeout += 10;
   }
+
+  chassis.drive_set(0, 0);
 
   alignToGoal(true,180);
   
@@ -1463,7 +1481,7 @@ void skills() {
   //////////////////////////////////last score
   chassis.pid_turn_set(180_deg, TURN_SPEED);
   chassis.pid_wait();
-  chassis.pid_drive_set(-22_in, 70, true);
+  chassis.pid_drive_set(-23_in, 70, true);
   
   set_rollers(OUTTAKE);
   pros::delay(150);
@@ -1598,14 +1616,14 @@ void loader() { //loader color sensor test
 }
 
 void alignment() { //alignment test
-  imu.set_rotation(180);
+  imu.set_heading(180);
   chassis.drive_angle_set(180); //set to 180 at start
 
-  double before = imu.get_rotation();
+  double before = imu.get_heading();
   chassis.drive_set(127, -127);
   pros::delay(500);
   chassis.drive_set(0, 0);
-  double after = imu.get_rotation();
+  double after = imu.get_heading();
   pros::screen::print(pros::E_TEXT_SMALL, 3, "before:%.1f after:%.1f", before, after);
 
   while (true) {
@@ -1616,6 +1634,16 @@ void alignment() { //alignment test
     }
   }
 
+}
+
+void colorsort() {
+  while (true) {
+    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+      set_rollers(600,-600,-213);
+    } else {
+      set_rollers(STOP);
+    }
+  }
 }
 
 #pragma endregion

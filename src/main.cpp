@@ -109,6 +109,7 @@ void initialize() {
       {loader, "Loader test", gray},
       {mcltest, "MCL test", gray},
       {alignment, "Alignment test", gray},
+      {colorsort, "Color sort", gray},
       // {SAWP, "13 SAWP", black},
       // {sixThreeLeft, "6 + 3 Left", black},
       // {sixThreeRight, "6 + 3 Right", black},  
