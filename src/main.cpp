@@ -92,24 +92,30 @@ void initialize() {
 
   auton_sel.selector_populate(std::vector<AutonObj>{
       {doNothing, "23382A", blue},
-      {drive_example, "Drive example", cyan},
-      {[] { threeplus3left(false); }, "3+3 left", green},
-      {[] { threeplus3right(false); }, "3+3 right", green},
-      {[] { right6(); }, "right 6", yellow},
-      {[] { left6(); }, "left 6", yellow},
+      {[] { threeplus3left(false); }, "3+3 left", yellow},
+      {[] { threeplus3right(false); }, "3+3 right", red},
+      {[] { right6(); }, "right 6", green},
+      {[] { left6(); }, "left 6", green},
+
 
       {doNothing, "Use Distance", blue},
-      {[] { threeplus3right(true); }, "3+3 right distance", green},
-      {[] { threeplus3left(true); }, "3+3 left distance", green},
+      {[] { threeplus3right(true); }, "3+3 right distance", red},
+      {[] { threeplus3left(true); }, "3+3 left distance", red},
 
 
-      {sawp, "SAWP", orange},
-      {skills, "Skills", red},
+      {doNothing, "MISC", blue},
+      {sawp, "SAWP", yellow},
+      {skills, "Skills", yellow},
       {skills2, "Skills 2", red},
+
+      {doNothing, "Test", blue},
       {loader, "Loader test", gray},
       {mcltest, "MCL test", gray},
       {alignment, "Alignment test", gray},
       {colorsort, "Color sort", gray},
+      {drive_example, "Drive example", gray},
+
+
       // {SAWP, "13 SAWP", black},
       // {sixThreeLeft, "6 + 3 Left", black},
       // {sixThreeRight, "6 + 3 Right", black},  
@@ -127,7 +133,7 @@ void initialize() {
   //ez::as::initialize();
   uiInit();
   
-  auton_sel.selector_callback = skills; //default code
+  auton_sel.selector_callback = sawp; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -152,14 +158,7 @@ void initialize() {
  * the robot is enabled, this task will exit.
  */
 void disabled() {
-  if(pros::millis()-op_start_time > 104000){ //after 1:44
-    if(auton_sel.selector_name!="skills" || auton_sel.selector_name!="skills2") {
-      park_p.set(true);
-      left_wing.set(false);
-      right_wing.set(false);
-
-    }
-  }
+  set_rollers(SCORE);
 }
 
 /**
@@ -402,8 +401,16 @@ void opcontrol() {
       set_piston(right_wing,false);
 
     }
-    
+    if(pros::c::competition_is_connected()){
+      if(pros::millis()-op_start_time > 104800.0002){ //after 1:44.8
+        if(auton_sel.selector_name!="skills" || auton_sel.selector_name!="skills2") {
+          park_p.set(true);
+          left_wing.set(false);
+          right_wing.set(false);
 
+        }
+      }
+    }
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
 }

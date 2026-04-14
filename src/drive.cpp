@@ -550,17 +550,22 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	const int max_speed = loadSpeed;
 	const int min_speed = 50;
 
-	if (mode == BallMode::EMPTY) {
-		loadercolor.set_led_pwm(75);
-	} else {
-		loadercolor.set_led_pwm(100);
-	}
+	if(mode != BallMode::ALL){
+		if (mode == BallMode::EMPTY) {
+			loadercolor.set_led_pwm(75);
+		} else {
+			loadercolor.set_led_pwm(100);
+		}
+	}	
 
 	set_rollers(INTAKE);
 
 	// --- Phase 1: PID drive in, detect color early ---
 	bool rejected = false;
 	uint32_t t0 = pros::millis();
+
+	set_piston(loader_p, true);
+
 
 	chassis.pid_drive_set(10_in, loadSpeed, true);  // overshoot — we exit early via sensor
 
@@ -578,7 +583,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	}
 
 	// kill the PID so it doesn't keep driving
-	chassis.pid_drive_set(0_in, 0);
+	chassis.drive_set(0,0);
 
 	if (rejected) {
 		set_rollers(STOP);
@@ -591,7 +596,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	}
 
 	// --- Phase 2: Stay seated, keep checking ---
-	chassis.drive_set(31, 31);
+	chassis.drive_set(35, 35);
 
 	uint32_t tStart = pros::millis();
 	uint32_t lastBallSeen = 0;        // don't seed with current time
@@ -633,6 +638,8 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 		pros::delay(10);
 	}
 
+	chassis.drive_set(0, 0);
+
 	set_rollers(STOP);
 
 	if (rejected) {
@@ -642,9 +649,9 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 		chassis.drive_set(0, 0);
 	} else {
 		pros::delay(extrawait);
-		chassis.drive_set(-80, -80);
-		pros::delay(150);
 		chassis.drive_set(0, 0);
+		chassis.pid_drive_set(-2,110,false);
+		chassis.pid_wait_quick_chain();
 	}
 }
 
@@ -807,7 +814,7 @@ void alignToGoal(bool use_left, double target_heading) {
 
             bool turn_right;
 
-            if (target_heading == 0) {
+            if (target_heading == 0) { //manually tune directions
                 if ((use_left && error > 0) || (!use_left && error < 0))
                     turn_right = true;
                 else
