@@ -655,6 +655,77 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	}
 }
 
+void driveTowardsLoader3(int target_mm, pros::Distance& sensor, bool front_facing) {
+	const int tolerance = 3;
+	const int settle_count = 5;
+	const int max_direction_changes = 4;
+	const double lookahead_ms = 40.0;
+	const double velocity_filter = 0.15;
+	const double brake_zone_ms = 60.0; // if predicted to arrive within this, hard brake
+
+	ez::PID sensorPID{0.15, 0.001, 2.0, 0, "loader"};
+	sensorPID.target_set(target_mm);
+
+	int dir = front_facing ? 1 : -1;
+	int count = 0;
+	int direction_changes = 0;
+	int last_sign = 0;
+
+	int prev_distance = sensor.get_distance();
+	double velocity = 0.0;
+
+	while (count < settle_count && direction_changes <= max_direction_changes) {
+		int raw_distance = sensor.get_distance();
+
+		double raw_velocity = (raw_distance - prev_distance) / 10.0;
+		velocity = velocity_filter * raw_velocity + (1.0 - velocity_filter) * velocity;
+		prev_distance = raw_distance;
+
+		double dynamic_lookahead = lookahead_ms * fmin(fabs(velocity) / 1.0, 1.0);
+		double predicted_distance = raw_distance + velocity * dynamic_lookahead;
+
+		int raw_error = raw_distance - target_mm;
+
+		// check if velocity is carrying us past the target
+		double predicted_brake = raw_distance + velocity * brake_zone_ms;
+		bool will_cross = (raw_error > 0 && predicted_brake < target_mm) ||
+		                  (raw_error < 0 && predicted_brake > target_mm);
+
+		if (abs(raw_error) < tolerance) {
+			chassis.drive_set(0, 0);
+			count++;
+		} else if (will_cross && abs(raw_error) < 80) {
+			// close to target and about to cross — hard brake to kill momentum
+			int brake_sign = (velocity > 0) ? -1 : 1;
+			int brake_power = fmin(abs(velocity) * 30, 60);
+			chassis.drive_set(brake_power * brake_sign * dir, brake_power * brake_sign * dir);
+			count = 0;
+		} else {
+			count = 0;
+
+			sensorPID.compute(predicted_distance);
+			int error = predicted_distance - target_mm;
+			int current_sign = (error > 0) ? 1 : -1;
+
+			if (last_sign != 0 && current_sign != last_sign)
+				direction_changes++;
+			last_sign = current_sign;
+
+			if (direction_changes > max_direction_changes)
+				break;
+
+			int speed = abs((int)sensorPID.output);
+			if (speed > 90) speed = 90;
+			if (speed < 15) speed = 15;
+
+			int drive_speed = speed * current_sign * dir;
+			chassis.drive_set(drive_speed, drive_speed);
+		}
+		pros::delay(10);
+	}
+
+	chassis.drive_set(0, 0);
+}
 
 void driveTowardsLoader2(int target_mm, pros::Distance& sensor, bool front_facing) {
 	const int tolerance = 3;

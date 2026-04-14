@@ -11,6 +11,7 @@
 #include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
+#include "pros/screen.h"
 #include "subsystems.hpp"
 #include "drive.hpp"
 #include "odom_reset.hpp"
@@ -933,10 +934,10 @@ void sawp() {
   }
 
   //drive to loader
-  chassis.pid_drive_set(21_in, 100, true);
-  chassis.pid_wait_quick_chain();
+  // chassis.pid_drive_set(21_in, 100, true);
+  // chassis.pid_wait_quick_chain();
   
-  // driveTowardsLoader2(405);
+  driveTowardsLoader3(405);
 
   //turn towards match loader
   chassis.pid_turn_set(270,90,true);
@@ -957,12 +958,6 @@ void sawp() {
   chassis.pid_turn_set(270, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   chassis.pid_drive_set(-18_in, 80, true);
-  set_rollers(OUTTAKE);
-  pros::delay(200);
-  set_rollers(STOP);
-  chassis.pid_wait_quick_chain();
-
-  chassis.pid_turn_set(270, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
 
   set_rollers(SCORE);
@@ -1009,7 +1004,7 @@ void sawp() {
 
 
   //go to left 3 stack
-  chassis.pid_drive_set(29_in,100,true);
+  chassis.pid_drive_set(26_in,100,true);
   set_piston(loader_p, false);
   chassis.pid_wait_quick_chain();
 
@@ -1022,7 +1017,7 @@ void sawp() {
 
   chassis.pid_drive_set(-9_in,80,false);
   set_rollers(OUTTAKE);
-  pros::delay(300);
+  wait(150);
   set_rollers(STOP);
   wait(CHAIN);
 
@@ -1040,8 +1035,8 @@ void sawp() {
   //get out of the goal a little bit
   //score mid goal
   chassis.drive_set(127, 127);
-  set_rollers(SCORE_MID);
   wait(90);
+  set_rollers(SCORE_MID);
   chassis.drive_set(-30, -30);
 
 /*
@@ -1069,7 +1064,8 @@ void sawp() {
   chassis.pid_drive_constants_set(17, 0.0, 20);
   chassis.pid_drive_exit_condition_set(50_ms, 1.5_in, 150_ms, 2.5_in, 250_ms, 250_ms);
   chassis.pid_heading_constants_set(8.0, 0.0, 20.0);
-  chassis.pid_drive_set(42_in, 100, true);
+
+  chassis.pid_drive_set(43_in, 100, true);
   set_rollers(INTAKE);
   chassis.pid_wait();
 
@@ -1103,13 +1099,7 @@ void sawp() {
   chassis.pid_turn_set(270, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
   chassis.pid_drive_set(-18_in, 80, true);
-  set_rollers(OUTTAKE);
-  pros::delay(200);
-  set_rollers(STOP);
   chassis.pid_wait_quick_chain();
-
-  chassis.pid_turn_set(270, TURN_SPEED,true);
-  chassis.pid_wait_quick_chain();  set_rollers(OUTTAKE);
 
   set_rollers(SCORE);
 
@@ -1140,6 +1130,12 @@ void sawp() {
   chassis.pid_wait_quick_chain();
 
   loadercolor.set_led_pwm(0);
+
+  timeleft = std::to_string(pros::millis() - auto_start_time);
+  
+  pros::screen::print(pros::E_TEXT_SMALL, 6, "final time");
+  pros::screen::print(pros::E_TEXT_LARGE, 7, timeleft.c_str());
+
 
 }
 

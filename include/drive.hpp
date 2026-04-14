@@ -102,4 +102,5 @@ void drive_until_distance(
 void loaderdrive(int loadSpeed, int loadtime, BallMode mode,int extrawait = 0);
 void driveTowardsLoader(int distance = 400, pros::Distance& sensor = front_distance,bool front_facing=true,bool correct_overshoot=true,int slow_zone = 150);
 void driveTowardsLoader2(int distance = 400, pros::Distance& sensor = front_distance,bool front_facing=true);
+void driveTowardsLoader3(int distance = 400, pros::Distance& sensor = front_distance,bool front_facing=true);
 void alignToGoal(bool use_left = true, double target_heading = 180);
