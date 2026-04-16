@@ -934,7 +934,7 @@ void sawp() {
   }
 
   //drive to loader
-  chassis.pid_drive_set(21_in, 100, true);
+  chassis.pid_drive_set(18.5_in, 100, true);
   chassis.pid_wait_quick_chain();
   
   // driveTowardsLoader3(405);
@@ -947,7 +947,7 @@ void sawp() {
   //drive into matchloader
   set_rollers(INTAKE);
 
-  loaderdrive(70,500,BallMode::ALL,false);
+  loaderdrive(70,400,BallMode::ALL,false);
 
   // chassis.drive_set(40, 40); 
   // pros::delay(800);
@@ -965,7 +965,7 @@ void sawp() {
   //score
   chassis.drive_set(-50, -50);
   set_rollers(SCORE);
-  wait(500);
+  wait(600);
   chassis.drive_set(0, 0); 
   set_piston(loader_p, false);
 
@@ -989,7 +989,7 @@ void sawp() {
   chassis.pid_wait_quick_chain();
 
   //go to stack
-  chassis.pid_drive_set(20_in,127,false);
+  chassis.pid_drive_set(18_in,127,false);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain();
   set_piston(loader_p, true);
@@ -1005,7 +1005,7 @@ void sawp() {
 
 
   //go to left 3 stack
-  chassis.pid_drive_set(36_in,110,true);
+  chassis.pid_drive_set(37_in,110,true);
   set_piston(loader_p, false);
   chassis.pid_wait_quick_chain();
 
@@ -1037,7 +1037,9 @@ void sawp() {
   //score mid goal
   chassis.drive_set(127, 127);
   wait(90);
-  set_rollers(SCORE_MID);
+  set_rollers(450, -450);
+  set_piston(scorer_p, true);
+  // set_rollers(SCORE_MID);
   chassis.drive_set(-30, -30);
 
 /*
@@ -1052,7 +1054,7 @@ void sawp() {
   }
 */  
 
-  wait(500);
+  wait(550);
   chassis.drive_set(0, 0);
   set_piston(loader_p, false);
 
@@ -1066,7 +1068,7 @@ void sawp() {
   chassis.pid_drive_exit_condition_set(50_ms, 1.5_in, 150_ms, 2.5_in, 250_ms, 250_ms);
   chassis.pid_heading_constants_set(8.0, 0.0, 20.0);
 
-  chassis.pid_drive_set(41_in, 100, true);
+  chassis.pid_drive_set(41.5_in, 100, true);
   set_rollers(INTAKE);
   chassis.pid_wait();
 
@@ -1091,7 +1093,7 @@ void sawp() {
   chassis.pid_drive_set(6,127,false);
   chassis.pid_wait_quick_chain();
 
-  loaderdrive(60,700,BallMode::ALL,false);
+  loaderdrive(60,500,BallMode::ALL,false);
 
   set_piston(loader_p,false);
 
