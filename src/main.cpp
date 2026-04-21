@@ -326,6 +326,8 @@ void opcontrol() {
 
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
+
+    //DRIVE CONTROL
     //chassis.drive_set(controlla.get_analog(ANALOG_LEFT_Y), controlla.get_analog(ANALOG_RIGHT_X)*0.75);
     int forward = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
     int turn    = master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
@@ -343,6 +345,7 @@ void opcontrol() {
     //print(2, "Left: " + std::to_string(controlla.get_analog(ANALOG_LEFT_Y)));
     //print(3, "Right: " + std::to_string(controlla.get_analog(ANALOG_RIGHT_Y)));
 
+    //INTAKE CONTROL
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
       set_rollers(INTAKE);
     } else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
@@ -359,6 +362,7 @@ void opcontrol() {
       set_rollers(STOP);
     }
 
+    //PISTON CONTROL
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
       set_piston(park_p,!park_p.get());
     }
@@ -376,7 +380,7 @@ void opcontrol() {
     //   set_piston(scorer_p,!scorer_p.get());
     // }
 
-
+    //AUTO WING ALIGN
     if (master.get_digital(DIGITAL_LEFT)) {
       chassis.drive_angle_set(180_deg); 
       chassis.pid_drive_set(4_in, 127, true);
@@ -401,13 +405,13 @@ void opcontrol() {
       set_piston(right_wing,false);
 
     }
+
+    //AUTO PARK
     if(pros::c::competition_is_connected()){
       if(pros::millis()-op_start_time > 104800.0002){ //after 1:44.8
         if(auton_sel.selector_name!="skills" || auton_sel.selector_name!="skills2") {
           park_p.set(true);
           left_wing.set(false);
-          right_wing.set(false);
-
         }
       }
     }
