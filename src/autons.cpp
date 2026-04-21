@@ -537,8 +537,8 @@ void right6() {
   // chassis.pid_wait_quick_chain();
   chassis.pid_turn_set(135_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain(); 
-  chassis.pid_drive_constants_set(10, 0.0, 20);
-  chassis.pid_drive_exit_condition_set(80_ms, 3_in, 200_ms, 5_in, 300_ms, 300_ms);
+  chassis.pid_drive_constants_set(12, 0.0, 20);
+  // chassis.pid_drive_exit_condition_set(80_ms, 3_in, 200_ms, 5_in, 300_ms, 300_ms);
   chassis.pid_drive_set(24.5_in, 127, true);
   chassis.pid_wait_quick_chain();
   
@@ -1101,6 +1101,11 @@ void sawp() {
 
   loadercolor.set_led_pwm(0); 
 
+}
+
+void nudge() {
+  chassis.pid_drive_set(2,110,false);
+  chassis.pid_wait();
 }
 
 #pragma endregion

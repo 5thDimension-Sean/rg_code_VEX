@@ -17,3 +17,4 @@ void left6();
 void threeplus3right(bool usedistance = false);
 void alignment();
 void colorsort();
+void nudge();

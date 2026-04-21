@@ -107,6 +107,7 @@ void initialize() {
       {sawp, "SAWP", yellow},
       {skills, "Skills", yellow},
       {skills2, "Skills 2", red},
+      {nudge, "Nudge", green},
 
       {doNothing, "Test", blue},
       {loader, "Loader test", gray},
