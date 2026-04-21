@@ -1316,13 +1316,14 @@ void skills() {
   //start pointing: left of park zone
 
   //skills start:
-  set_rollers(OP_SCORE);
+  set_piston(right_wing, true);
   set_rollers(INTAKE);
 
   loadercolor.set_led_pwm(75);
 
   chassis.pid_drive_set(20_in, 110, true);
   chassis.pid_wait_quick_chain();
+  set_piston(left_wing, true);
   
   driveTowardsLoader(410);
   wait(60);
@@ -1700,6 +1701,9 @@ void skills() {
   set_rollers(SCORE);
   pros::delay(1500);
   chassis.drive_set(0, 0); 
+
+  set_piston(right_wing, false);
+
   set_piston(loader_p, false);
 
   ///////////////////////////go park
