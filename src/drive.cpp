@@ -596,7 +596,7 @@ void loaderdrive(int loadSpeed, int loadtime_ms, BallMode mode, int extrawait) {
 	}
 
 	// --- Phase 2: Stay seated, keep checking ---
-	chassis.drive_set(35, 35);
+	chassis.drive_set(40,40);
 
 	uint32_t tStart = pros::millis();
 	uint32_t lastBallSeen = 0;        // don't seed with current time

@@ -228,7 +228,7 @@ void threeplus3left(bool usedistance) {
   chassis.pid_wait_quick_chain();
 
   if (usedistance){
-    chassis.pid_drive_set(10_in, 100, true);
+    chassis.pid_drive_set(14_in, 100, true);
     set_piston(loader_p,false);
     chassis.pid_wait_quick_chain();
 
@@ -544,10 +544,10 @@ void right6() {
   
   chassis.pid_turn_set(180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(6_in, 70, true);
+  chassis.pid_drive_set(6_in, 80, true);
   chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(40, 40); 
+  chassis.drive_set(50, 50); 
   pros::delay(425);
   chassis.drive_set(0, 0);
   
@@ -627,10 +627,10 @@ void left6() {
 
   chassis.pid_turn_set(-180_deg, TURN_SPEED,true);
   chassis.pid_wait_quick_chain();
-  chassis.pid_drive_set(10_in, 70, true);
+  chassis.pid_drive_set(10_in, 80, true);
   chassis.pid_wait_quick_chain();
 
-  chassis.drive_set(30, 30); 
+  chassis.drive_set(50, 50); 
   pros::delay(500);
   chassis.drive_set(0, 0);
 
@@ -997,7 +997,7 @@ void sawp() {
 
 
   //go to left 3 stack
-  chassis.pid_drive_set(28_in,110,true);
+  chassis.pid_drive_set(25.5_in,110,true);
   set_piston(loader_p, false);
   chassis.pid_wait_quick_chain();
 
@@ -1028,10 +1028,10 @@ void sawp() {
   chassis.drive_set(127, 127);
   wait(90);
   set_rollers(250, -450);
-  set_piston(scorer_p, true);
   chassis.drive_set(-30, -30);
+  set_piston(scorer_p, true);
 
-  wait(100);
+  wait(200);
   chassis.drive_set(0, 0);
   set_piston(loader_p, false);
 
@@ -1043,9 +1043,9 @@ void sawp() {
   chassis.pid_drive_exit_condition_set(80_ms, 2_in, 180_ms, 3.5_in, 300_ms, 300_ms); // loosened
   chassis.pid_heading_constants_set(9.0, 0.0, 20.0);
 
-  chassis.pid_drive_set(30_in, 100, true);
+  chassis.pid_drive_set(32_in, 100, true);
   set_rollers(INTAKE);
-  chassis.pid_wait_quick_chain(); // CHANGED from pid_wait()
+  chassis.pid_wait_quick_chain(); // CHANGmED from pid_wait()
 
   //turn into goal
   chassis.pid_turn_set(270,100,true);
@@ -1079,11 +1079,11 @@ void sawp() {
   set_rollers(SCORE);
   pros::delay(800);
 
-  std::string timeleft = std::to_string(pros::millis() - auto_start_time);
-  if((pros::millis() - auto_start_time) > 14800) {
-    pros::screen::print(pros::E_TEXT_LARGE, 2, "no time to move forward");
-    pros::screen::print(pros::E_TEXT_LARGE, 4, timeleft.c_str());
-  }
+  // std::string timeleft = std::to_string(pros::millis() - auto_start_time);
+  // if((pros::millis() - auto_start_time) > 14800) {
+  //   pros::screen::print(pros::E_TEXT_LARGE, 2, "no time to move forward");
+  //   pros::screen::print(pros::E_TEXT_LARGE, 4, timeleft.c_str());
+  // }
   // else{
   //   while((pros::millis() - auto_start_time) < 14800) {
   //     pros::delay(10);
@@ -1092,7 +1092,7 @@ void sawp() {
 
   // chassis.drive_set(127, 127); 
   set_piston(loader_p, false);
-  timeleft = std::to_string(pros::millis() - auto_start_time);
+  std::string timeleft = std::to_string(pros::millis() - auto_start_time);
   pros::screen::print(pros::E_TEXT_SMALL, 6, "final time");
   pros::screen::print(pros::E_TEXT_LARGE, 7, timeleft.c_str());
 
@@ -1104,7 +1104,7 @@ void sawp() {
 }
 
 void nudge() {
-  chassis.pid_drive_set(2,110,false);
+  chassis.pid_drive_set(6,110,false);
   chassis.pid_wait();
 }
 
@@ -1344,7 +1344,7 @@ void skills() {
   // chassis.drive_set(40, 40); 
   // pros::delay(2000);
   // chassis.drive_set(0, 0);
-  loaderdrive(60, 2500, BallMode::EMPTY,400);
+  loaderdrive(70, 2500, BallMode::EMPTY,400);
 
 
   chassis.pid_drive_set(-2_in, 127, false);
@@ -1354,19 +1354,19 @@ void skills() {
   chassis.pid_turn_set(150_deg, 127);
   chassis.pid_wait_quick_chain();
   set_rollers(STOP);
-  chassis.pid_drive_set(-15_in, 127, false);
+  chassis.pid_drive_set(-13_in, 127, false);
   chassis.pid_wait_quick_chain();
 
   chassis.pid_turn_set(180_deg, 100,true);
   chassis.pid_wait_quick_chain();
 
   //go across field forward, to other end of left long goal
-  chassis.pid_drive_set(-60_in, 127, true);
+  chassis.pid_drive_set(-65_in, 127, true);
   wait(550);
   set_rollers(OUTTAKE);
   wait(150);
   set_rollers(INTAKE);
-  chassis.pid_wait_until(-57_in);
+  chassis.pid_wait_until(-62_in);
   
 
   set_piston(loader_p, false);
@@ -1468,7 +1468,7 @@ void skills() {
 
   // chassis.drive_set(40,40); 
   // pros::delay(1500);
-  loaderdrive(60, 2500, BallMode::EMPTY);
+  loaderdrive(70, 2500, BallMode::EMPTY);
 
   //////////////////////////////////score the second match loader's balls
   chassis.pid_turn_set(3_deg, 127,true);
@@ -1534,7 +1534,7 @@ void skills() {
   chassis.pid_turn_set(0,127,true);
   chassis.pid_wait();
 
-  loaderdrive(60, 2500, BallMode::EMPTY);
+  loaderdrive(70, 2500, BallMode::EMPTY);
 
   // chassis.drive_set(30, 30); 
   // pros::delay(1600);
@@ -1676,7 +1676,7 @@ void skills() {
 
   // chassis.drive_set(50, 50); 
   // pros::delay(2000);
-  loaderdrive(60, 2500, BallMode::EMPTY);
+  loaderdrive(70, 2500, BallMode::EMPTY);
 
 
   //////////////////////////////////last score

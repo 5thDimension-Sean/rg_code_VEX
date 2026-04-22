@@ -134,7 +134,7 @@ void initialize() {
   //ez::as::initialize();
   uiInit();
   
-  auton_sel.selector_callback = sawp; //default code
+  auton_sel.selector_callback = left6; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
@@ -388,7 +388,7 @@ void opcontrol() {
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(135_deg, 127,true);
       chassis.pid_wait_quick_chain();
-      chassis.pid_drive_set(-10_in, 127, true);
+      chassis.pid_drive_set(-9_in, 127, true);
       chassis.pid_wait_quick_chain();
       chassis.pid_turn_set(177_deg, 127,true);
       chassis.pid_wait_quick_chain();
