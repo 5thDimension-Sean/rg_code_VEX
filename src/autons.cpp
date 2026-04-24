@@ -941,7 +941,7 @@ void sawp() {
   }
 
   //drive to loader
-  chassis.pid_drive_set(19_in, 100, true);
+  chassis.pid_drive_set(20_in, 100, true);
   chassis.pid_wait_quick_chain();
 
   //turn towards match loader
@@ -1007,7 +1007,7 @@ void sawp() {
 
 
   //go to left 3 stack
-  chassis.pid_drive_set(29_in,110,true);
+  chassis.pid_drive_set(27_in,110,true);
   set_piston(loader_p, false);
   chassis.pid_wait_quick_chain();
 
@@ -1053,7 +1053,7 @@ void sawp() {
   chassis.pid_drive_exit_condition_set(80_ms, 2_in, 180_ms, 3.5_in, 300_ms, 300_ms); // loosened
   chassis.pid_heading_constants_set(9.0, 0.0, 20.0);
 
-  chassis.pid_drive_set(32.5_in, 100, true);
+  chassis.pid_drive_set(33_in, 100, true);
   set_rollers(INTAKE);
   chassis.pid_wait_quick_chain(); // CHANGmED from pid_wait()
 
@@ -1090,6 +1090,9 @@ void sawp() {
 
   while((pros::millis() - auto_start_time) < 15000) {
     pros::delay(10);
+    if((pros::millis() - auto_start_time)>14000){
+      set_piston(loader_p, false);
+    }
   }
   set_rollers(STOP);
   std::string timeleft = std::to_string(pros::millis() - auto_start_time);
@@ -1106,7 +1109,6 @@ void sawp() {
   // }
 
   // chassis.drive_set(127, 127); 
-  set_piston(loader_p, false);
   
 
   // wait(200);
