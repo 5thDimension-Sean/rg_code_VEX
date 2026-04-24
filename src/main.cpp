@@ -107,7 +107,8 @@ void initialize() {
       {sawp, "SAWP", yellow},
       {skills, "Skills", yellow},
       {skills2, "Skills 2", red},
-      {nudge, "Nudge", green},
+      {[] { nudge(6); }, "Nudge 6", green},
+      {[] { nudge(3); }, "Nudge 3", green},
 
       {doNothing, "Test", blue},
       {loader, "Loader test", gray},
@@ -134,7 +135,7 @@ void initialize() {
   //ez::as::initialize();
   uiInit();
   
-  auton_sel.selector_callback = left6; //default code
+  auton_sel.selector_callback = sawp; //default code
   //ez::as::auton_selector_initialize();
 
   pros::Task pathViewer(pathViewerTask);
